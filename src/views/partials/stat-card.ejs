@@ -1,0 +1,10 @@
+<%# Stat card. Expects labelKey, value, accent (tailwind classes), icon (svg path) %>
+<div class="card flex items-center gap-4 p-5">
+  <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl <%= accent %>">
+    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="<%= icon %>"/></svg>
+  </div>
+  <div class="min-w-0">
+    <p class="truncate text-sm text-slate-600 dark:text-slate-400"><%= t(labelKey) %> <span class="text-xs text-slate-400 dark:text-slate-500" lang="<%= otherLang %>">· <%= t2(labelKey) %></span></p>
+    <p class="text-2xl font-bold tracking-tight"><%= typeof display !== 'undefined' ? display : fmtNum(value) %></p>
+  </div>
+</div>

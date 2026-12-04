@@ -1,0 +1,127 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <nav class="mb-6 text-sm" aria-label="Breadcrumb">
+    <ol class="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
+      <li><a href="/" class="hover:text-primary-600"><%= t('nav.home') %></a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="<%= isOwner ? '/complaints/my' : '/complaints' %>" class="hover:text-primary-600"><%= t(isOwner ? 'nav.myComplaints' : 'nav.complaints') %></a></li>
+      <li aria-hidden="true">/</li>
+      <li class="truncate font-medium text-slate-700 dark:text-slate-200" aria-current="page"><%= t('page.detail') %></li>
+    </ol>
+  </nav>
+
+  <% if (justCreated) { %>
+    <div class="mb-6 flex flex-col gap-3 rounded-2xl bg-emerald-50 p-5 ring-1 ring-emerald-200 sm:flex-row sm:items-center dark:bg-emerald-500/10 dark:ring-emerald-500/30" role="status">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-700 text-white" aria-hidden="true">✓</div>
+      <div class="flex-1">
+        <p class="font-semibold text-emerald-900 dark:text-emerald-100"><%= t('js.submitted') %></p>
+        <p class="text-sm text-emerald-800 dark:text-emerald-200"><%= t('detail.shareHint') %></p>
+      </div>
+      <button type="button" class="btn btn-success" data-copy="<%= complaint.id %>"><%= t('common.copy') %> ID</button>
+    </div>
+  <% } %>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <%# ── Main column ── %>
+    <article class="space-y-6 lg:col-span-2">
+      <div class="card overflow-hidden">
+        <% if (complaint.image_url) { %>
+          <a href="<%= complaint.image_url %>" target="_blank" rel="noopener" class="block bg-slate-100 dark:bg-slate-800">
+            <img src="<%= complaint.image_url %>" alt="<%= complaint.title %>" class="max-h-[480px] w-full object-contain">
+          </a>
+        <% } else { %>
+          <div class="flex h-48 flex-col items-center justify-center gap-2 bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <span class="text-5xl" aria-hidden="true"><%= CATEGORY_ICONS[complaint.category] %></span>
+            <span class="text-sm"><%= t('detail.noImage') %></span>
+          </div>
+        <% } %>
+        <div class="p-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <%- include('../partials/status-badge', { status: complaint.status }) %>
+            <%- include('../partials/priority-badge', { priority: complaint.priority }) %>
+            <span class="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"><%= CATEGORY_ICONS[complaint.category] %> <%= t('category.' + complaint.category) %></span>
+          </div>
+          <h1 class="mt-4 text-2xl font-bold leading-snug sm:text-3xl"><%= complaint.title %></h1>
+          <% if (complaint.address) { %>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">📍 <%= complaint.address %></p>
+          <% } %>
+          <div class="mt-5 whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-300"><%= complaint.description %></div>
+
+          <% if (complaint.admin_note) { %>
+            <div class="mt-6 rounded-xl p-4 text-sm ring-1 <%= complaint.status === 'REJECTED' ? 'bg-red-50 text-red-900 ring-red-200 dark:bg-red-500/10 dark:text-red-100 dark:ring-red-500/30' : 'bg-blue-50 text-blue-900 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-100 dark:ring-blue-500/30' %>">
+              <p class="font-semibold"><%- bi(complaint.status === 'REJECTED' ? 'field.rejectionReason' : 'field.adminNote') %></p>
+              <p class="mt-1 whitespace-pre-line"><%= complaint.admin_note %></p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="mb-5 text-lg font-semibold"><%- bi('detail.timeline') %></h2>
+        <%- include('../partials/timeline', { logs: complaint.logs }) %>
+      </div>
+    </article>
+
+    <%# ── Sidebar column ── %>
+    <aside class="space-y-6">
+      <div class="card p-6">
+        <dl class="space-y-4 text-sm">
+          <div>
+            <dt class="text-slate-500 dark:text-slate-400"><%= t('detail.trackingId') %></dt>
+            <dd class="mt-1 flex items-center gap-2">
+              <code class="min-w-0 flex-1 truncate rounded bg-slate-100 px-2 py-1 font-mono text-xs dark:bg-slate-800"><%= complaint.id %></code>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy="<%= complaint.id %>" aria-label="<%= t('common.copy') %>"><%= t('common.copy') %></button>
+            </dd>
+          </div>
+          <div class="flex items-center gap-3">
+            <%- include('../partials/avatar', { person: complaint.reporter || { name: '?' }, size: 'h-9 w-9 text-sm' }) %>
+            <div>
+              <dt class="text-slate-500 dark:text-slate-400"><%= t('detail.reportedBy') %></dt>
+              <dd class="font-medium"><%= complaint.reporter ? complaint.reporter.name : t('common.anonymous') %><%= isOwner ? ' (' + t('common.you') + ')' : '' %></dd>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <dt class="text-slate-500 dark:text-slate-400"><%= t('detail.reportedOn') %></dt>
+              <dd class="font-medium"><time datetime="<%= complaint.created_at %>"><%= fmtDate(complaint.created_at, true) %></time></dd>
+            </div>
+            <div>
+              <dt class="text-slate-500 dark:text-slate-400"><%= t('detail.updatedOn') %></dt>
+              <dd class="font-medium"><time datetime="<%= complaint.updated_at %>"><%= fmtDate(complaint.updated_at, true) %></time></dd>
+            </div>
+            <% if (complaint.resolved_at) { %>
+              <div class="col-span-2">
+                <dt class="text-slate-500 dark:text-slate-400"><%= t('detail.resolvedOn') %></dt>
+                <dd class="font-medium text-success-700 dark:text-emerald-400"><time datetime="<%= complaint.resolved_at %>"><%= fmtDate(complaint.resolved_at, true) %></time></dd>
+              </div>
+            <% } %>
+          </div>
+        </dl>
+
+        <% if (isOwner && complaint.status === 'PENDING') { %>
+          <div class="mt-6 flex gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
+            <a href="/complaints/<%= complaint.id %>/edit" class="btn btn-secondary flex-1"><%= t('common.edit') %></a>
+            <button type="button" class="btn btn-danger flex-1" data-delete-complaint="<%= complaint.id %>" data-confirm="<%= t('detail.deleteConfirm') %>" data-redirect="/complaints/my"><%= t('common.delete') %></button>
+          </div>
+        <% } %>
+        <% if (isAdmin) { %>
+          <a href="/admin/complaints/<%= complaint.id %>" class="btn btn-primary mt-6 w-full"><%= t('detail.manage') %></a>
+        <% } %>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+          <h2 class="font-semibold"><%= t('detail.location') %></h2>
+          <a class="text-xs font-medium text-primary-700 hover:underline dark:text-primary-300" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=<%= complaint.latitude %>&mlon=<%= complaint.longitude %>#map=18/<%= complaint.latitude %>/<%= complaint.longitude %>"><%= t('detail.openMap') %> ↗</a>
+        </div>
+        <div id="detail-map" class="h-72 w-full" data-lat="<%= complaint.latitude %>" data-lng="<%= complaint.longitude %>" data-status="<%= complaint.status %>" data-color="<%= STATUS_STYLES[complaint.status].color %>" role="img" aria-label="<%= t('detail.location') %>: <%= complaint.address || (complaint.latitude + ', ' + complaint.longitude) %>"></div>
+        <p class="px-5 py-3 font-mono text-xs text-slate-500 dark:text-slate-400"><%= Number(complaint.latitude).toFixed(5) %>, <%= Number(complaint.longitude).toFixed(5) %></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="/static/js/detail.js"></script>
+
+<%- contentFor('head') %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">

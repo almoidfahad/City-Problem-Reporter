@@ -1,0 +1,78 @@
+/**
+ * Centralised, validated environment configuration.
+ * The process exits early with a readable message if anything is missing,
+ * so misconfiguration never surfaces as a confusing runtime error later.
+ */
+import 'dotenv/config';
+import crypto from 'node:crypto';
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  APP_URL: z.string().url().default('http://localhost:3000'),
+  ALLOWED_ORIGIN: z.string().default(''),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
+  LOG_LEVEL: z.enum(['error', 'warn', 'info', 'http', 'verbose', 'debug']).default('info'),
+
+  SUPABASE_URL: z.string().url({ message: 'SUPABASE_URL must be a valid URL' }),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20, 'SUPABASE_SERVICE_ROLE_KEY is required (server-only secret)'),
+  SUPABASE_ANON_KEY: z.string().optional().default(''),
+
+  UPLOAD_BUCKET: z.string().min(1).default('complaints'),
+  AVATAR_BUCKET: z.string().min(1).default('avatars'),
+
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  JWT_ACCESS_EXPIRES: z.string().default('15m'),
+  JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
+  CSRF_SECRET: z.string().optional().default(''),
+
+  CSP_FRAME_ANCESTORS: z.string().default("'self'"),
+
+  NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org'),
+  NOMINATIM_USER_AGENT: z.string().default('CityProblemReporter/1.0'),
+
+  SEED_ADMIN_EMAIL: z.string().email().default('admin@city.com'),
+  SEED_ADMIN_PASSWORD: z.string().min(8).default('Admin@1234'),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('\n❌ Invalid environment configuration:');
+  for (const issue of parsed.error.issues) {
+    console.error(`   • ${issue.path.join('.')}: ${issue.message}`);
+  }
+  console.error('\nCopy .env.example to .env and fill in the values (see docs/setup.md).\n');
+  process.exit(1);
+}
+
+const raw = parsed.data;
+
+if (raw.JWT_SECRET === raw.JWT_REFRESH_SECRET) {
+  console.error('❌ JWT_SECRET and JWT_REFRESH_SECRET must be different values.');
+  process.exit(1);
+}
+
+export const env = {
+  ...raw,
+  isProd: raw.NODE_ENV === 'production',
+  isTest: raw.NODE_ENV === 'test',
+  /** CSRF signing secret — falls back to a key derived from JWT_SECRET. */
+  csrfSecret:
+    raw.CSRF_SECRET ||
+    crypto.createHmac('sha256', raw.JWT_SECRET).update('csrf-secret-derivation').digest('hex'),
+  /** Whitelisted CORS origins (APP_URL is always allowed). */
+  allowedOrigins: Array.from(
+    new Set(
+      [raw.APP_URL, ...raw.ALLOWED_ORIGIN.split(',')]
+        .map((o) => o.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+    ),
+  ),
+  /** Origin of the Supabase project (needed for the CSP img-src directive). */
+  supabaseOrigin: new URL(raw.SUPABASE_URL).origin,
+};
+
+export type Env = typeof env;

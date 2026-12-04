@@ -1,0 +1,104 @@
+<%# ───────── Hero ───────── %>
+<section class="relative overflow-hidden bg-gradient-to-br from-primary-700 via-primary-600 to-blue-500 text-white">
+  <div class="absolute inset-0 opacity-20" aria-hidden="true" style="background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.35) 0, transparent 40%), radial-gradient(circle at 80% 0%, rgba(255,255,255,.25) 0, transparent 35%);"></div>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:px-8">
+    <div>
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-inset ring-white/30">
+        <span class="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true"></span><%= t('home.badge') %>
+      </span>
+      <h1 class="mt-5 text-4xl font-bold leading-tight tracking-tight sm:text-5xl"><%= t('home.hero.title') %></h1>
+      <p class="mt-2 text-lg font-medium text-blue-100" lang="<%= otherLang %>"><%= t2('home.hero.title') %></p>
+      <p class="mt-5 max-w-xl text-base leading-relaxed text-blue-50"><%= t('home.hero.subtitle') %></p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/complaints/new" class="btn bg-white px-6 py-3 text-base text-primary-700 shadow-lg hover:bg-blue-50">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg>
+          <%= t('home.cta.report') %>
+        </a>
+        <a href="/track" class="btn px-6 py-3 text-base text-white ring-2 ring-inset ring-white/60 hover:bg-white/10">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+          <%= t('home.cta.track') %>
+        </a>
+      </div>
+    </div>
+
+    <%# Stats counters %>
+    <div class="grid grid-cols-2 gap-4" aria-label="<%= t('admin.overview') %>">
+      <% [
+        { key: 'home.stats.total', value: stats.total, icon: '📋' },
+        { key: 'home.stats.resolved', value: stats.resolved, icon: '✅' },
+        { key: 'home.stats.pending', value: stats.pending, icon: '⏳' },
+        { key: 'home.stats.inProgress', value: stats.inProgress, icon: '🛠️' },
+      ].forEach(function (s) { %>
+        <div class="rounded-2xl bg-white/10 p-6 ring-1 ring-inset ring-white/20 backdrop-blur">
+          <div class="text-2xl" aria-hidden="true"><%= s.icon %></div>
+          <p class="mt-3 text-3xl font-bold sm:text-4xl" data-count-to="<%= s.value %>" data-locale="<%= lang === 'bn' ? 'bn-BD' : 'en-US' %>"><%= fmtNum(s.value) %></p>
+          <p class="mt-1 text-sm font-medium text-blue-50"><%= t(s.key) %></p>
+          <p class="text-xs text-blue-200" lang="<%= otherLang %>"><%= t2(s.key) %></p>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<% if (dbError) { %>
+  <div class="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30" role="status"><%= t('error.500.desc') %></div>
+  </div>
+<% } %>
+
+<%# ───────── How it works ───────── %>
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8" aria-labelledby="how-title">
+  <div class="text-center">
+    <h2 id="how-title" class="text-3xl font-bold tracking-tight"><%= t('home.how.title') %></h2>
+    <p class="mt-1 text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('home.how.title') %></p>
+    <p class="mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400"><%= t('home.how.subtitle') %></p>
+  </div>
+  <ol class="mt-12 grid gap-6 md:grid-cols-3">
+    <% [
+      { n: 1, icon: 'M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316ZM16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z' },
+      { n: 2, icon: 'M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z' },
+      { n: 3, icon: 'M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z' },
+    ].forEach(function (step) { %>
+      <li class="card relative p-6">
+        <span class="absolute right-5 top-5 text-5xl font-bold text-slate-100 dark:text-slate-800" aria-hidden="true"><%= fmtNum(step.n) %></span>
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white shadow-lg shadow-primary-600/30">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="<%= step.icon %>"/></svg>
+        </div>
+        <h3 class="relative mt-5 text-lg font-semibold"><%= t('home.how.step' + step.n + '.title') %></h3>
+        <p class="relative text-xs font-medium text-slate-500 dark:text-slate-400" lang="<%= otherLang %>"><%= t2('home.how.step' + step.n + '.title') %></p>
+        <p class="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400"><%= t('home.how.step' + step.n + '.desc') %></p>
+      </li>
+    <% }) %>
+  </ol>
+</section>
+
+<%# ───────── Recently resolved ───────── %>
+<section class="bg-white py-16 dark:bg-slate-900/40" aria-labelledby="recent-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="recent-title" class="text-2xl font-bold tracking-tight"><%- bi('home.recent.title') %></h2>
+        <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('home.recent.subtitle') %></p>
+      </div>
+      <a href="/complaints?status=RESOLVED" class="btn btn-secondary"><%= t('home.viewAll') %> →</a>
+    </div>
+    <% if (recent.length) { %>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <% recent.forEach(function (c) { %><%- include('../partials/complaint-card', { c: c }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="mt-8"><%- include('../partials/empty-state', { icon: '🌱', titleKey: 'home.recent.empty', ctaHref: '/complaints/new', ctaKey: 'home.cta.report' }) %></div>
+    <% } %>
+  </div>
+</section>
+
+<%# ───────── Map CTA ───────── %>
+<section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+  <div class="card flex flex-col items-start justify-between gap-6 overflow-hidden bg-gradient-to-r from-slate-900 to-slate-800 p-8 text-white md:flex-row md:items-center dark:from-slate-900 dark:to-slate-800">
+    <div>
+      <h2 class="text-2xl font-bold"><%= t('home.map.title') %></h2>
+      <p class="mt-2 text-slate-300"><%= t('home.map.desc') %></p>
+    </div>
+    <a href="/map" class="btn bg-white px-6 py-3 text-slate-900 hover:bg-slate-100">🗺️ <%= t('home.map.cta') %></a>
+  </div>
+</section>

@@ -1,0 +1,121 @@
+/*
+ * City Problem Reporter — hand-written styles that complement Tailwind (CDN).
+ * Component classes (.btn, .card, .input …) live in partials/head.ejs as
+ * Tailwind @apply rules; this file covers things Tailwind cannot express
+ * easily: animations, Leaflet tweaks, scrollbars and print styles.
+ */
+
+:root {
+  --cpr-primary: #2563eb;
+  --cpr-success: #10b981;
+  --cpr-warning: #f59e0b;
+  --cpr-danger: #ef4444;
+}
+
+/* The `hidden` attribute must win over display utilities such as .grid / .flex. */
+[hidden] { display: none !important; }
+
+/* Bengali text renders better with slightly more line height. */
+html[lang='bn'] body { line-height: 1.65; }
+
+/* Visible focus for keyboard users everywhere (WCAG 2.4.7). */
+:focus-visible { outline: 2px solid var(--cpr-primary); outline-offset: 2px; }
+.leaflet-container :focus-visible { outline-offset: 0; }
+
+/* ── Toasts ─────────────────────────────────────────────────────────────── */
+.toast {
+  animation: cpr-toast-in 0.22s ease-out both;
+}
+.toast[data-leaving] {
+  animation: cpr-toast-out 0.18s ease-in both;
+}
+@keyframes cpr-toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cpr-toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* ── Skeleton shimmer ───────────────────────────────────────────────────── */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: cpr-shimmer 1.4s infinite;
+}
+.dark .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+}
+@keyframes cpr-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* ── Leaflet ────────────────────────────────────────────────────────────── */
+.leaflet-container {
+  font: inherit;
+  z-index: 0; /* keep maps under the sticky navbar and dropdowns */
+  background: #e2e8f0;
+}
+.dark .leaflet-container { background: #1e293b; }
+.dark .leaflet-tile-pane { filter: brightness(0.82) contrast(1.08) saturate(0.85); }
+.leaflet-popup-content-wrapper { border-radius: 0.75rem; }
+.leaflet-popup-content { margin: 12px 14px; min-width: 200px; }
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip { background: #0f172a; color: #e2e8f0; }
+.dark .leaflet-control-zoom a,
+.dark .leaflet-bar a { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+.dark .leaflet-control-attribution { background: rgba(15, 23, 42, 0.8); color: #94a3b8; }
+.dark .leaflet-control-attribution a { color: #93c5fd; }
+
+/* Status-coloured map pin (a rotated square = teardrop). */
+.cpr-pin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+}
+.cpr-pin::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
+.cpr-pin-wrap { background: transparent; border: 0; }
+
+/* ── Drop zone ──────────────────────────────────────────────────────────── */
+[data-dropzone].is-dragover {
+  border-color: var(--cpr-primary);
+  background-color: rgba(37, 99, 235, 0.06);
+}
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+.dark ::-webkit-scrollbar { width: 10px; height: 10px; }
+.dark ::-webkit-scrollbar-track { background: #0f172a; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; border: 2px solid #0f172a; }
+
+/* ── Reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Print (complaint detail / track receipts) ──────────────────────────── */
+@media print {
+  header, footer, aside, #toast-root, [data-sidebar-overlay], .no-print, .btn { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+}

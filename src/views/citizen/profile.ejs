@@ -1,0 +1,78 @@
+<div class="mx-auto max-w-3xl">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('profile.title') %></h1>
+    <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('profile.title') %></p>
+    <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('profile.subtitle') %></p>
+  </div>
+
+  <form action="/api/auth/profile" method="post" data-method="PATCH" enctype="multipart/form-data" data-ajax-form data-reload class="space-y-6" novalidate>
+    <div class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30" role="alert" data-form-error></div>
+
+    <section class="card p-6" aria-labelledby="info-title">
+      <h2 id="info-title" class="text-lg font-semibold"><%- bi('profile.info') %></h2>
+
+      <div class="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+        <div data-avatar-preview-wrap>
+          <% if (user.avatar_url) { %>
+            <img src="<%= user.avatar_url %>" alt="" class="h-20 w-20 rounded-full object-cover ring-4 ring-slate-100 dark:ring-slate-800" data-avatar-preview>
+          <% } else { %>
+            <span class="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-primary-700 text-3xl font-semibold text-white ring-4 ring-slate-100 dark:ring-slate-800" data-avatar-initial aria-hidden="true"><%= user.name.charAt(0).toUpperCase() %></span>
+            <img src="" alt="" class="hidden h-20 w-20 rounded-full object-cover ring-4 ring-slate-100 dark:ring-slate-800" data-avatar-preview>
+          <% } %>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label for="avatar" class="btn btn-secondary cursor-pointer"><%= t('profile.changeAvatar') %></label>
+          <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-avatar-input aria-describedby="avatar-error">
+          <% if (user.avatar_url) { %>
+            <label class="btn btn-ghost cursor-pointer text-danger-600">
+              <input type="checkbox" name="removeAvatar" value="true" class="rounded border-slate-300 text-danger-600"> <%= t('profile.removeAvatar') %>
+            </label>
+          <% } %>
+          <p class="w-full text-xs text-slate-500 dark:text-slate-400">JPG, PNG, WEBP · max 2MB</p>
+          <p id="avatar-error" class="field-error hidden w-full" data-error-for="avatar"></p>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-5 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label for="name" class="label"><%- bi('field.name') %></label>
+          <input id="name" name="name" type="text" class="input" value="<%= user.name %>" required minlength="2" maxlength="80" aria-describedby="name-error">
+          <p id="name-error" class="field-error hidden" data-error-for="name"></p>
+        </div>
+        <div>
+          <label for="email" class="label"><%- bi('field.email') %></label>
+          <input id="email" type="email" class="input cursor-not-allowed opacity-70" value="<%= user.email %>" disabled aria-describedby="email-hint">
+          <p id="email-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400"><%= t('profile.emailLocked') %></p>
+        </div>
+        <div>
+          <label for="phone" class="label"><%- bi('field.phone') %></label>
+          <input id="phone" name="phone" type="tel" class="input" value="<%= user.phone || '' %>" placeholder="01XXXXXXXXX" aria-describedby="phone-error">
+          <p id="phone-error" class="field-error hidden" data-error-for="phone"></p>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><%= t('profile.memberSince') %>: <%= fmtDate(user.created_at) %> · <%= t('role.' + user.role) %></p>
+    </section>
+
+    <section class="card p-6" aria-labelledby="security-title">
+      <h2 id="security-title" class="text-lg font-semibold"><%- bi('profile.security') %></h2>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400"><%= t('profile.securityHint') %></p>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label for="currentPassword" class="label"><%- bi('field.currentPassword') %></label>
+          <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" class="input" aria-describedby="currentPassword-error">
+          <p id="currentPassword-error" class="field-error hidden" data-error-for="currentPassword"></p>
+        </div>
+        <div>
+          <label for="newPassword" class="label"><%- bi('field.newPassword') %></label>
+          <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" class="input" aria-describedby="newPassword-hint newPassword-error">
+          <p id="newPassword-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400"><%= t('auth.passwordHint') %></p>
+          <p id="newPassword-error" class="field-error hidden" data-error-for="newPassword"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn btn-primary px-8" data-submit data-success-message="<%= t('profile.saved') %>"><%= t('common.save') %></button>
+    </div>
+  </form>
+</div>

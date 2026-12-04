@@ -1,0 +1,51 @@
+<section class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <div class="text-center">
+    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-600 text-white shadow-lg shadow-primary-600/30">
+      <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+    </div>
+    <h1 class="mt-5 text-3xl font-bold tracking-tight"><%= t('track.title') %></h1>
+    <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('track.title') %></p>
+    <p class="mt-2 text-slate-600 dark:text-slate-400"><%= t('track.subtitle') %></p>
+  </div>
+
+  <form method="get" action="/track" class="card mt-8 p-4 sm:p-6" novalidate>
+    <label for="track-id" class="label"><%- bi('field.complaintId') %></label>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <input id="track-id" name="id" type="text" value="<%= searchId %>" class="input font-mono" placeholder="<%= t('track.placeholder') %>" autocomplete="off" spellcheck="false" required
+        <% if (error) { %>aria-invalid="true" aria-describedby="track-error"<% } %>>
+      <button type="submit" class="btn btn-primary shrink-0"><%= t('track.button') %></button>
+    </div>
+    <% if (error) { %><p id="track-error" class="field-error" role="alert"><%= t(error) %></p><% } %>
+  </form>
+
+  <% if (complaint) { %>
+    <article class="card mt-8 overflow-hidden" aria-labelledby="track-result-title">
+      <div class="flex flex-col gap-4 border-b border-slate-200 p-6 sm:flex-row sm:items-start dark:border-slate-800">
+        <% if (complaint.image_url) { %>
+          <img src="<%= complaint.image_url %>" alt="" class="h-24 w-full rounded-xl object-cover sm:w-32">
+        <% } %>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-primary-700 dark:text-primary-300"><%= CATEGORY_ICONS[complaint.category] %> <%= t('category.' + complaint.category) %></p>
+          <h2 id="track-result-title" class="mt-1 text-xl font-semibold"><%= complaint.title %></h2>
+          <% if (complaint.address) { %><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">📍 <%= complaint.address %></p><% } %>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400"><%= t('detail.reportedOn') %>: <%= fmtDate(complaint.created_at, true) %></p>
+        </div>
+        <div class="text-left sm:text-right">
+          <p class="text-xs text-slate-500 dark:text-slate-400"><%= t('track.current') %></p>
+          <div class="mt-1"><%- include('../partials/status-badge', { status: complaint.status }) %></div>
+        </div>
+      </div>
+      <div class="p-6">
+        <h3 class="mb-5 font-semibold"><%- bi('detail.timeline') %></h3>
+        <%- include('../partials/timeline', { logs: complaint.logs }) %>
+        <% if (complaint.admin_note) { %>
+          <div class="mt-6 rounded-xl bg-blue-50 p-4 text-sm text-blue-900 ring-1 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-100 dark:ring-blue-500/30">
+            <p class="font-semibold"><%= t('field.adminNote') %></p>
+            <p class="mt-1 whitespace-pre-line"><%= complaint.admin_note %></p>
+          </div>
+        <% } %>
+        <a href="/complaint/<%= complaint.id %>" class="btn btn-secondary mt-6"><%= t('js.viewDetails') %> →</a>
+      </div>
+    </article>
+  <% } %>
+</section>

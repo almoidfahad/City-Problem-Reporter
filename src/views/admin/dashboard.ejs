@@ -1,0 +1,89 @@
+<%
+  const c = stats.cards;
+  const chartData = {
+    months: stats.perMonth.map(function (m) { return new Date(m.month + '-01T00:00:00Z').toLocaleDateString(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' }); }),
+    reported: stats.perMonth.map(function (m) { return m.reported; }),
+    resolved: stats.perMonth.map(function (m) { return m.resolved; }),
+    categoryLabels: CATEGORIES.map(function (k) { return t('category.' + k); }),
+    categoryValues: CATEGORIES.map(function (k) { return stats.category[k]; }),
+    statusLabels: STATUSES.map(function (k) { return t('status.' + k); }),
+    statusValues: STATUSES.map(function (k) { return stats.status[k]; }),
+    statusColors: STATUSES.map(function (k) { return STATUS_STYLES[k].color; }),
+    labels: { reported: t('admin.card.total'), resolved: t('admin.card.resolved') },
+  };
+  const cards = [
+    { key: 'admin.card.total', value: c.total, accent: 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300', icon: 'M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 0 1 0 3.75H5.625a1.875 1.875 0 0 1 0-3.75Z', href: '/admin/complaints' },
+    { key: 'admin.card.pending', value: c.pending, accent: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', icon: 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', href: '/admin/complaints?status=PENDING' },
+    { key: 'admin.card.inProgress', value: c.inProgress, accent: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300', icon: 'M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99', href: '/admin/complaints?status=IN_PROGRESS' },
+    { key: 'admin.card.resolved', value: c.resolved, accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', icon: 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', href: '/admin/complaints?status=RESOLVED' },
+    { key: 'admin.card.rejected', value: c.rejected, accent: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300', icon: 'm9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z', href: '/admin/complaints?status=REJECTED' },
+  ];
+%>
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('page.adminDashboard') %></h1>
+    <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('page.adminDashboard') %></p>
+    <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('admin.subtitle') %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/api/admin/export/csv" class="btn btn-secondary" download>⬇ <%= t('common.export') %></a>
+    <a href="/admin/complaints" class="btn btn-primary"><%= t('nav.manage') %></a>
+  </div>
+</div>
+
+<h2 class="sr-only"><%= t('admin.overview') %></h2>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+  <% cards.forEach(function (card) { %>
+    <a href="<%= card.href %>" class="block rounded-2xl transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+      <%- include('../partials/stat-card', { labelKey: card.key, value: card.value, accent: card.accent, icon: card.icon }) %>
+    </a>
+  <% }) %>
+</div>
+<div class="mt-4 grid gap-4 sm:grid-cols-2">
+  <%- include('../partials/stat-card', { labelKey: 'admin.card.users', value: c.citizens, accent: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', icon: 'M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z' }) %>
+  <%- include('../partials/stat-card', { labelKey: 'admin.card.resolutionRate', value: c.resolutionRate, display: fmtNum(c.resolutionRate) + '%', accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', icon: 'M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941' }) %>
+</div>
+
+<div class="mt-8 grid gap-6 xl:grid-cols-3">
+  <section class="card p-6 xl:col-span-2" aria-labelledby="chart-month-title">
+    <h2 id="chart-month-title" class="font-semibold"><%- bi('admin.chart.perMonth') %></h2>
+    <div class="relative mt-4 h-72"><canvas id="chart-month" role="img" aria-label="<%= t('admin.chart.perMonth') %>"></canvas></div>
+  </section>
+  <section class="card p-6" aria-labelledby="chart-category-title">
+    <h2 id="chart-category-title" class="font-semibold"><%- bi('admin.chart.category') %></h2>
+    <div class="relative mt-4 h-72"><canvas id="chart-category" role="img" aria-label="<%= t('admin.chart.category') %>"></canvas></div>
+  </section>
+  <section class="card p-6" aria-labelledby="chart-status-title">
+    <h2 id="chart-status-title" class="font-semibold"><%- bi('admin.chart.status') %></h2>
+    <div class="relative mt-4 h-72"><canvas id="chart-status" role="img" aria-label="<%= t('admin.chart.status') %>"></canvas></div>
+  </section>
+
+  <section class="card overflow-hidden xl:col-span-2" aria-labelledby="recent-admin-title">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+      <h2 id="recent-admin-title" class="font-semibold"><%- bi('admin.recent') %></h2>
+      <a href="/admin/complaints" class="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"><%= t('home.viewAll') %> →</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+        <thead class="bg-slate-50 dark:bg-slate-900/60">
+          <tr><th class="th" scope="col"><%= t('field.title') %></th><th class="th" scope="col"><%= t('field.status') %></th><th class="th" scope="col"><%= t('field.priority') %></th><th class="th" scope="col"><%= t('field.date') %></th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          <% recent.forEach(function (r) { %>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="td max-w-xs"><a href="/admin/complaints/<%= r.id %>" class="block truncate font-medium text-slate-900 hover:text-primary-600 dark:text-white"><%= CATEGORY_ICONS[r.category] %> <%= r.title %></a></td>
+              <td class="td"><%- include('../partials/status-badge', { status: r.status }) %></td>
+              <td class="td"><%- include('../partials/priority-badge', { priority: r.priority }) %></td>
+              <td class="td whitespace-nowrap text-xs"><%= timeAgo(r.created_at) %></td>
+            </tr>
+          <% }) %>
+          <% if (!recent.length) { %><tr><td colspan="4" class="td py-8 text-center text-slate-500"><%= t('common.noResults') %></td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="chart-data"><%- json(chartData) %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM" crossorigin="anonymous"></script>
+<script src="/static/js/admin-charts.js"></script>

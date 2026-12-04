@@ -1,0 +1,90 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('page.users') %></h1>
+  <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('page.users') %></p>
+  <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('admin.users.subtitle') %></p>
+</div>
+
+<form method="get" action="/admin/users" class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]" role="search">
+  <div>
+    <label for="u-q" class="sr-only"><%= t('common.search') %></label>
+    <input id="u-q" name="q" type="search" class="input" value="<%= filters.q || '' %>" placeholder="<%= t('field.name') %> / <%= t('field.email') %> / <%= t('field.phone') %>">
+  </div>
+  <div>
+    <label for="u-role" class="sr-only"><%= t('field.role') %></label>
+    <select id="u-role" name="role" class="input">
+      <option value=""><%= t('field.role') %>: <%= t('common.all') %></option>
+      <option value="CITIZEN" <%= filters.role === 'CITIZEN' ? 'selected' : '' %>><%= t('role.CITIZEN') %></option>
+      <option value="ADMIN" <%= filters.role === 'ADMIN' ? 'selected' : '' %>><%= t('role.ADMIN') %></option>
+    </select>
+  </div>
+  <div>
+    <label for="u-banned" class="sr-only"><%= t('field.status') %></label>
+    <select id="u-banned" name="banned" class="input">
+      <option value=""><%= t('field.status') %>: <%= t('common.all') %></option>
+      <option value="false" <%= filters.banned === 'false' ? 'selected' : '' %>><%= t('admin.users.active') %></option>
+      <option value="true" <%= filters.banned === 'true' ? 'selected' : '' %>><%= t('admin.users.banned') %></option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary"><%= t('common.apply') %></button>
+</form>
+
+<div class="card mt-4 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+      <thead class="bg-slate-50 dark:bg-slate-900/60">
+        <tr>
+          <th class="th" scope="col"><%= t('field.name') %></th>
+          <th class="th" scope="col"><%= t('field.role') %></th>
+          <th class="th" scope="col"><%= t('field.status') %></th>
+          <th class="th text-center" scope="col"><%= t('admin.users.complaints') %></th>
+          <th class="th" scope="col"><%= t('admin.users.joined') %></th>
+          <th class="th text-right" scope="col"><%= t('common.actions') %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <% items.forEach(function (u) { const self = u.id === user.id; %>
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="td">
+              <div class="flex items-center gap-3">
+                <%- include('../partials/avatar', { person: u, size: 'h-9 w-9 text-sm' }) %>
+                <div class="min-w-0">
+                  <p class="truncate font-medium text-slate-900 dark:text-white"><%= u.name %><%= self ? ' (' + t('common.you') + ')' : '' %></p>
+                  <p class="truncate text-xs text-slate-500 dark:text-slate-400"><%= u.email %><%= u.phone ? ' · ' + u.phone : '' %></p>
+                </div>
+              </div>
+            </td>
+            <td class="td"><span class="badge <%= u.role === 'ADMIN' ? 'bg-primary-100 text-primary-800 dark:bg-primary-500/15 dark:text-primary-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' %>"><%= t('role.' + u.role) %></span></td>
+            <td class="td">
+              <% if (u.is_banned) { %>
+                <span class="badge bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"><%= t('admin.users.banned') %></span>
+              <% } else { %>
+                <span class="badge bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"><%= t('admin.users.active') %></span>
+              <% } %>
+            </td>
+            <td class="td text-center font-medium"><%= fmtNum(u.complaint_count) %></td>
+            <td class="td whitespace-nowrap text-xs"><%= fmtDate(u.created_at) %></td>
+            <td class="td">
+              <% if (!self) { %>
+                <div class="flex justify-end gap-2">
+                  <button type="button" class="btn btn-secondary btn-sm" data-user-action="role" data-user-id="<%= u.id %>" data-value="<%= u.role === 'ADMIN' ? 'CITIZEN' : 'ADMIN' %>" data-confirm="<%= t('admin.users.confirmRole') %>">
+                    <%= t(u.role === 'ADMIN' ? 'admin.users.demote' : 'admin.users.promote') %>
+                  </button>
+                  <button type="button" class="btn btn-sm <%= u.is_banned ? 'btn-success' : 'btn-danger' %>" data-user-action="ban" data-user-id="<%= u.id %>" data-value="<%= u.is_banned ? 'false' : 'true' %>" <% if (!u.is_banned) { %>data-confirm="<%= t('admin.users.confirmBan') %>"<% } %>>
+                    <%= t(u.is_banned ? 'admin.users.unban' : 'admin.users.ban') %>
+                  </button>
+                </div>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (!items.length) { %>
+    <div class="p-6"><%- include('../partials/empty-state', { icon: '👥', titleKey: 'common.noResults', hintKey: 'common.noResultsHint' }) %></div>
+  <% } %>
+</div>
+
+<div class="mt-6"><%- include('../partials/pagination', { pagination: pagination }) %></div>
+
+<script src="/static/js/admin-users.js"></script>

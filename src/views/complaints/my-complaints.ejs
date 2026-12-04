@@ -1,0 +1,16 @@
+<div data-complaint-list data-endpoint="/api/complaints/my" data-owner="1">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('my.title') %></h1>
+      <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('my.title') %></p>
+      <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('my.subtitle') %></p>
+    </div>
+    <a href="/complaints/new" class="btn btn-primary">
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+      <%= t('nav.report') %>
+    </a>
+  </div>
+  <%- include('_list-filters') %>
+  <%- include('_list-results', { emptyState: { icon: '📝', titleKey: 'my.empty', hintKey: 'my.emptyHint', ctaHref: '/complaints/new', ctaKey: 'nav.report' } }) %>
+</div>
+<script src="/static/js/complaint-list.js"></script>

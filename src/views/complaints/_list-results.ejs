@@ -1,0 +1,34 @@
+<%# Container filled by /static/js/complaint-list.js. Skeletons are shown while loading. %>
+<div class="mt-6" aria-live="polite" aria-busy="true" data-list-results>
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" data-list-skeleton>
+    <% for (let i = 0; i < 6; i++) { %>
+      <div class="card overflow-hidden" aria-hidden="true">
+        <div class="skeleton aspect-[16/10] rounded-none"></div>
+        <div class="space-y-3 p-4">
+          <div class="skeleton h-3 w-24"></div>
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-2/3"></div>
+          <div class="skeleton h-3 w-32"></div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+  <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" data-list-grid hidden></div>
+  <div data-list-empty hidden>
+    <%- include('../partials/empty-state', emptyState) %>
+  </div>
+  <div class="card p-8 text-center" data-list-error hidden>
+    <p class="text-slate-700 dark:text-slate-300"><%= t('js.networkError') %></p>
+    <button type="button" class="btn btn-secondary mt-4" data-list-retry><%= t('common.retry') %></button>
+  </div>
+  <nav class="mt-8 flex flex-col items-center justify-between gap-3 sm:flex-row" data-list-pagination hidden aria-label="Pagination">
+    <p class="text-sm text-slate-600 dark:text-slate-400" data-list-summary></p>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-secondary btn-sm" data-list-prev><%= t('common.prev') %></button>
+      <span class="flex items-center px-2 text-sm text-slate-600 dark:text-slate-400" data-list-page></span>
+      <button type="button" class="btn btn-secondary btn-sm" data-list-next><%= t('common.next') %></button>
+    </div>
+  </nav>
+</div>
+<%# Badge classes + category icons for client-rendered cards (single source of truth: locals.middleware.ts) %>
+<script type="application/json" id="ui-meta"><%- json({ statusStyles: STATUS_STYLES, categoryIcons: CATEGORY_ICONS }) %></script>

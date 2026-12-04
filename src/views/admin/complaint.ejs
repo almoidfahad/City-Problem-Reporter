@@ -1,0 +1,112 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div class="min-w-0">
+    <a href="/admin/complaints" class="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">← <%= t('nav.manage') %></a>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl"><%= complaint.title %></h1>
+    <div class="mt-2 flex flex-wrap items-center gap-2">
+      <%- include('../partials/status-badge', { status: complaint.status }) %>
+      <%- include('../partials/priority-badge', { priority: complaint.priority }) %>
+      <span class="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"><%= CATEGORY_ICONS[complaint.category] %> <%= t('category.' + complaint.category) %></span>
+      <code class="text-xs text-slate-500 dark:text-slate-400"><%= complaint.id %></code>
+    </div>
+  </div>
+  <div class="flex gap-2">
+    <a href="/complaint/<%= complaint.id %>" class="btn btn-secondary" target="_blank" rel="noopener"><%= t('common.view') %> ↗</a>
+    <button type="button" class="btn btn-danger" data-delete-complaint="<%= complaint.id %>" data-confirm="<%= t('detail.deleteConfirm') %>" data-redirect="/admin/complaints"><%= t('common.delete') %></button>
+  </div>
+</div>
+
+<div class="grid gap-6 xl:grid-cols-3">
+  <div class="space-y-6 xl:col-span-2">
+    <div class="card overflow-hidden">
+      <% if (complaint.image_url) { %>
+        <a href="<%= complaint.image_url %>" target="_blank" rel="noopener" class="block bg-slate-100 dark:bg-slate-800"><img src="<%= complaint.image_url %>" alt="<%= complaint.title %>" class="max-h-[420px] w-full object-contain"></a>
+      <% } %>
+      <div class="p-6">
+        <h2 class="font-semibold"><%- bi('field.description') %></h2>
+        <p class="mt-2 whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-300"><%= complaint.description %></p>
+        <% if (complaint.address) { %><p class="mt-4 text-sm text-slate-500 dark:text-slate-400">📍 <%= complaint.address %></p><% } %>
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="card overflow-hidden">
+        <div id="detail-map" class="h-64 w-full" data-lat="<%= complaint.latitude %>" data-lng="<%= complaint.longitude %>" data-color="<%= STATUS_STYLES[complaint.status].color %>" role="img" aria-label="<%= t('detail.location') %>"></div>
+        <p class="px-5 py-3 font-mono text-xs text-slate-500 dark:text-slate-400"><%= Number(complaint.latitude).toFixed(5) %>, <%= Number(complaint.longitude).toFixed(5) %></p>
+      </div>
+      <div class="card p-6">
+        <h2 class="font-semibold"><%- bi('field.reporter') %></h2>
+        <% if (complaint.reporter) { %>
+          <div class="mt-4 flex items-center gap-3">
+            <%- include('../partials/avatar', { person: complaint.reporter, size: 'h-11 w-11 text-base' }) %>
+            <div class="min-w-0">
+              <p class="truncate font-medium"><%= complaint.reporter.name %></p>
+              <a href="/admin/users?q=<%= encodeURIComponent(complaint.reporter.name) %>" class="text-xs text-primary-700 hover:underline dark:text-primary-300"><%= t('nav.users') %> →</a>
+            </div>
+          </div>
+        <% } %>
+        <dl class="mt-5 space-y-3 text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400"><%= t('detail.reportedOn') %></dt><dd class="text-right font-medium"><%= fmtDate(complaint.created_at, true) %></dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400"><%= t('detail.updatedOn') %></dt><dd class="text-right font-medium"><%= fmtDate(complaint.updated_at, true) %></dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400"><%= t('detail.resolvedOn') %></dt><dd class="text-right font-medium"><%= complaint.resolved_at ? fmtDate(complaint.resolved_at, true) : '—' %></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="mb-5 font-semibold"><%- bi('detail.timeline') %></h2>
+      <%- include('../partials/timeline', { logs: complaint.logs }) %>
+    </div>
+  </div>
+
+  <%# ── Update form ── %>
+  <aside>
+    <form class="card sticky top-24 space-y-5 p-6" action="/api/admin/complaints/<%= complaint.id %>" method="post" data-method="PATCH" data-ajax-form data-json data-reload novalidate data-admin-update>
+      <h2 class="font-semibold"><%- bi('admin.update.title') %></h2>
+      <div class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30" role="alert" data-form-error></div>
+
+      <div>
+        <label for="u-status" class="label"><%- bi('field.status') %></label>
+        <select id="u-status" name="status" class="input" data-status-select>
+          <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= complaint.status === s ? 'selected' : '' %>><%= t('status.' + s) %></option><% }) %>
+        </select>
+        <p class="field-error hidden" data-error-for="status"></p>
+      </div>
+
+      <div>
+        <span class="label"><%- bi('field.priority') %></span>
+        <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="<%= t('field.priority') %>">
+          <% PRIORITIES.forEach(function (p) { %>
+            <label class="flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-slate-200 transition hover:bg-slate-50 has-[:checked]:bg-primary-600 has-[:checked]:text-white has-[:checked]:ring-primary-600 has-[:focus-visible]:ring-2 dark:ring-slate-700 dark:hover:bg-slate-800">
+              <input type="radio" name="priority" value="<%= p %>" class="sr-only" <%= complaint.priority === p ? 'checked' : '' %>><%= t('priority.' + p) %>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="hidden" data-rejection-field>
+        <label for="u-reason" class="label"><%- bi('field.rejectionReason') %></label>
+        <textarea id="u-reason" name="rejection_reason" rows="3" class="input" maxlength="1000" aria-describedby="u-reason-hint rejection_reason-error"></textarea>
+        <p id="u-reason-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400"><%= t('admin.update.rejectHint') %></p>
+        <p id="rejection_reason-error" class="field-error hidden" data-error-for="rejection_reason"></p>
+      </div>
+
+      <div>
+        <label for="u-note" class="label"><%- bi('field.note') %></label>
+        <textarea id="u-note" name="note" rows="2" class="input" maxlength="1000" placeholder="<%= t('admin.update.notePlaceholder') %>"></textarea>
+      </div>
+
+      <div>
+        <label for="u-admin-note" class="label"><%- bi('field.adminNote') %></label>
+        <textarea id="u-admin-note" name="admin_note" rows="3" class="input" maxlength="2000" placeholder="<%= t('admin.update.adminNotePlaceholder') %>"><%= complaint.admin_note || '' %></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" data-submit data-success-message="<%= t('admin.update.saved') %>"><%= t('common.save') %></button>
+    </form>
+  </aside>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="/static/js/detail.js"></script>
+
+<%- contentFor('head') %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">

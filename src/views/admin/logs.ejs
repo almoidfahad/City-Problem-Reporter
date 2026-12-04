@@ -1,0 +1,68 @@
+<%
+  const actionStyles = {
+    COMPLAINT_UPDATE: 'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300',
+    COMPLAINT_BULK_STATUS: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300',
+    COMPLAINT_DELETE: 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300',
+    USER_ROLE: 'bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300',
+    USER_BAN: 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300',
+    USER_UNBAN: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+    EXPORT_CSV: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+  };
+  const describe = function (log) {
+    const d = log.details || {};
+    if (log.action === 'COMPLAINT_UPDATE') {
+      const parts = [];
+      const ch = d.changes || {};
+      if (ch.status) parts.push(t('field.status') + ': ' + t('status.' + ch.status.from) + ' → ' + t('status.' + ch.status.to));
+      if (ch.priority) parts.push(t('field.priority') + ': ' + t('priority.' + ch.priority.from) + ' → ' + t('priority.' + ch.priority.to));
+      if (ch.admin_note) parts.push(t('field.adminNote'));
+      return (d.title ? '“' + d.title + '” — ' : '') + parts.join(', ');
+    }
+    if (log.action === 'COMPLAINT_BULK_STATUS') return t('admin.bulk.done', { count: d.count || 0 }) + ' → ' + t('status.' + d.status);
+    if (log.action === 'COMPLAINT_DELETE') return d.title ? '“' + d.title + '”' : '';
+    if (log.action === 'USER_ROLE') return (d.email || '') + ': ' + t('role.' + d.from) + ' → ' + t('role.' + d.to);
+    if (log.action === 'USER_BAN' || log.action === 'USER_UNBAN') return d.email || '';
+    if (log.action === 'EXPORT_CSV') return fmtNum(d.rows || 0) + ' rows';
+    return '';
+  };
+%>
+<div class="mb-6">
+  <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('page.logs') %></h1>
+  <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('page.logs') %></p>
+  <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('admin.logs.subtitle') %></p>
+</div>
+
+<% if (items.length) { %>
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+        <thead class="bg-slate-50 dark:bg-slate-900/60">
+          <tr>
+            <th class="th" scope="col"><%= t('admin.logs.when') %></th>
+            <th class="th" scope="col"><%= t('admin.logs.admin') %></th>
+            <th class="th" scope="col"><%= t('admin.logs.action') %></th>
+            <th class="th" scope="col"><%= t('admin.logs.details') %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          <% items.forEach(function (log) { %>
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="td whitespace-nowrap text-xs"><time datetime="<%= log.created_at %>" title="<%= fmtDate(log.created_at, true) %>"><%= timeAgo(log.created_at) %></time></td>
+              <td class="td whitespace-nowrap"><%= log.admin ? log.admin.name : '—' %></td>
+              <td class="td whitespace-nowrap"><span class="badge <%= actionStyles[log.action] || actionStyles.EXPORT_CSV %>"><%= t('admin.action.' + log.action) %></span></td>
+              <td class="td max-w-md">
+                <span class="line-clamp-2"><%= describe(log) %></span>
+                <% if (log.target_type === 'complaint' && log.target_id && log.action !== 'COMPLAINT_DELETE') { %>
+                  <a href="/admin/complaints/<%= log.target_id %>" class="text-xs text-primary-700 hover:underline dark:text-primary-300"><%= t('common.view') %> →</a>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-6"><%- include('../partials/pagination', { pagination: pagination }) %></div>
+<% } else { %>
+  <%- include('../partials/empty-state', { icon: '🗂️', titleKey: 'admin.logs.empty' }) %>
+<% } %>

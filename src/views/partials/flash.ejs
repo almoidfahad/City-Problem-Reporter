@@ -1,0 +1,20 @@
+<%# Server-side flash messages (one-time, set before a redirect) %>
+<% if (flashes && flashes.length) { %>
+  <div class="mx-auto mb-4 max-w-7xl space-y-2 px-4 pt-4 sm:px-6 lg:px-8" data-flash-container>
+    <% flashes.forEach(function (f) {
+      const styles = {
+        success: 'bg-emerald-50 text-emerald-900 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-200 dark:ring-emerald-500/30',
+        error: 'bg-red-50 text-red-900 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30',
+        warning: 'bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30',
+        info: 'bg-blue-50 text-blue-900 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-500/30',
+      };
+    %>
+      <div class="flex items-start gap-3 rounded-xl px-4 py-3 text-sm ring-1 <%= styles[f.type] || styles.info %>" role="<%= f.type === 'error' ? 'alert' : 'status' %>" data-flash>
+        <span class="flex-1"><%= f.message %></span>
+        <button type="button" class="-m-1 rounded p-1 opacity-70 hover:opacity-100" data-flash-close aria-label="<%= t('common.close') %>">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

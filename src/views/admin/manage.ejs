@@ -1,0 +1,120 @@
+<%
+  const sortLink = function (col) {
+    const nextOrder = filters.sort === col && filters.order === 'desc' ? 'asc' : 'desc';
+    return withQuery({ sort: col, order: nextOrder, page: 1 });
+  };
+  const ariaSort = function (col) { return filters.sort === col ? (filters.order === 'asc' ? 'ascending' : 'descending') : 'none'; };
+  const arrow = function (col) { return filters.sort === col ? (filters.order === 'asc' ? '↑' : '↓') : '↕'; };
+  const exportQuery = withQuery({ page: undefined, limit: undefined }).split('?')[1] || '';
+  const hasFilters = Boolean(filters.q || filters.status || filters.category || filters.priority || filters.from || filters.to);
+%>
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('page.manage') %></h1>
+    <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('page.manage') %></p>
+    <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('admin.manage.subtitle') %></p>
+  </div>
+  <a href="/api/admin/export/csv<%= exportQuery ? '?' + exportQuery : '' %>" class="btn btn-secondary" download>⬇ <%= t('common.export') %></a>
+</div>
+
+<%# ── Filters (plain GET form → server-side filtering) ── %>
+<form method="get" action="/admin/complaints" class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" role="search">
+  <div class="sm:col-span-2">
+    <label for="m-q" class="sr-only"><%= t('common.search') %></label>
+    <input id="m-q" name="q" type="search" class="input" value="<%= filters.q || '' %>" placeholder="<%= t('common.searchPlaceholder') %>">
+  </div>
+  <div>
+    <label for="m-status" class="sr-only"><%= t('field.status') %></label>
+    <select id="m-status" name="status" class="input">
+      <option value=""><%= t('field.status') %>: <%= t('common.all') %></option>
+      <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= t('status.' + s) %></option><% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="m-category" class="sr-only"><%= t('field.category') %></label>
+    <select id="m-category" name="category" class="input">
+      <option value=""><%= t('field.category') %>: <%= t('common.all') %></option>
+      <% CATEGORIES.forEach(function (c) { %><option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= t('category.' + c) %></option><% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="m-priority" class="sr-only"><%= t('field.priority') %></label>
+    <select id="m-priority" name="priority" class="input">
+      <option value=""><%= t('field.priority') %>: <%= t('common.all') %></option>
+      <% PRIORITIES.forEach(function (p) { %><option value="<%= p %>" <%= filters.priority === p ? 'selected' : '' %>><%= t('priority.' + p) %></option><% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="m-from" class="sr-only"><%= t('common.from') %></label>
+    <input id="m-from" name="from" type="date" class="input" value="<%= filters.from || '' %>" title="<%= t('common.from') %>">
+  </div>
+  <div>
+    <label for="m-to" class="sr-only"><%= t('common.to') %></label>
+    <input id="m-to" name="to" type="date" class="input" value="<%= filters.to || '' %>" title="<%= t('common.to') %>">
+  </div>
+  <div class="flex gap-2">
+    <input type="hidden" name="sort" value="<%= filters.sort %>">
+    <input type="hidden" name="order" value="<%= filters.order %>">
+    <button type="submit" class="btn btn-primary flex-1"><%= t('common.apply') %></button>
+    <% if (hasFilters) { %><a href="/admin/complaints" class="btn btn-ghost" title="<%= t('common.reset') %>"><%= t('common.reset') %></a><% } %>
+  </div>
+</form>
+
+<%# ── Bulk action bar ── %>
+<div class="card mt-4 flex flex-col gap-3 p-3 sm:flex-row sm:items-center" data-bulk-bar>
+  <p class="px-1 text-sm font-medium text-slate-600 dark:text-slate-300" data-bulk-count data-template="<%= t('admin.bulk.selected', { count: '{count}' }) %>" aria-live="polite"><%= t('admin.bulk.selected', { count: 0 }) %></p>
+  <div class="flex flex-1 flex-col gap-2 sm:flex-row sm:justify-end">
+    <label for="bulk-status" class="sr-only"><%= t('admin.bulk.choose') %></label>
+    <select id="bulk-status" class="input sm:w-48" data-bulk-status>
+      <option value=""><%= t('admin.bulk.choose') %></option>
+      <% STATUSES.forEach(function (s) { %><option value="<%= s %>"><%= t('status.' + s) %></option><% }) %>
+    </select>
+    <label for="bulk-note" class="sr-only"><%= t('admin.bulk.note') %></label>
+    <input id="bulk-note" type="text" maxlength="1000" class="input sm:w-64" placeholder="<%= t('admin.bulk.note') %>" data-bulk-note>
+    <button type="button" class="btn btn-primary" data-bulk-apply disabled><%= t('admin.bulk.apply') %></button>
+  </div>
+</div>
+
+<%# ── Table ── %>
+<div class="card mt-4 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+      <thead class="bg-slate-50 dark:bg-slate-900/60">
+        <tr>
+          <th class="th w-10" scope="col"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" data-select-all aria-label="<%= t('admin.selectAll') %>"></th>
+          <th class="th" scope="col" aria-sort="<%= ariaSort('title') %>"><a href="<%= sortLink('title') %>" class="hover:text-slate-900 dark:hover:text-white"><%= t('field.title') %> <span aria-hidden="true"><%= arrow('title') %></span></a></th>
+          <th class="th" scope="col" aria-sort="<%= ariaSort('category') %>"><a href="<%= sortLink('category') %>" class="hover:text-slate-900 dark:hover:text-white"><%= t('field.category') %> <span aria-hidden="true"><%= arrow('category') %></span></a></th>
+          <th class="th" scope="col" aria-sort="<%= ariaSort('status') %>"><a href="<%= sortLink('status') %>" class="hover:text-slate-900 dark:hover:text-white"><%= t('field.status') %> <span aria-hidden="true"><%= arrow('status') %></span></a></th>
+          <th class="th" scope="col" aria-sort="<%= ariaSort('priority') %>"><a href="<%= sortLink('priority') %>" class="hover:text-slate-900 dark:hover:text-white"><%= t('field.priority') %> <span aria-hidden="true"><%= arrow('priority') %></span></a></th>
+          <th class="th" scope="col"><%= t('field.reporter') %></th>
+          <th class="th" scope="col" aria-sort="<%= ariaSort('created_at') %>"><a href="<%= sortLink('created_at') %>" class="hover:text-slate-900 dark:hover:text-white"><%= t('field.date') %> <span aria-hidden="true"><%= arrow('created_at') %></span></a></th>
+          <th class="th text-right" scope="col"><span class="sr-only"><%= t('common.actions') %></span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <% items.forEach(function (c) { %>
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40" data-row>
+            <td class="td"><input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" value="<%= c.id %>" data-row-check aria-label="<%= t('common.select') %>: <%= c.title %>"></td>
+            <td class="td max-w-xs">
+              <a href="/admin/complaints/<%= c.id %>" class="block truncate font-medium text-slate-900 hover:text-primary-600 dark:text-white"><%= c.title %></a>
+              <% if (c.address) { %><p class="truncate text-xs text-slate-500 dark:text-slate-400"><%= c.address %></p><% } %>
+            </td>
+            <td class="td whitespace-nowrap"><%= CATEGORY_ICONS[c.category] %> <%= t('category.' + c.category) %></td>
+            <td class="td"><%- include('../partials/status-badge', { status: c.status }) %></td>
+            <td class="td"><%- include('../partials/priority-badge', { priority: c.priority }) %></td>
+            <td class="td whitespace-nowrap"><%= c.reporter ? c.reporter.name : '—' %></td>
+            <td class="td whitespace-nowrap text-xs"><time datetime="<%= c.created_at %>" title="<%= fmtDate(c.created_at, true) %>"><%= fmtDate(c.created_at) %></time></td>
+            <td class="td text-right"><a href="/admin/complaints/<%= c.id %>" class="btn btn-secondary btn-sm"><%= t('common.view') %></a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (!items.length) { %>
+    <div class="p-6"><%- include('../partials/empty-state', { icon: '🔍', titleKey: 'common.noResults', hintKey: 'common.noResultsHint' }) %></div>
+  <% } %>
+</div>
+
+<div class="mt-6"><%- include('../partials/pagination', { pagination: pagination }) %></div>
+
+<script src="/static/js/admin-manage.js"></script>

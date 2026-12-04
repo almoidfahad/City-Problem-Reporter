@@ -1,0 +1,20 @@
+<%# Decorative side panel for auth pages %>
+<div class="relative hidden overflow-hidden bg-gradient-to-br from-primary-700 to-blue-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+  <div class="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10" aria-hidden="true"></div>
+  <div class="absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-white/10" aria-hidden="true"></div>
+  <div class="relative flex items-center gap-3">
+    <img src="/static/images/logo.svg" alt="" class="h-10 w-10 rounded-lg bg-white p-1">
+    <span class="text-lg font-bold"><%= t('app.name') %></span>
+  </div>
+  <div class="relative">
+    <h2 class="text-3xl font-bold leading-snug"><%= t('auth.sideTitle') %></h2>
+    <p class="mt-1 text-sm text-blue-100" lang="<%= otherLang %>"><%= t2('auth.sideTitle') %></p>
+    <p class="mt-4 text-blue-50"><%= t('auth.sideText') %></p>
+    <ul class="mt-8 space-y-3 text-sm">
+      <% ['POTHOLE', 'GARBAGE', 'WATERLOGGING', 'STREETLIGHT'].forEach(function (c) { %>
+        <li class="flex items-center gap-3"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15" aria-hidden="true"><%= CATEGORY_ICONS[c] %></span><%= t('category.' + c) %></li>
+      <% }) %>
+    </ul>
+  </div>
+  <p class="relative text-xs text-blue-100"><%= t('app.tagline') %> · <span lang="<%= otherLang %>"><%= t2('app.tagline') %></span></p>
+</div>

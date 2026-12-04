@@ -1,0 +1,28 @@
+<footer class="mt-16 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+    <div>
+      <div class="flex items-center gap-2.5">
+        <img src="/static/images/logo.svg" alt="" class="h-9 w-9" width="36" height="36">
+        <span class="text-base font-bold"><%= t('app.name') %></span>
+      </div>
+      <p class="mt-3 max-w-sm text-sm text-slate-600 dark:text-slate-400"><%= t('footer.about') %></p>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold"><%- bi('footer.links') %></h2>
+      <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-400">
+        <li><a class="hover:text-primary-600 hover:underline" href="/complaints/new"><%= t('nav.report') %></a></li>
+        <li><a class="hover:text-primary-600 hover:underline" href="/track"><%= t('nav.track') %></a></li>
+        <li><a class="hover:text-primary-600 hover:underline" href="/map"><%= t('nav.map') %></a></li>
+        <li><a class="hover:text-primary-600 hover:underline" href="/complaints"><%= t('nav.complaints') %></a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold"><%- bi('footer.emergency') %></h2>
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t('footer.emergencyText') %></p>
+      <p class="mt-4 text-xs text-slate-500 dark:text-slate-500"><%= t('footer.mapData') %></p>
+    </div>
+  </div>
+  <div class="border-t border-slate-200 py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+    © <%= year %> <%= t('app.name') %> · <span lang="<%= otherLang %>"><%= t2('app.name') %></span>. <%= t('footer.rights') %>
+  </div>
+</footer>
