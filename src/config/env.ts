@@ -2,6 +2,8 @@
  * Centralised, validated environment configuration.
  * The process exits early with a readable message if anything is missing,
  * so misconfiguration never surfaces as a confusing runtime error later.
+ * On Vercel (serverless) it throws an EnvConfigError instead, so api/index.js
+ * can show which variables are missing rather than a blank 500 page.
  */
 import 'dotenv/config';
 import crypto from 'node:crypto';
@@ -45,22 +47,47 @@ const envSchema = z.object({
   SEED_ADMIN_PASSWORD: z.string().min(8).default('Admin@1234'),
 });
 
+/** A configuration problem: variable name + human-readable reason (never the value). */
+export interface EnvIssue {
+  variable: string;
+  message: string;
+}
+
+/** Thrown instead of exiting when running on Vercel; carries the issue list. */
+export class EnvConfigError extends Error {
+  readonly issues: EnvIssue[];
+  constructor(issues: EnvIssue[]) {
+    super(`Invalid environment configuration: ${issues.map((i) => i.variable).join(', ')}`);
+    this.name = 'EnvConfigError';
+    this.issues = issues;
+  }
+}
+
+/** Log the problems, then exit (long-running server) or throw (serverless). */
+function failConfig(issues: EnvIssue[]): never {
+  console.error('\n❌ Invalid environment configuration:');
+  for (const issue of issues) console.error(`   • ${issue.variable}: ${issue.message}`);
+  console.error('\nCopy .env.example to .env and fill in the values (see docs/setup.md).\n');
+  if (process.env.VERCEL) throw new EnvConfigError(issues);
+  process.exit(1);
+}
+
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error('\n❌ Invalid environment configuration:');
-  for (const issue of parsed.error.issues) {
-    console.error(`   • ${issue.path.join('.')}: ${issue.message}`);
-  }
-  console.error('\nCopy .env.example to .env and fill in the values (see docs/setup.md).\n');
-  process.exit(1);
+  failConfig(
+    parsed.error.issues.map((issue) => {
+      const variable = issue.path.join('.');
+      const isUnset = process.env[variable] === undefined || process.env[variable] === '';
+      return { variable, message: isUnset ? 'Not set' : issue.message };
+    }),
+  );
 }
 
 const raw = parsed.data;
 
 if (raw.JWT_SECRET === raw.JWT_REFRESH_SECRET) {
-  console.error('❌ JWT_SECRET and JWT_REFRESH_SECRET must be different values.');
-  process.exit(1);
+  failConfig([{ variable: 'JWT_REFRESH_SECRET', message: 'JWT_SECRET and JWT_REFRESH_SECRET must be different values' }]);
 }
 
 export const env = {
