@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'node_modules/**', '.arena/**'] },
+  { ignores: ['dist/**', 'node_modules/**', '.arena/**', 'vercel-static/**', '.vercel/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -25,5 +25,11 @@ export default tseslint.config(
       // Defensive try/catch around storage/JSON is common in browser code; the error itself is often irrelevant.
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
     },
+  },
+  {
+    // Vercel serverless entry (plain CommonJS that loads the compiled app)
+    files: ['api/**/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
 );

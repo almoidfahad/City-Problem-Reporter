@@ -24,3 +24,10 @@ Thumbs.db
 supabase/.temp/
 supabase/.branches/
 coverage/
+
+# Vercel build output
+.vercel/
+vercel-static/
+
+# Local agent scratch files
+.arena/

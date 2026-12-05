@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "seed": "ts-node src/scripts/seed.ts",
     "lint": "eslint . && tsc --noEmit -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:vercel": "npm run build && node -e \"const fs=require('fs');fs.rmSync('vercel-static',{recursive:true,force:true});fs.cpSync('dist/public','vercel-static/static',{recursive:true})\""
   },
   "repository": {
     "type": "git",
