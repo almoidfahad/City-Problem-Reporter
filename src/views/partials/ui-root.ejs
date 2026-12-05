@@ -1,0 +1,6 @@
+<%# Shared client runtime: toast stack (top-right), modal host, i18n + icon data, app.js %>
+<div id="toast-root" class="pointer-events-none fixed right-0 top-0 z-[90] flex w-full flex-col items-end gap-2 p-4 sm:max-w-sm" aria-live="polite" aria-atomic="false"></div>
+<div id="modal-root"></div>
+<script type="application/json" id="i18n-data"><%- json(clientI18n) %></script>
+<script type="application/json" id="icon-data"><%- json(CLIENT_ICONS) %></script>
+<script src="/static/js/app.js"></script>

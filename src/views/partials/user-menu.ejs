@@ -1,0 +1,32 @@
+<%# Avatar dropdown (keyboard accessible, wired by app.js initDropdowns) %>
+<div class="relative" data-dropdown>
+  <button type="button" class="flex min-h-[44px] items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-all duration-200 ease-out hover:bg-slate-100 dark:hover:bg-white/5" data-dropdown-button aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.userMenu') %>">
+    <%- include('avatar', { person: user, size: 'h-8 w-8 text-sm' }) %>
+    <span class="hidden max-w-[9rem] truncate text-sm font-medium xl:block"><%= user.name.split(' ')[0] %></span>
+    <%- icon('chevron-down', 'h-4 w-4 text-muted') %>
+  </button>
+  <div class="absolute right-0 z-50 mt-2 hidden w-64 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg" role="menu" data-dropdown-menu>
+    <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+      <%- include('avatar', { person: user, size: 'h-10 w-10 text-sm' }) %>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold"><%= user.name %></p>
+        <p class="truncate text-xs text-muted"><%= user.email %></p>
+      </div>
+    </div>
+    <div class="py-1">
+      <% if (user.role === 'ADMIN') { %>
+        <a href="/admin" class="menu-item" role="menuitem"><%- icon('layout-dashboard', 'h-4 w-4 text-muted') %><%= t('nav.admin') %></a>
+        <a href="/admin/complaints" class="menu-item" role="menuitem"><%- icon('clipboard-list', 'h-4 w-4 text-muted') %><%= t('nav.manage') %></a>
+      <% } else { %>
+        <a href="/dashboard" class="menu-item" role="menuitem"><%- icon('layout-dashboard', 'h-4 w-4 text-muted') %><%= t('nav.dashboard') %></a>
+        <a href="/complaints/my" class="menu-item" role="menuitem"><%- icon('file-text', 'h-4 w-4 text-muted') %><%= t('nav.myComplaints') %></a>
+      <% } %>
+      <a href="/profile" class="menu-item" role="menuitem"><%- icon('user-round', 'h-4 w-4 text-muted') %><%= t('nav.profile') %></a>
+      <a href="/lang/<%= otherLang %>" class="menu-item" role="menuitem" lang="<%= otherLang %>"><%- icon('languages', 'h-4 w-4 text-muted') %><%= t('nav.language') %></a>
+    </div>
+    <form method="post" action="/logout" class="border-t border-line py-1" data-logout-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="menu-item font-medium text-danger" role="menuitem"><%- icon('log-out', 'h-4 w-4') %><%= t('nav.logout') %></button>
+    </form>
+  </div>
+</div>

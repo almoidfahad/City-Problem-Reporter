@@ -1,27 +1,27 @@
-<%# Filter bar shared by the public list and "My complaints" (client-side rendering) %>
-<form class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto]" data-list-filters role="search">
-  <div class="relative">
+<%# Filter bar shared by the public list and "My complaints" — changes re-fetch results without a page reload (complaint-list.js) %>
+<form class="card-flat grid gap-3 p-3 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]" data-list-filters role="search" data-reveal>
+  <div class="relative sm:col-span-2 lg:col-span-1">
     <label for="f-q" class="sr-only"><%= t('common.search') %></label>
-    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
-    <input id="f-q" name="q" type="search" class="input pl-9" placeholder="<%= t('common.searchPlaceholder') %>" value="<%= typeof query.q === 'string' ? query.q : '' %>">
+    <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted"><%- icon('search', 'h-4 w-4') %></span>
+    <input id="f-q" name="q" type="search" class="input pl-10" placeholder="<%= t('common.searchPlaceholder') %>" value="<%= typeof query.q === 'string' ? query.q : '' %>" autocomplete="off">
   </div>
   <div>
     <label for="f-status" class="sr-only"><%= t('field.status') %></label>
-    <select id="f-status" name="status" class="input">
+    <select id="f-status" name="status" class="input lg:w-48">
       <option value=""><%= t('field.status') %>: <%= t('common.all') %></option>
       <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= query.status === s ? 'selected' : '' %>><%= t('status.' + s) %></option><% }) %>
     </select>
   </div>
   <div>
     <label for="f-category" class="sr-only"><%= t('field.category') %></label>
-    <select id="f-category" name="category" class="input">
+    <select id="f-category" name="category" class="input lg:w-48">
       <option value=""><%= t('field.category') %>: <%= t('common.all') %></option>
       <% CATEGORIES.forEach(function (c) { %><option value="<%= c %>" <%= query.category === c ? 'selected' : '' %>><%= t('category.' + c) %></option><% }) %>
     </select>
   </div>
-  <div>
+  <div class="sm:col-span-2 lg:col-span-1">
     <label for="f-sort" class="sr-only"><%= t('common.sort') %></label>
-    <select id="f-sort" name="sort" class="input">
+    <select id="f-sort" name="sort" class="input lg:w-40">
       <option value="newest" <%= query.sort !== 'oldest' ? 'selected' : '' %>><%= t('common.newest') %></option>
       <option value="oldest" <%= query.sort === 'oldest' ? 'selected' : '' %>><%= t('common.oldest') %></option>
     </select>

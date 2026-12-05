@@ -1,0 +1,44 @@
+<%# Inline SVG spot illustrations (theme-aware via Tailwind fill/stroke utilities). Expects `name`: search | inbox | city | logs | users %>
+<% const art = (typeof name !== 'undefined' && name) || 'inbox'; %>
+<svg class="<%= typeof cls !== 'undefined' ? cls : 'h-36 w-48' %>" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="120" cy="160" rx="84" ry="10" class="fill-slate-200/70 dark:fill-slate-800"/>
+  <circle cx="120" cy="82" r="64" class="fill-primary/[.07]"/>
+  <% if (art === 'search') { %>
+    <rect x="62" y="38" width="96" height="112" rx="12" class="fill-surface stroke-line" stroke-width="2"/>
+    <rect x="76" y="56" width="52" height="8" rx="4" class="fill-slate-200 dark:fill-slate-700"/>
+    <rect x="76" y="74" width="68" height="6" rx="3" class="fill-slate-100 dark:fill-slate-800"/>
+    <rect x="76" y="88" width="60" height="6" rx="3" class="fill-slate-100 dark:fill-slate-800"/>
+    <rect x="76" y="102" width="44" height="6" rx="3" class="fill-slate-100 dark:fill-slate-800"/>
+    <circle cx="152" cy="108" r="24" class="fill-surface stroke-primary" stroke-width="6"/>
+    <path d="m169 126 18 18" class="stroke-primary" stroke-width="8" stroke-linecap="round"/>
+    <path d="m144 100 16 16m0-16-16 16" class="stroke-primary/50" stroke-width="3" stroke-linecap="round"/>
+  <% } else if (art === 'city') { %>
+    <rect x="58" y="70" width="34" height="80" rx="4" class="fill-primary/20"/>
+    <rect x="98" y="40" width="44" height="110" rx="4" class="fill-primary/30"/>
+    <rect x="148" y="84" width="34" height="66" rx="4" class="fill-primary/20"/>
+    <% [52, 66, 80, 94, 108, 122].forEach(function (y) { %>
+      <rect x="108" y="<%= y %>" width="8" height="6" rx="1.5" class="fill-surface"/><rect x="124" y="<%= y %>" width="8" height="6" rx="1.5" class="fill-surface"/>
+    <% }) %>
+    <path d="M120 14c-11 0-20 9-20 20 0 15 20 32 20 32s20-17 20-32c0-11-9-20-20-20Z" class="fill-primary"/>
+    <circle cx="120" cy="34" r="7" class="fill-surface"/>
+  <% } else if (art === 'logs') { %>
+    <rect x="66" y="30" width="108" height="124" rx="12" class="fill-surface stroke-line" stroke-width="2"/>
+    <rect x="98" y="22" width="44" height="16" rx="6" class="fill-primary/30"/>
+    <% [62, 90, 118].forEach(function (y, i) { %>
+      <circle cx="88" cy="<%= y %>" r="7" class="<%= i === 0 ? 'fill-primary' : 'fill-slate-200 dark:fill-slate-700' %>"/>
+      <rect x="104" y="<%= y - 7 %>" width="54" height="6" rx="3" class="fill-slate-200 dark:fill-slate-700"/>
+      <rect x="104" y="<%= y + 3 %>" width="36" height="5" rx="2.5" class="fill-slate-100 dark:fill-slate-800"/>
+    <% }) %>
+  <% } else if (art === 'users') { %>
+    <circle cx="96" cy="76" r="20" class="fill-primary/30"/>
+    <path d="M60 140c0-20 16-36 36-36s36 16 36 36" class="fill-primary/20"/>
+    <circle cx="148" cy="84" r="16" class="fill-primary/50"/>
+    <path d="M120 140c0-16 13-29 28-29s28 13 28 29" class="fill-primary/30"/>
+  <% } else { %>
+    <path d="M58 96 78 50h84l20 46v46a8 8 0 0 1-8 8H66a8 8 0 0 1-8-8V96Z" class="fill-surface stroke-line" stroke-width="2"/>
+    <path d="M58 96h38l8 16h32l8-16h38" class="stroke-line" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="96" y="40" width="48" height="58" rx="6" class="fill-primary/15 stroke-primary/40" stroke-width="2" transform="rotate(-8 120 69)"/>
+    <path d="M106 62h26M106 74h18" class="stroke-primary/60" stroke-width="3" stroke-linecap="round" transform="rotate(-8 120 69)"/>
+    <circle cx="176" cy="40" r="6" class="fill-primary/40"/><circle cx="62" cy="46" r="4" class="fill-primary/30"/>
+  <% } %>
+</svg>

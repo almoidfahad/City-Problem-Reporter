@@ -1,13 +1,12 @@
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" data-complaint-list data-endpoint="/api/complaints">
-  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8" data-complaint-list data-endpoint="/api/complaints">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4" data-reveal>
     <div>
-      <h1 class="text-3xl font-bold tracking-tight"><%= t('list.title') %></h1>
-      <p class="text-sm font-medium text-primary-700 dark:text-primary-300" lang="<%= otherLang %>"><%= t2('list.title') %></p>
-      <p class="mt-2 text-slate-600 dark:text-slate-400"><%= t('list.subtitle') %></p>
+      <h1 class="page-title"><%= t('list.title') %></h1>
+      <p class="page-subtitle"><%= t('list.subtitle') %></p>
     </div>
-    <a href="/map" class="btn btn-secondary">🗺️ <%= t('nav.map') %></a>
+    <a href="/map" class="btn btn-secondary"><%- icon('map', 'h-4 w-4') %><%= t('nav.map') %></a>
   </div>
   <%- include('_list-filters') %>
-  <%- include('_list-results', { emptyState: { icon: '🔍', titleKey: 'common.noResults', hintKey: 'common.noResultsHint' } }) %>
+  <%- include('_list-results', { gridCols: 'md:grid-cols-2 lg:grid-cols-3', emptyState: { illustration: 'search', titleKey: 'common.noResults', hintKey: 'common.noResultsHint' } }) %>
 </section>
 <script src="/static/js/complaint-list.js"></script>

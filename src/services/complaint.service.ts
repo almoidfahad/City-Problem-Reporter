@@ -170,7 +170,7 @@ export async function listAdmin(query: AdminListQuery) {
 export async function mapPoints(filters: { status?: ComplaintStatus; category?: ComplaintCategory }) {
   let query = supabaseAdmin
     .from('complaints')
-    .select('id,title,category,status,latitude,longitude,address,created_at')
+    .select('id,title,category,status,latitude,longitude,address,image_url,created_at,updated_at')
     .order('created_at', { ascending: false })
     .limit(1000);
   if (filters.status) query = query.eq('status', filters.status);
@@ -475,6 +475,34 @@ function lastMonths(n: number) {
   });
 }
 
+/** Activity in the last 30 days vs the 30 days before, for the admin stat-card trend arrows. */
+async function trendWindows() {
+  const DAY_MS = 86_400_000;
+  const now = Date.now();
+  const curStart = new Date(now - 30 * DAY_MS).toISOString();
+  const prevStart = new Date(now - 60 * DAY_MS).toISOString();
+  const created = (from: string, to?: string) => {
+    const q = countQuery().gte('created_at', from);
+    return to ? q.lt('created_at', to) : q;
+  };
+  const resolvedIn = (from: string, to?: string) => {
+    const q = countQuery().gte('resolved_at', from);
+    return to ? q.lt('resolved_at', to) : q;
+  };
+  const pair = async (current: PromiseLike<number>, previous: PromiseLike<number>) => {
+    const [c, p] = await Promise.all([current, previous]);
+    return { current: c, previous: p };
+  };
+  const [total, pending, inProgress, resolved, rejected] = await Promise.all([
+    pair(dbCount(created(curStart)), dbCount(created(prevStart, curStart))),
+    pair(dbCount(created(curStart).eq('status', 'PENDING')), dbCount(created(prevStart, curStart).eq('status', 'PENDING'))),
+    pair(dbCount(created(curStart).eq('status', 'IN_PROGRESS')), dbCount(created(prevStart, curStart).eq('status', 'IN_PROGRESS'))),
+    pair(dbCount(resolvedIn(curStart)), dbCount(resolvedIn(prevStart, curStart))),
+    pair(dbCount(created(curStart).eq('status', 'REJECTED')), dbCount(created(prevStart, curStart).eq('status', 'REJECTED'))),
+  ]);
+  return { total, pending, inProgress, resolved, rejected };
+}
+
 /** Admin dashboard statistics — all derived from Supabase count queries. */
 export async function adminStats() {
   return cached('admin-stats', 15_000, async () => {
@@ -490,6 +518,7 @@ export async function adminStats() {
     ]);
 
     const status = Object.fromEntries(COMPLAINT_STATUSES.map((s, i) => [s, byStatus[i] ?? 0])) as Record<ComplaintStatus, number>;
+    const trends = await trendWindows();
     return {
       cards: {
         total,
@@ -504,6 +533,7 @@ export async function adminStats() {
       category: Object.fromEntries(COMPLAINT_CATEGORIES.map((c, i) => [c, byCategory[i] ?? 0])) as Record<ComplaintCategory, number>,
       priority: Object.fromEntries(COMPLAINT_PRIORITIES.map((p, i) => [p, byPriority[i] ?? 0])) as Record<ComplaintPriority, number>,
       perMonth: months.map((mo, i) => ({ month: mo.key, reported: reported[i] ?? 0, resolved: resolved[i] ?? 0 })),
+      trends,
     };
   });
 }

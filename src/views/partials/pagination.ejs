@@ -1,21 +1,25 @@
-<%# Server-side pagination. Expects `pagination` {page,totalPages,total,limit} %>
+<%# Server-side pagination (links are intercepted by app.js inside [data-pjax-region] for fetch-based paging + smooth scroll). Expects `pagination`. %>
 <% if (pagination && pagination.total > 0) {
   const from = (pagination.page - 1) * pagination.limit + 1;
   const to = Math.min(pagination.page * pagination.limit, pagination.total);
   const pages = [];
   for (let p = Math.max(1, pagination.page - 2); p <= Math.min(pagination.totalPages, pagination.page + 2); p++) pages.push(p);
 %>
-  <nav class="flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label="Pagination">
-    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t('common.showing', { from: from, to: to, total: pagination.total }) %></p>
+  <nav class="flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label="Pagination" data-pagination>
+    <p class="text-sm text-muted"><%= t('common.showing', { from: from, to: to, total: pagination.total }) %></p>
     <div class="flex items-center gap-1">
       <% if (pagination.hasPrev) { %>
-        <a class="btn btn-secondary btn-sm" href="<%= withQuery({ page: pagination.page - 1 }) %>" rel="prev"><%= t('common.prev') %></a>
+        <a class="btn btn-secondary btn-icon" href="<%= withQuery({ page: pagination.page - 1 }) %>" rel="prev" aria-label="<%= t('common.prev') %>"><%- icon('chevron-left', 'h-4 w-4') %></a>
+      <% } else { %>
+        <span class="btn btn-secondary btn-icon" aria-disabled="true"><%- icon('chevron-left', 'h-4 w-4') %></span>
       <% } %>
       <% pages.forEach(function (p) { %>
-        <a class="btn btn-sm <%= p === pagination.page ? 'btn-primary' : 'btn-ghost' %>" href="<%= withQuery({ page: p }) %>" <%= p === pagination.page ? 'aria-current=page' : '' %>><%= fmtNum(p) %></a>
+        <a class="btn btn-icon text-sm <%= p === pagination.page ? 'btn-primary' : 'btn-ghost' %>" href="<%= withQuery({ page: p }) %>" <%= p === pagination.page ? 'aria-current=page' : '' %>><%= fmtNum(p) %></a>
       <% }) %>
       <% if (pagination.hasNext) { %>
-        <a class="btn btn-secondary btn-sm" href="<%= withQuery({ page: pagination.page + 1 }) %>" rel="next"><%= t('common.next') %></a>
+        <a class="btn btn-secondary btn-icon" href="<%= withQuery({ page: pagination.page + 1 }) %>" rel="next" aria-label="<%= t('common.next') %>"><%- icon('chevron-right', 'h-4 w-4') %></a>
+      <% } else { %>
+        <span class="btn btn-secondary btn-icon" aria-disabled="true"><%- icon('chevron-right', 'h-4 w-4') %></span>
       <% } %>
     </div>
   </nav>

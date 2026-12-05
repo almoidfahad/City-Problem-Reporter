@@ -1,59 +1,61 @@
-<section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
-  <div class="card grid overflow-hidden lg:grid-cols-2">
-    <%- include('_side') %>
-    <div class="p-6 sm:p-10">
-      <h1 class="text-2xl font-bold"><%= t('auth.register.title') %></h1>
-      <p class="text-sm text-slate-500 dark:text-slate-400" lang="<%= otherLang %>"><%= t2('auth.register.title') %></p>
-      <p class="mt-2 text-slate-600 dark:text-slate-400"><%= t('auth.register.subtitle') %></p>
+<section class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-2 lg:items-stretch lg:gap-12 lg:px-8 lg:py-12">
+  <div class="flex items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg sm:p-8 animate-slide-up">
+      <span class="chip-icon h-12 w-12 bg-primary/10 text-primary"><%- icon('user-plus', 'h-6 w-6') %></span>
+      <h1 class="mt-5 text-2xl font-bold"><%= t('auth.register.title') %></h1>
+      <p class="mt-1 text-sm text-muted" lang="<%= otherLang %>"><%= t2('auth.register.title') %></p>
+      <p class="mt-2 text-muted"><%= t('auth.register.subtitle') %></p>
 
-      <form class="mt-8 space-y-5" action="/api/auth/register" method="post" data-ajax-form data-json data-redirect="<%= next || '/dashboard' %>" data-auth-form="register" novalidate>
-        <div class="hidden rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30" role="alert" data-form-error></div>
+      <div class="mt-8"><%- include('_social') %></div>
+
+      <form class="space-y-5" action="/api/auth/register" method="post" data-ajax-form data-json data-redirect="<%= next || '/dashboard' %>" data-auth-form="register" novalidate>
+        <div class="form-alert hidden" role="alert" data-form-error></div>
         <div>
-          <label for="name" class="label"><%- bi('field.name') %></label>
+          <label for="name" class="label"><%= t('field.name') %></label>
           <input id="name" name="name" type="text" autocomplete="name" class="input" required minlength="2" maxlength="80" aria-describedby="name-error">
           <p id="name-error" class="field-error hidden" data-error-for="name"></p>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label for="email" class="label"><%- bi('field.email') %></label>
-            <input id="email" name="email" type="email" autocomplete="email" class="input" required aria-describedby="email-error">
-            <p id="email-error" class="field-error hidden" data-error-for="email"></p>
-          </div>
-          <div>
-            <label for="phone" class="label"><%- bi('field.phone') %> <span class="text-xs font-normal text-slate-400">(<%= t('common.optional') %>)</span></label>
-            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class="input" placeholder="01XXXXXXXXX" aria-describedby="phone-error">
-            <p id="phone-error" class="field-error hidden" data-error-for="phone"></p>
-          </div>
+        <div>
+          <label for="email" class="label"><%= t('field.email') %></label>
+          <input id="email" name="email" type="email" autocomplete="email" class="input" required aria-describedby="email-error" placeholder="you@example.com">
+          <p id="email-error" class="field-error hidden" data-error-for="email"></p>
         </div>
         <div>
-          <label for="password" class="label"><%- bi('field.password') %></label>
+          <label for="phone" class="label"><%= t('field.phone') %> <span class="font-normal text-muted">(<%= t('common.optional') %>)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class="input" placeholder="01XXXXXXXXX" pattern="(\+?88)?01[3-9]\d{8}|\+?[1-9]\d{6,14}" data-pattern-message="val.phone" aria-describedby="phone-error">
+          <p id="phone-error" class="field-error hidden" data-error-for="phone"></p>
+        </div>
+        <div>
+          <label for="password" class="label"><%= t('field.password') %></label>
           <div class="relative">
             <input id="password" name="password" type="password" autocomplete="new-password" class="input pr-11" required minlength="8" aria-describedby="password-hint password-error" data-strength>
-            <button type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300" data-toggle-password="password" aria-label="<%= t('auth.showPassword') %>">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-            </button>
+            <%- include('_password-toggle', { target: 'password' }) %>
           </div>
-          <div class="mt-2 flex gap-1" aria-hidden="true">
-            <span class="h-1 flex-1 rounded bg-slate-200 dark:bg-slate-800" data-strength-bar></span>
-            <span class="h-1 flex-1 rounded bg-slate-200 dark:bg-slate-800" data-strength-bar></span>
-            <span class="h-1 flex-1 rounded bg-slate-200 dark:bg-slate-800" data-strength-bar></span>
-            <span class="h-1 flex-1 rounded bg-slate-200 dark:bg-slate-800" data-strength-bar></span>
+          <div class="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true" data-strength-bars>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
           </div>
-          <p id="password-hint" class="mt-1.5 text-xs text-slate-500 dark:text-slate-400"><%= t('auth.passwordHint') %></p>
+          <p id="password-hint" class="field-hint flex items-center justify-between gap-2"><span><%= t('auth.passwordHint') %></span><span class="shrink-0 text-xs font-semibold" data-strength-label aria-live="polite"></span></p>
           <p id="password-error" class="field-error hidden" data-error-for="password"></p>
         </div>
         <div>
-          <label for="confirmPassword" class="label"><%- bi('field.confirmPassword') %></label>
-          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" class="input" required aria-describedby="confirmPassword-error">
+          <label for="confirmPassword" class="label"><%= t('field.confirmPassword') %></label>
+          <div class="relative">
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" class="input pr-11" required data-match="password" aria-describedby="confirmPassword-error">
+            <%- include('_password-toggle', { target: 'confirmPassword' }) %>
+          </div>
           <p id="confirmPassword-error" class="field-error hidden" data-error-for="confirmPassword"></p>
         </div>
-        <button type="submit" class="btn btn-primary w-full py-3" data-submit><%= t('auth.register.submit') %></button>
+        <button type="submit" class="btn btn-primary btn-lg w-full" data-submit><%= t('auth.register.submit') %><%- icon('arrow-right', 'h-4 w-4') %></button>
       </form>
 
-      <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+      <p class="mt-6 text-center text-sm text-muted">
         <%= t('auth.haveAccount') %>
-        <a href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>" class="font-semibold text-primary-700 hover:underline dark:text-primary-300"><%= t('nav.login') %></a>
+        <a href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>" class="link"><%= t('nav.login') %></a>
       </p>
     </div>
   </div>
+  <%- include('_side') %>
 </section>

@@ -1,63 +1,68 @@
 /**
- * Admin overview charts (Chart.js 4):
- *  • #chart-month    — complaints reported vs resolved per month (line)
- *  • #chart-category — complaints per category (doughnut)
- *  • #chart-status   — complaints per status (bar)
+ * Admin overview charts (Chart.js 4), rendered side by side:
+ *  • #chart-month  — complaints reported vs resolved over the last 12 months (area line)
+ *  • #chart-status — current status breakdown (doughnut with the total in the middle)
  * Data comes from the JSON block #chart-data rendered by admin/dashboard.ejs.
- * Charts are re-themed when dark mode is toggled.
+ * Colours follow the design tokens and charts are re-themed when dark mode toggles.
  */
 (function () {
   'use strict';
 
-  var dataEl = document.getElementById('chart-data');
-  if (!dataEl || typeof Chart === 'undefined') return;
-
-  var data;
-  try {
-    data = JSON.parse(dataEl.textContent || '{}');
-  } catch (e) {
-    return;
-  }
-
-  var PALETTE = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof Chart === 'undefined' || !window.CPR) return;
+  var CPR = window.CPR;
+  var data = CPR.readJson('chart-data');
   var charts = [];
 
+  /** Resolve an HSL-triplet CSS variable (e.g. --primary) to a usable colour string. */
+  function token(name, alpha) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v ? 'hsl(' + v + (alpha != null ? ' / ' + alpha : '') + ')' : '#2563eb';
+  }
+
   function theme() {
-    var dark = document.documentElement.classList.contains('dark');
     return {
-      text: dark ? '#cbd5e1' : '#334155',
-      grid: dark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.3)',
-      border: dark ? '#0f172a' : '#ffffff',
+      text: token('--text-muted'),
+      grid: token('--border', 0.8),
+      surface: token('--surface'),
+      primary: token('--primary'),
+      success: token('--success'),
     };
   }
 
-  function applyDefaults() {
+  function fmt(value) {
+    return CPR.fmtNum(value);
+  }
+
+  var tooltip = {
+    padding: 10,
+    cornerRadius: 10,
+    boxPadding: 4,
+    usePointStyle: true,
+    callbacks: {
+      label: function (ctx) {
+        var label = ctx.dataset.label || ctx.label || '';
+        var value = ctx.parsed && typeof ctx.parsed === 'object' ? ctx.parsed.y : ctx.parsed;
+        return ' ' + (label ? label + ': ' : '') + fmt(value);
+      },
+    },
+  };
+
+  /** Vertical gradient fill for the area chart. */
+  function gradient(ctx, area, color) {
+    var g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+    g.addColorStop(0, color.replace(')', ' / 0.28)'));
+    g.addColorStop(1, color.replace(')', ' / 0)'));
+    return g;
+  }
+
+  function build() {
     var th = theme();
     Chart.defaults.color = th.text;
     Chart.defaults.borderColor = th.grid;
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.plugins.legend.labels.usePointStyle = true;
-    Chart.defaults.animation = reduceMotion ? false : Chart.defaults.animation;
-  }
-
-  function fmt(value) {
-    return window.CPR ? window.CPR.fmtNum(value) : String(value);
-  }
-
-  var tooltipNumber = {
-    callbacks: {
-      label: function (ctx) {
-        var label = ctx.dataset.label || ctx.label || '';
-        var value = ctx.parsed && typeof ctx.parsed === 'object' ? ctx.parsed.y : ctx.parsed;
-        return (label ? label + ': ' : '') + fmt(value);
-      },
-    },
-  };
-
-  function build() {
-    applyDefaults();
-    var th = theme();
+    Chart.defaults.plugins.legend.labels.boxHeight = 8;
+    if (CPR.reduceMotion) Chart.defaults.animation = false;
 
     var month = document.getElementById('chart-month');
     if (month) {
@@ -70,20 +75,30 @@
               {
                 label: (data.labels && data.labels.reported) || 'Reported',
                 data: data.reported || [],
-                borderColor: '#2563eb',
-                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                borderColor: th.primary,
+                backgroundColor: function (c) {
+                  return c.chart.chartArea ? gradient(c.chart.ctx, c.chart.chartArea, th.primary) : 'transparent';
+                },
                 fill: true,
-                tension: 0.35,
-                pointRadius: 3,
+                tension: 0.4,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointBackgroundColor: th.primary,
               },
               {
                 label: (data.labels && data.labels.resolved) || 'Resolved',
                 data: data.resolved || [],
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                borderColor: th.success,
+                backgroundColor: function (c) {
+                  return c.chart.chartArea ? gradient(c.chart.ctx, c.chart.chartArea, th.success) : 'transparent';
+                },
                 fill: true,
-                tension: 0.35,
-                pointRadius: 3,
+                tension: 0.4,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointBackgroundColor: th.success,
               },
             ],
           },
@@ -92,31 +107,10 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             scales: {
-              y: { beginAtZero: true, ticks: { precision: 0, callback: fmt }, grid: { color: th.grid } },
-              x: { grid: { display: false } },
+              y: { beginAtZero: true, border: { display: false }, ticks: { precision: 0, callback: fmt, padding: 8 }, grid: { color: th.grid } },
+              x: { border: { display: false }, grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 12 } },
             },
-            plugins: { tooltip: tooltipNumber, legend: { position: 'bottom' } },
-          },
-        }),
-      );
-    }
-
-    var category = document.getElementById('chart-category');
-    if (category) {
-      var catValues = data.categoryValues || [];
-      var catTotal = catValues.reduce(function (a, b) { return a + (b || 0); }, 0);
-      charts.push(
-        new Chart(category, {
-          type: 'doughnut',
-          data: {
-            labels: data.categoryLabels || [],
-            datasets: [{ data: catTotal ? catValues : [], backgroundColor: PALETTE, borderColor: th.border, borderWidth: 2 }],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'bottom' }, tooltip: tooltipNumber },
+            plugins: { tooltip: tooltip, legend: { position: 'bottom', align: 'start' } },
           },
         }),
       );
@@ -124,29 +118,52 @@
 
     var status = document.getElementById('chart-status');
     if (status) {
+      var values = data.statusValues || [];
+      var total = values.reduce(function (a, b) { return a + (b || 0); }, 0);
+      // Draw the total in the doughnut hole.
+      var centerText = {
+        id: 'centerText',
+        afterDraw: function (chart) {
+          var meta = chart.getDatasetMeta(0);
+          if (!meta || !meta.data || !meta.data[0]) return;
+          var x = meta.data[0].x;
+          var y = meta.data[0].y;
+          var ctx = chart.ctx;
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = token('--text');
+          ctx.font = '700 26px ' + Chart.defaults.font.family;
+          ctx.fillText(fmt(total), x, y - 8);
+          ctx.fillStyle = th.text;
+          ctx.font = '500 12px ' + Chart.defaults.font.family;
+          ctx.fillText((data.labels && data.labels.total) || '', x, y + 14);
+          ctx.restore();
+        },
+      };
       charts.push(
         new Chart(status, {
-          type: 'bar',
+          type: 'doughnut',
           data: {
             labels: data.statusLabels || [],
             datasets: [
               {
-                data: data.statusValues || [],
-                backgroundColor: data.statusColors || PALETTE,
-                borderRadius: 8,
-                maxBarThickness: 48,
+                data: total ? values : [],
+                backgroundColor: data.statusColors || [],
+                borderColor: th.surface,
+                borderWidth: 3,
+                hoverOffset: 6,
+                borderRadius: 4,
               },
             ],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            scales: {
-              y: { beginAtZero: true, ticks: { precision: 0, callback: fmt }, grid: { color: th.grid } },
-              x: { grid: { display: false } },
-            },
-            plugins: { legend: { display: false }, tooltip: tooltipNumber },
+            cutout: '70%',
+            plugins: { legend: { position: 'bottom' }, tooltip: tooltip },
           },
+          plugins: [centerText],
         }),
       );
     }
@@ -154,10 +171,12 @@
 
   build();
 
-  // Rebuild with new colours when the theme changes.
+  // Rebuild with new colours when the theme changes (after the 300ms colour transition).
   document.addEventListener('cpr:theme', function () {
-    charts.forEach(function (c) { c.destroy(); });
-    charts = [];
-    build();
+    setTimeout(function () {
+      charts.forEach(function (c) { c.destroy(); });
+      charts = [];
+      build();
+    }, 50);
   });
 })();

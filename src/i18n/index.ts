@@ -29,7 +29,7 @@ export function translate(lang: Lang, key: string, vars: Record<string, string |
 
 /** Subset of the dictionary exposed to browser scripts (toasts, client-rendered lists). */
 export function clientDictionary(lang: Lang): Record<string, string> {
-  const prefixes = ['js.', 'val.', 'category.', 'status.', 'priority.', 'common.', 'detail.', 'my.', 'admin.bulk.', 'map.'];
+  const prefixes = ['js.', 'val.', 'ui.', 'notif.', 'category.', 'status.', 'priority.', 'common.', 'detail.', 'my.', 'admin.bulk.', 'map.'];
   const dict = dictionaries[lang];
   return Object.fromEntries(Object.entries(dict).filter(([k]) => prefixes.some((p) => k.startsWith(p))));
 }

@@ -1,0 +1,50 @@
+<%
+  const isAdmin = user.role === 'ADMIN';
+  const searchAction = isAdmin ? '/admin/complaints' : '/complaints/my';
+%>
+<%# Dashboard top bar: menu (mobile), search, notifications bell, language, theme toggle, avatar dropdown %>
+<header class="site-header pointer-events-none sticky top-0 z-40" data-navbar>
+  <div class="nav-bar pointer-events-auto border-b border-line/80 bg-canvas/80 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
+    <div class="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+      <button type="button" class="btn btn-ghost btn-icon -ml-2 lg:hidden" data-drawer-open="sidebar" aria-controls="sidebar" aria-expanded="false" aria-label="<%= t('ui.openMenu') %>">
+        <span class="burger flex w-5 flex-col gap-[4px]" aria-hidden="true"><span class="h-0.5 rounded bg-current"></span><span class="h-0.5 rounded bg-current"></span><span class="h-0.5 rounded bg-current"></span></span>
+      </button>
+
+      <form method="get" action="<%= searchAction %>" class="relative hidden w-full max-w-md sm:block" role="search">
+        <label for="topbar-search" class="sr-only"><%= t('common.search') %></label>
+        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted"><%- icon('search', 'h-4 w-4') %></span>
+        <input id="topbar-search" name="q" type="search" class="input min-h-[40px] border-transparent bg-soft pl-9 shadow-none hover:border-line focus:bg-surface" placeholder="<%= t('ui.searchDashboard') %>" value="<%= typeof query.q === 'string' ? query.q : '' %>" autocomplete="off">
+      </form>
+      <a href="<%= searchAction %>" class="btn btn-ghost btn-icon sm:hidden" aria-label="<%= t('common.search') %>"><%- icon('search', 'h-5 w-5') %></a>
+
+      <div class="ml-auto flex items-center gap-1">
+        <%# Notifications: citizens see recent status changes on their complaints, admins see the pending queue %>
+        <div class="relative" data-dropdown data-notifications data-kind="<%= isAdmin ? 'admin' : 'citizen' %>"
+             data-endpoint="<%= isAdmin ? '/api/admin/complaints?status=PENDING&limit=5&sort=created_at&order=desc' : '/api/complaints/my?limit=5' %>"
+             data-view-all="<%= isAdmin ? '/admin/complaints?status=PENDING' : '/complaints/my' %>"
+             data-detail-base="<%= isAdmin ? '/admin/complaints/' : '/complaint/' %>">
+          <button type="button" class="btn btn-ghost btn-icon relative" data-dropdown-button aria-label="<%= t('nav.notifications') %>">
+            <%- icon('bell', 'h-5 w-5') %>
+            <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger ring-2 ring-canvas" data-notif-dot hidden></span>
+          </button>
+          <div class="absolute right-0 z-50 mt-2 hidden w-[min(92vw,22rem)] overflow-hidden rounded-2xl border border-line bg-surface shadow-lg" role="menu" data-dropdown-menu>
+            <div class="flex items-center justify-between border-b border-line px-4 py-3">
+              <p class="text-sm font-semibold"><%= t('notif.title') %></p>
+              <span class="text-xs text-muted" data-notif-summary></span>
+            </div>
+            <ul class="max-h-80 divide-y divide-line overflow-y-auto" data-notif-list aria-busy="true">
+              <% for (let i = 0; i < 3; i++) { %>
+                <li class="flex gap-3 px-4 py-3" aria-hidden="true"><div class="skeleton h-9 w-9 shrink-0 rounded-xl"></div><div class="flex-1 space-y-2"><div class="skeleton h-3 w-3/4"></div><div class="skeleton h-3 w-1/3"></div></div></li>
+              <% } %>
+            </ul>
+            <a href="<%= isAdmin ? '/admin/complaints?status=PENDING' : '/complaints/my' %>" class="menu-item justify-center border-t border-line font-medium text-primary" role="menuitem"><%= t('notif.viewAll') %></a>
+          </div>
+        </div>
+
+        <a href="/lang/<%= otherLang %>" class="btn btn-ghost btn-sm hidden md:inline-flex" lang="<%= otherLang %>" title="<%= t('nav.language') %>"><%- icon('languages', 'h-4 w-4') %><span class="hidden xl:inline"><%= t('nav.language') %></span></a>
+        <%- include('theme-toggle') %>
+        <div class="ml-1"><%- include('user-menu') %></div>
+      </div>
+    </div>
+  </div>
+</header>

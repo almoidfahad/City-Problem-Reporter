@@ -1,69 +1,165 @@
-<%# Shared <head> contents for both layouts %>
+<%# Shared <head> contents for both layouts — design system lives here (Tailwind CDN config + component classes) %>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= t(title || 'page.home') %> · <%= t('app.name') %></title>
 <meta name="description" content="<%= t('app.description') %>">
 <meta name="csrf-token" content="<%= csrfToken %>">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+<meta name="view-transition" content="same-origin">
 <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
 
-<%# Apply the saved / preferred theme before first paint (prevents a flash of light mode) %>
+<%# Apply the saved / preferred theme before first paint (prevents a flash of light mode) and flag JS for reveal animations %>
 <script nonce="<%= cspNonce %>">
   (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
     try {
       var saved = localStorage.getItem('theme');
       var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (dark) document.documentElement.classList.add('dark');
+      if (dark) root.classList.add('dark');
     } catch (e) {}
   })();
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<%# Design tokens + component styles that do not depend on Tailwind %>
+<link rel="stylesheet" href="/static/css/app.css">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script nonce="<%= cspNonce %>">
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['"Hind Siliguri"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        },
-        colors: {
-          primary: { DEFAULT: '#2563eb', 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554' },
-          success: { DEFAULT: '#10b981', 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46' },
-          warning: { DEFAULT: '#f59e0b', 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b', 600: '#d97706', 700: '#b45309', 800: '#92400e' },
-          danger: { DEFAULT: '#ef4444', 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b' },
+  /**
+   * Design system. Semantic colours read CSS variables (see :root / .dark in app.css)
+   * so a single class such as `bg-surface` or `text-muted` adapts to dark mode.
+   * Numeric primary/success/warning/danger shades remain available for tints.
+   */
+  (function () {
+    var token = function (name) { return 'hsl(var(--' + name + ') / <alpha-value>)'; };
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            // Latin glyphs render in Inter; Bengali glyphs fall through to Hind Siliguri.
+            sans: ['Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            bangla: ['"Hind Siliguri"', 'Inter', 'ui-sans-serif', 'sans-serif'],
+          },
+          colors: {
+            primary: { DEFAULT: token('primary'), hover: token('primary-hover'), 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554' },
+            success: { DEFAULT: token('success'), hover: token('success-hover'), 50: '#f0fdf4', 100: '#dcfce7', 500: '#22c55e', 600: '#16a34a', 700: '#15803d' },
+            warning: { DEFAULT: token('warning'), 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' },
+            danger: { DEFAULT: token('danger'), hover: token('danger-hover'), 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' },
+            canvas: token('bg'),
+            soft: token('bg-soft'),
+            surface: token('surface'),
+            fg: token('text'),
+            muted: token('text-muted'),
+            line: token('border'),
+          },
+          borderRadius: { field: '10px' },
+          maxWidth: { '8xl': '88rem' },
+          transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          keyframes: {
+            fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
+            slideUp: { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'none' } },
+            slideInRight: { from: { opacity: '0', transform: 'translateX(24px)' }, to: { opacity: '1', transform: 'none' } },
+            scaleIn: { from: { opacity: '0', transform: 'scale(.96)' }, to: { opacity: '1', transform: 'none' } },
+          },
+          animation: {
+            'fade-in': 'fadeIn .3s ease-out both',
+            'slide-up': 'slideUp .3s ease-out both',
+            'slide-in-right': 'slideInRight .3s ease-out both',
+            'scale-in': 'scaleIn .2s ease-out both',
+          },
         },
       },
-    },
-  };
+    };
+  })();
 </script>
 <style type="text/tailwindcss">
+  @layer base {
+    html { @apply text-base; -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-soft font-sans text-fg antialiased; line-height: 1.6; text-rendering: optimizeLegibility; }
+    h1, h2, h3, h4 { @apply tracking-tight text-fg; line-height: 1.2; }
+    :lang(bn) h1, :lang(bn) h2, :lang(bn) h3 { line-height: 1.35; letter-spacing: 0; }
+    ::selection { @apply bg-primary/20; }
+    a, button, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-canvas; }
+    input[type="checkbox"], input[type="radio"] { accent-color: hsl(var(--primary)); }
+  }
+
   @layer components {
-    .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-slate-900; }
-    .btn-primary { @apply bg-primary-600 text-white shadow-sm hover:bg-primary-700; }
-    .btn-secondary { @apply bg-white text-slate-700 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700; }
-    .btn-danger { @apply bg-danger-600 text-white shadow-sm hover:bg-danger-700; }
-    .btn-success { @apply bg-success-700 text-white shadow-sm hover:bg-success-800; }
-    .btn-ghost { @apply text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800; }
-    .btn-sm { @apply px-3 py-1.5 text-xs; }
-    .input { @apply block w-full rounded-lg border-0 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500; }
-    .input[aria-invalid="true"] { @apply ring-2 ring-danger-500 focus:ring-danger-500; }
-    .label { @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200; }
-    .field-error { @apply mt-1.5 text-xs font-medium text-danger-600 dark:text-red-400; }
-    .card { @apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800; }
-    .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-    .skeleton { @apply animate-pulse rounded-md bg-slate-200 dark:bg-slate-800; }
-    .nav-link { @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white; }
-    .nav-link-active { @apply bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300; }
-    .side-link { @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white; }
-    .side-link-active { @apply bg-primary-600 text-white hover:bg-primary-700 hover:text-white dark:hover:bg-primary-700; }
-    .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
-    .td { @apply px-4 py-3 text-sm text-slate-700 dark:text-slate-300; }
+    /* ── Buttons: primary | secondary (outline) | outline | ghost | danger | success ── */
+    .btn {
+      @apply relative inline-flex min-h-[44px] select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-field px-4 py-2.5 text-sm font-semibold
+             transition-all duration-200 ease-out hover:scale-105 active:scale-95
+             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas
+             disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:active:scale-100
+             aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:scale-100;
+    }
+    .btn.w-full:not(:disabled):hover, .btn-block:not(:disabled):hover { --tw-scale-x: 1.02; --tw-scale-y: 1.02; }
+    .btn-primary { @apply bg-primary text-white shadow-sm hover:bg-primary-hover hover:shadow-md; }
+    .btn-secondary { @apply border border-line bg-surface text-fg shadow-sm hover:border-slate-300 hover:bg-soft dark:hover:border-slate-600; }
+    .btn-outline { @apply border border-primary/60 bg-transparent text-primary hover:border-primary hover:bg-primary/5; }
+    .btn-ghost { @apply text-muted hover:bg-slate-100 hover:text-fg dark:hover:bg-white/5; }
+    .btn-danger { @apply bg-danger text-white shadow-sm hover:bg-danger-hover hover:shadow-md; }
+    .btn-success { @apply bg-success text-white shadow-sm hover:bg-success-hover hover:shadow-md; }
+    .btn-white { @apply bg-white text-slate-900 shadow-sm hover:bg-slate-100; }
+    .btn-sm { @apply min-h-[40px] px-3 py-1.5 text-sm; }
+    .btn-lg { @apply min-h-[52px] px-6 py-3 text-base; }
+    .btn-icon { @apply h-11 w-11 min-h-0 p-0; }
+
+    /* ── Form controls ── */
+    .label { @apply mb-1.5 block text-sm font-medium text-fg; }
+    .input {
+      @apply block min-h-[44px] w-full rounded-field border border-line bg-surface px-3.5 py-2.5 text-base text-fg shadow-sm
+             transition-all duration-200 ease-out placeholder:text-muted/70 hover:border-slate-300
+             focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15
+             disabled:cursor-not-allowed disabled:bg-soft disabled:opacity-70
+             sm:text-sm dark:hover:border-slate-600;
+    }
+    select.input { @apply cursor-pointer appearance-none bg-no-repeat pr-10; background-image: var(--chevron); background-position: right .75rem center; background-size: 1rem; }
+    textarea.input { @apply min-h-[120px] resize-y; }
+    .input[aria-invalid="true"] { @apply border-danger ring-4 ring-danger/15 focus:border-danger focus:ring-danger/20; }
+    .input[data-valid="true"] { @apply border-success pr-10; background-image: var(--check); background-repeat: no-repeat; background-position: right .75rem center; background-size: 1.1rem; }
+    .input.pr-11[data-valid="true"] { padding-right: 4.75rem; background-position: right 3rem center; }
+    .field-error { @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-danger; }
+    .field-hint { @apply mt-1.5 text-sm text-muted; }
+    .checkbox { @apply h-5 w-5 cursor-pointer rounded-md border-line bg-surface text-primary shadow-sm transition-colors duration-150 focus:ring-2 focus:ring-primary/40 focus:ring-offset-0; }
+    .form-alert { @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200; }
+
+    /* ── Surfaces ── */
+    .card { @apply rounded-2xl border border-line bg-surface shadow-sm transition-shadow duration-200 ease-out hover:shadow-md; }
+    .card-flat { @apply rounded-2xl border border-line bg-surface; }
+    .card-header { @apply flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6; }
+    .card-title { @apply text-base font-semibold text-fg; }
+    .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium; }
+    .chip-icon { @apply inline-flex shrink-0 items-center justify-center rounded-xl; }
+    .skeleton { @apply rounded-md bg-slate-200/80 dark:bg-slate-800; }
+    .divider { @apply border-t border-line; }
+
+    /* ── Typography helpers ── */
+    .eyebrow { @apply inline-flex items-center gap-2 text-sm font-semibold text-primary; }
+    .page-title { @apply text-2xl font-bold tracking-tight sm:text-3xl; }
+    .page-subtitle { @apply mt-1 text-base text-muted; }
+    .link { @apply font-medium text-primary underline-offset-4 transition-colors duration-200 hover:text-primary-hover hover:underline; }
+
+    /* ── Navigation ── */
+    .nav-link { @apply relative inline-flex min-h-[40px] items-center rounded-field px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-slate-100 hover:text-fg dark:hover:bg-white/5; }
+    .nav-link-active { @apply bg-slate-100 text-fg dark:bg-white/[.06]; }
+    .drawer-link { @apply flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-base font-medium text-fg transition-colors duration-200 hover:bg-soft; }
+    .drawer-link-active { @apply bg-primary/10 text-primary; }
+    .side-link { @apply flex min-h-[44px] items-center gap-3 rounded-field px-3 py-2 text-sm font-medium text-muted transition-all duration-200 hover:bg-slate-100 hover:text-fg dark:hover:bg-white/5; }
+    .side-link-active { @apply bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:bg-primary/15; }
+    .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 px-4 py-2 text-left text-sm text-fg transition-colors duration-150 hover:bg-soft focus-visible:bg-soft focus-visible:ring-0 focus-visible:ring-offset-0; }
+
+    /* ── Tables ── */
+    .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+    .td { @apply px-4 py-3.5 text-sm text-fg; }
+    .tr-hover { @apply transition-colors duration-150 hover:bg-soft; }
   }
 </style>
-<link rel="stylesheet" href="/static/css/app.css">
 <%- defineContent('head') %>

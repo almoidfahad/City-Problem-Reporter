@@ -1,73 +1,68 @@
-<%
-  const icons = {
-    total: 'M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586',
-    pending: 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-    progress: 'M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085',
-    resolved: 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-  };
-%>
-<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4" data-reveal>
   <div>
-    <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"><%= t('dashboard.welcome', { name: user.name.split(' ')[0] }) %> 👋</h1>
-    <p class="mt-1 text-slate-600 dark:text-slate-400"><%= t('dashboard.subtitle') %> <span class="text-sm text-slate-400" lang="<%= otherLang %>">· <%= t2('dashboard.subtitle') %></span></p>
+    <h1 class="page-title"><%= t('dashboard.welcome', { name: user.name.split(' ')[0] }) %></h1>
+    <p class="page-subtitle"><%= t('dashboard.subtitle') %></p>
   </div>
-  <a href="/complaints/new" class="btn btn-primary">
-    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-    <%= t('nav.report') %>
-  </a>
+  <a href="/complaints/new" class="btn btn-primary"><%- icon('plus', 'h-4 w-4') %><%= t('nav.report') %></a>
 </div>
 
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-  <%- include('../partials/stat-card', { labelKey: 'dashboard.myTotal', value: stats.total, accent: 'bg-primary-100 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300', icon: icons.total }) %>
-  <%- include('../partials/stat-card', { labelKey: 'status.PENDING', value: stats.pending, accent: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', icon: icons.pending }) %>
-  <%- include('../partials/stat-card', { labelKey: 'status.IN_PROGRESS', value: stats.inProgress, accent: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300', icon: icons.progress }) %>
-  <%- include('../partials/stat-card', { labelKey: 'status.RESOLVED', value: stats.resolved, accent: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', icon: icons.resolved }) %>
+<h2 class="sr-only"><%= t('dashboard.overview') %></h2>
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-stagger>
+  <%- include('../partials/stat-card', { labelKey: 'dashboard.myTotal', value: stats.total, accent: 'bg-primary/10 text-primary', iconName: 'clipboard-list', href: '/complaints/my' }) %>
+  <%- include('../partials/stat-card', { labelKey: 'status.PENDING', value: stats.pending, accent: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300', iconName: 'clock', href: '/complaints/my?status=PENDING' }) %>
+  <%- include('../partials/stat-card', { labelKey: 'status.IN_PROGRESS', value: stats.inProgress, accent: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300', iconName: 'wrench', href: '/complaints/my?status=IN_PROGRESS' }) %>
+  <%- include('../partials/stat-card', { labelKey: 'status.RESOLVED', value: stats.resolved, accent: 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-300', iconName: 'circle-check', href: '/complaints/my?status=RESOLVED' }) %>
 </div>
 
 <div class="mt-8 grid gap-6 lg:grid-cols-3">
-  <section class="card lg:col-span-2" aria-labelledby="recent-title">
-    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-      <h2 id="recent-title" class="font-semibold"><%- bi('dashboard.recent') %></h2>
-      <a href="/complaints/my" class="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300"><%= t('home.viewAll') %> →</a>
+  <section class="card overflow-hidden lg:col-span-2" aria-labelledby="recent-title" data-reveal>
+    <div class="card-header">
+      <h2 id="recent-title" class="card-title"><%= t('dashboard.activity') %></h2>
+      <a href="/complaints/my" class="link inline-flex items-center gap-1 text-sm"><%= t('home.viewAll') %><%- icon('arrow-right', 'h-4 w-4') %></a>
     </div>
     <% if (recent.length) { %>
-      <ul class="divide-y divide-slate-200 dark:divide-slate-800">
+      <ul class="divide-y divide-line">
         <% recent.forEach(function (c) { %>
           <li>
-            <a href="/complaint/<%= c.id %>" class="flex items-center gap-4 px-6 py-4 transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <a href="/complaint/<%= c.id %>" class="group flex items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-soft sm:px-6">
               <% if (c.image_url) { %>
-                <img src="<%= c.image_url %>" alt="" class="h-12 w-12 shrink-0 rounded-lg object-cover" loading="lazy">
+                <img src="<%= c.image_url %>" alt="" class="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" width="48" height="48">
               <% } else { %>
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl dark:bg-slate-800" aria-hidden="true"><%= CATEGORY_ICONS[c.category] %></span>
+                <span class="chip-icon h-12 w-12 <%= CATEGORY_TONES[c.category] %>"><%- catIcon(c.category, 'h-5 w-5') %></span>
               <% } %>
               <div class="min-w-0 flex-1">
-                <p class="truncate font-medium"><%= c.title %></p>
-                <p class="text-xs text-slate-500 dark:text-slate-400"><%= t('category.' + c.category) %> · <%= timeAgo(c.created_at) %></p>
+                <p class="truncate font-medium transition-colors group-hover:text-primary"><%= c.title %></p>
+                <p class="mt-0.5 text-sm text-muted"><%= t('category.' + c.category) %> · <%= timeAgo(c.created_at) %></p>
               </div>
-              <%- include('../partials/status-badge', { status: c.status }) %>
+              <div class="hidden sm:block"><%- include('../partials/status-badge', { status: c.status }) %></div>
+              <span class="text-muted transition-transform duration-200 group-hover:translate-x-0.5"><%- icon('chevron-right', 'h-4 w-4') %></span>
             </a>
           </li>
         <% }) %>
       </ul>
     <% } else { %>
-      <div class="p-6"><%- include('../partials/empty-state', { icon: '📝', titleKey: 'my.empty', hintKey: 'my.emptyHint', ctaHref: '/complaints/new', ctaKey: 'nav.report' }) %></div>
+      <div class="p-6"><%- include('../partials/empty-state', { illustration: 'inbox', titleKey: 'my.empty', hintKey: 'my.emptyHint', ctaHref: '/complaints/new', ctaKey: 'nav.report' }) %></div>
     <% } %>
   </section>
 
   <section class="space-y-4" aria-labelledby="quick-title">
     <h2 id="quick-title" class="sr-only"><%= t('dashboard.quick') %></h2>
-    <a href="/complaints/new" class="card block bg-gradient-to-br from-primary-600 to-blue-500 p-6 text-white transition hover:shadow-lg">
-      <span class="text-3xl" aria-hidden="true">📸</span>
-      <p class="mt-3 text-lg font-semibold"><%= t('dashboard.reportCta') %></p>
-      <p class="text-sm text-blue-100"><%= t('dashboard.reportCtaDesc') %></p>
+    <a href="/complaints/new" class="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-primary-600 to-primary-800 p-6 text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg" data-reveal>
+      <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-xl" aria-hidden="true"></div>
+      <span class="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-inset ring-white/20"><%- icon('camera', 'h-5 w-5') %></span>
+      <p class="relative mt-4 text-lg font-semibold"><%= t('dashboard.reportCta') %></p>
+      <p class="relative mt-1 text-sm text-blue-100"><%= t('dashboard.reportCtaDesc') %></p>
+      <span class="relative mt-4 inline-flex items-center gap-1 text-sm font-semibold"><%= t('nav.report') %><span class="transition-transform duration-200 group-hover:translate-x-1"><%- icon('arrow-right', 'h-4 w-4') %></span></span>
     </a>
-    <a href="/track" class="card flex items-center gap-4 p-5 transition hover:shadow-md">
-      <span class="text-2xl" aria-hidden="true">🔎</span>
-      <span class="font-medium"><%= t('track.title') %></span>
+    <a href="/track" class="card group flex items-center gap-4 p-5" data-reveal>
+      <span class="chip-icon h-11 w-11 bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300"><%- icon('search', 'h-5 w-5') %></span>
+      <span class="flex-1 font-medium"><%= t('track.title') %></span>
+      <span class="text-muted transition-transform duration-200 group-hover:translate-x-0.5"><%- icon('chevron-right', 'h-4 w-4') %></span>
     </a>
-    <a href="/map" class="card flex items-center gap-4 p-5 transition hover:shadow-md">
-      <span class="text-2xl" aria-hidden="true">🗺️</span>
-      <span class="font-medium"><%= t('map.title') %></span>
+    <a href="/map" class="card group flex items-center gap-4 p-5" data-reveal>
+      <span class="chip-icon h-11 w-11 bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300"><%- icon('map', 'h-5 w-5') %></span>
+      <span class="flex-1 font-medium"><%= t('map.title') %></span>
+      <span class="text-muted transition-transform duration-200 group-hover:translate-x-0.5"><%- icon('chevron-right', 'h-4 w-4') %></span>
     </a>
   </section>
 </div>

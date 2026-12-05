@@ -1,1 +1,2 @@
-<span class="badge <%= PRIORITY_STYLES[priority] %>"><%= t('priority.' + priority) %></span>
+<% const priorityIcon = { LOW: 'arrow-down', MEDIUM: 'minus', HIGH: 'arrow-up' }[priority] || 'minus'; %>
+<span class="badge <%= PRIORITY_STYLES[priority] %>"><%- icon(priorityIcon, 'h-3 w-3') %><%= t('priority.' + priority) %></span>

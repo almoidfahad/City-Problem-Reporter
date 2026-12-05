@@ -1,8 +1,10 @@
 /**
  * Client-rendered complaint grid used by /complaints (public) and
  * /complaints/my (citizen). Reads filters from [data-list-filters], calls the
- * JSON API, renders cards + pagination and keeps the URL query in sync so
- * results are shareable and survive a reload / back button.
+ * JSON API, renders cards (same markup as partials/complaint-card.ejs) with
+ * shimmer skeletons while loading, an SVG empty state, and pagination that
+ * smooth-scrolls back to the top. The URL query stays in sync so results are
+ * shareable and survive a reload / back button.
  */
 (function () {
   'use strict';
@@ -28,12 +30,10 @@
   var nextBtn = root.querySelector('[data-list-next]');
   var pageLabel = root.querySelector('[data-list-page]');
 
-  var meta = { statusStyles: {}, categoryIcons: {} };
-  try {
-    meta = JSON.parse(document.getElementById('ui-meta').textContent || '{}');
-  } catch (e) {
-    /* keep defaults */
-  }
+  var meta = CPR.readJson('ui-meta');
+  var statusStyles = meta.statusStyles || {};
+  var categoryIcons = meta.categoryIcons || {};
+  var categoryTones = meta.categoryTones || {};
 
   var FIELDS = ['q', 'status', 'category', 'sort'];
   var state = { page: 1 };
@@ -46,7 +46,7 @@
     state.page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
     FIELDS.forEach(function (name) {
       var field = form && form.elements.namedItem(name);
-      if (field && params.has(name)) field.value = params.get(name);
+      if (field) field.value = params.get(name) || (name === 'sort' ? 'newest' : '');
     });
   }
 
@@ -63,117 +63,124 @@
     return params;
   }
 
-  // ── Rendering ────────────────────────────────────────────────────────────
-  function show(el, visible) {
-    if (el) el.hidden = !visible;
+  function syncUrl(push) {
+    var qs = currentParams().toString();
+    var url = location.pathname + (qs ? '?' + qs : '');
+    if (url === location.pathname + location.search) return;
+    if (push) history.pushState({ list: true }, '', url);
+    else history.replaceState({ list: true }, '', url);
   }
 
-  function statusBadge(status) {
-    var st = meta.statusStyles[status] || meta.statusStyles.PENDING || { badge: '', dot: '' };
+  // ── Rendering ────────────────────────────────────────────────────────────
+  function badge(status) {
+    var st = statusStyles[status] || statusStyles.PENDING || {};
     return (
-      '<span class="badge ' + st.badge + '"><span class="h-1.5 w-1.5 rounded-full ' + st.dot + '" aria-hidden="true"></span>' +
+      '<span class="badge ' + (st.badge || '') + '"><span class="h-1.5 w-1.5 rounded-full ' + (st.dot || '') + '" aria-hidden="true"></span>' +
       CPR.escape(CPR.t('status.' + status)) + '</span>'
     );
   }
 
   function card(c) {
-    var icon = meta.categoryIcons[c.category] || '📌';
-    var href = '/complaint/' + encodeURIComponent(c.id);
+    var catIcon = categoryIcons[c.category] || 'map-pin';
     var media = c.image_url
-      ? '<img src="' + CPR.escape(c.image_url) + '" alt="' + CPR.escape(c.title) + '" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy">'
-      : '<div class="flex h-full w-full items-center justify-center text-5xl" aria-hidden="true">' + icon + '</div>';
-    var when =
-      c.status === 'RESOLVED' && c.resolved_at
-        ? CPR.t('detail.resolvedOn') + ': ' + CPR.fmtDate(c.resolved_at)
-        : CPR.timeAgo(c.created_at);
-    var ownerActions = '';
-    if (isOwner && c.status === 'PENDING') {
-      ownerActions =
-        '<a href="/complaints/' + encodeURIComponent(c.id) + '/edit" class="text-xs font-semibold text-primary-700 hover:underline dark:text-primary-300">' +
-        CPR.escape(CPR.t('common.edit')) + '</a>';
-    }
+      ? '<img src="' + CPR.escape(c.image_url) + '" alt="" class="h-full w-full object-cover" loading="lazy" width="640" height="400">'
+      : '<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800/40 dark:to-slate-900" aria-hidden="true">' +
+        '<span class="chip-icon h-14 w-14 ' + (categoryTones[c.category] || '') + '">' + CPR.icon(catIcon, 'h-7 w-7') + '</span></div>';
+    var when = c.status === 'RESOLVED' && c.resolved_at ? CPR.fmtDate(c.resolved_at) : CPR.timeAgo(c.created_at);
+    // Owners can still edit while a complaint is pending (sits above the stretched link).
+    var ownerAction =
+      isOwner && c.status === 'PENDING'
+        ? '<a href="/complaints/' + encodeURIComponent(c.id) + '/edit" class="relative z-10 -my-2 inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2 font-semibold text-primary transition-colors hover:bg-primary/10">' +
+          CPR.icon('pencil', 'h-3.5 w-3.5') + CPR.escape(CPR.t('common.edit')) + '</a>'
+        : '<span class="card-arrow text-primary">' + CPR.icon('arrow-right', 'h-4 w-4') + '</span>';
     return (
-      '<article class="card group flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">' +
-      '<a href="' + href + '" class="relative block aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800" tabindex="-1" aria-hidden="true">' +
-      media +
-      '<div class="absolute left-3 top-3">' + statusBadge(c.status) + '</div>' +
-      '</a>' +
-      '<div class="flex flex-1 flex-col p-4">' +
-      '<p class="text-xs font-medium text-primary-700 dark:text-primary-300">' + icon + ' ' + CPR.escape(CPR.t('category.' + c.category)) + '</p>' +
-      '<h3 class="mt-1 line-clamp-2 font-semibold leading-snug"><a href="' + href + '" class="hover:text-primary-600 focus:outline-none focus-visible:underline">' + CPR.escape(c.title) + '</a></h3>' +
-      (c.address ? '<p class="mt-2 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">📍 ' + CPR.escape(c.address) + '</p>' : '') +
-      '<div class="mt-auto flex items-center justify-between gap-2 pt-3 text-xs text-slate-500 dark:text-slate-400">' +
-      '<time datetime="' + CPR.escape(c.created_at) + '">' + CPR.escape(when) + '</time>' +
-      ownerActions +
-      '</div>' +
-      '</div>' +
-      '</article>'
+      '<article class="complaint-card card group relative flex flex-col overflow-hidden" data-reveal>' +
+      '<div class="card-media relative aspect-[16/10] overflow-hidden bg-soft">' + media +
+      '<div class="absolute left-3 top-3">' + badge(c.status) + '</div></div>' +
+      '<div class="flex flex-1 flex-col p-5">' +
+      '<p class="flex items-center gap-1.5 text-sm font-medium text-muted">' + CPR.icon(catIcon, 'h-4 w-4') + CPR.escape(CPR.t('category.' + c.category)) + '</p>' +
+      '<h3 class="mt-1.5 line-clamp-2 text-base font-semibold leading-snug"><a href="/complaint/' + encodeURIComponent(c.id) +
+      '" class="after:absolute after:inset-0 focus-visible:underline focus-visible:ring-0 focus-visible:ring-offset-0">' + CPR.escape(c.title) + '</a></h3>' +
+      (c.address
+        ? '<p class="mt-2 flex items-center gap-1.5 text-sm text-muted">' + CPR.icon('map-pin', 'h-4 w-4 shrink-0') + '<span class="line-clamp-1">' + CPR.escape(c.address) + '</span></p>'
+        : '') +
+      '<div class="mt-auto pt-4"><div class="flex items-center justify-between gap-2 border-t border-line pt-4 text-sm text-muted">' +
+      '<span class="flex items-center gap-1.5">' + CPR.icon('calendar', 'h-4 w-4') + CPR.escape(when) + '</span>' + ownerAction +
+      '</div></div></div></article>'
     );
   }
 
-  function renderPagination(p) {
-    if (!pager || !p || p.total === 0) {
-      show(pager, false);
+  function show(which) {
+    skeleton.hidden = which !== 'loading';
+    grid.hidden = which !== 'grid';
+    empty.hidden = which !== 'empty';
+    errorBox.hidden = which !== 'error';
+    results.setAttribute('aria-busy', which === 'loading' ? 'true' : 'false');
+  }
+
+  function renderPager(p) {
+    if (!pager) return;
+    if (!p || p.total === 0) {
+      pager.hidden = true;
       return;
     }
+    pager.hidden = false;
     var from = (p.page - 1) * p.limit + 1;
     var to = Math.min(p.page * p.limit, p.total);
-    summary.textContent = CPR.t('common.showing', { from: from, to: to, total: p.total });
-    pageLabel.textContent = CPR.t('common.pageOf', { page: p.page, total: p.totalPages });
-    prevBtn.disabled = !p.hasPrev;
-    nextBtn.disabled = !p.hasNext;
-    show(pager, p.totalPages > 1 || p.total > 0);
+    if (summary) summary.textContent = CPR.t('common.showing', { from: from, to: to, total: p.total });
+    if (pageLabel) pageLabel.textContent = CPR.t('common.page', { page: p.page, total: Math.max(1, p.totalPages) });
+    if (prevBtn) prevBtn.disabled = !p.hasPrev;
+    if (nextBtn) nextBtn.disabled = !p.hasNext;
+  }
+
+  function scrollToResults() {
+    var nav = document.querySelector('[data-navbar]');
+    var offset = (nav ? nav.getBoundingClientRect().height : 64) + 16;
+    var target = form || results;
+    var top = target.getBoundingClientRect().top + window.scrollY - offset;
+    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: CPR.reduceMotion ? 'auto' : 'smooth' });
   }
 
   // ── Loading ──────────────────────────────────────────────────────────────
   function load(opts) {
     opts = opts || {};
-    var params = currentParams();
-    var qs = params.toString();
-    var url = location.pathname + (qs ? '?' + qs : '');
-    if (opts.push) history.pushState(null, '', url);
-    else history.replaceState(null, '', url);
-
-    params.set('limit', String(PAGE_SIZE));
     if (controller) controller.abort();
     controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    // Keep the old grid visible (dimmed) for quick pager clicks; full skeleton otherwise.
+    show('loading');
+    if (opts.scroll) scrollToResults();
 
-    results.setAttribute('aria-busy', 'true');
-    show(skeleton, true);
-    show(grid, false);
-    show(empty, false);
-    show(errorBox, false);
-    show(pager, false);
-
+    var params = currentParams();
+    params.set('limit', String(PAGE_SIZE));
+    params.set('page', String(state.page));
     CPR.api(endpoint + '?' + params.toString(), { signal: controller ? controller.signal : undefined })
       .then(function (res) {
-        var data = res.data || {};
+        var data = (res && res.data) || {};
         var items = data.items || [];
         var p = data.pagination;
-        // Requested page beyond the end (e.g. after filters changed) → jump to the last page.
-        if (!items.length && p && p.total > 0 && state.page > p.totalPages) {
-          state.page = p.totalPages;
+        // Out-of-range page (e.g. after filtering) → jump back to the last page.
+        if (!items.length && p && p.total > 0 && state.page > 1) {
+          state.page = Math.max(1, p.totalPages);
+          syncUrl(false);
           load();
           return;
         }
-        show(skeleton, false);
-        results.setAttribute('aria-busy', 'false');
         if (!items.length) {
-          show(empty, true);
-          return;
+          show('empty');
+          CPR.reveal(empty);
+          renderPager(null);
+        } else {
+          grid.innerHTML = items.map(card).join('');
+          show('grid');
+          CPR.reveal(grid);
+          renderPager(p);
         }
-        grid.innerHTML = items.map(card).join('');
-        show(grid, true);
-        renderPagination(p);
-        if (opts.scroll) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        show(skeleton, false);
-        results.setAttribute('aria-busy', 'false');
-        var msg = errorBox && errorBox.querySelector('p');
-        if (msg && err && err.message) msg.textContent = err.message;
-        show(errorBox, true);
+        show('error');
+        renderPager(null);
+        CPR.toast(err.message, 'error');
       });
   }
 
@@ -181,41 +188,47 @@
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      clearTimeout(debounceTimer);
       state.page = 1;
-      load({ push: true });
+      syncUrl(true);
+      load();
     });
     form.addEventListener('change', function (e) {
-      if (e.target && e.target.name === 'q') return; // handled by the debounced input listener
+      if (e.target.tagName !== 'SELECT') return;
       state.page = 1;
-      load({ push: true });
+      syncUrl(true);
+      load();
     });
-    var search = form.elements.namedItem('q');
-    if (search) {
-      search.addEventListener('input', function () {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(function () {
-          state.page = 1;
-          load();
-        }, 350);
-      });
-    }
+    form.addEventListener('input', function (e) {
+      if (e.target.name !== 'q') return;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        state.page = 1;
+        syncUrl(false);
+        load();
+      }, 350);
+    });
   }
-  if (prevBtn)
+  if (prevBtn) {
     prevBtn.addEventListener('click', function () {
-      if (state.page > 1) {
-        state.page -= 1;
-        load({ push: true, scroll: true });
-      }
+      if (state.page <= 1) return;
+      state.page -= 1;
+      syncUrl(true);
+      load({ scroll: true });
     });
-  if (nextBtn)
+  }
+  if (nextBtn) {
     nextBtn.addEventListener('click', function () {
       state.page += 1;
-      load({ push: true, scroll: true });
+      syncUrl(true);
+      load({ scroll: true });
     });
+  }
   if (retry) retry.addEventListener('click', function () { load(); });
+
   window.addEventListener('popstate', function () {
     readUrl();
-    load();
+    load({ scroll: true });
   });
 
   readUrl();
