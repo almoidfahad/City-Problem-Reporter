@@ -136,6 +136,27 @@ app.use(
   '/static',
   express.static(path.join(__dirname, 'public'), { maxAge: env.isProd ? '7d' : 0, etag: true, index: false }),
 );
+
+// Local development only: proxy public storage objects from a Supabase
+// instance on this machine (see env.supabaseIsLocal), so uploaded images also
+// load on phones, other devices and proxied previews.
+if (env.supabaseIsLocal) {
+  app.use('/storage/v1/object/public', async (req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    try {
+      const upstream = await fetch(`${env.supabaseOrigin}/storage/v1/object/public${req.path}`, { method: req.method });
+      res.status(upstream.status);
+      for (const header of ['content-type', 'content-length', 'cache-control', 'etag', 'last-modified']) {
+        const value = upstream.headers.get(header);
+        if (value) res.setHeader(header, value);
+      }
+      if (req.method === 'HEAD' || !upstream.body) return res.end();
+      res.end(Buffer.from(await upstream.arrayBuffer()));
+    } catch (err) {
+      next(err);
+    }
+  });
+}
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/static/images/favicon.svg'));
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\nDisallow: /api\n'));
 
