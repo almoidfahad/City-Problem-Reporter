@@ -83,6 +83,15 @@ export const env = {
   chatEnabled: raw.OPENAI_API_KEY.trim().length > 0 && raw.OPENAI_API_KEY.trim() !== 'sk-...',
   /** Origin of the Supabase project (needed for the CSP img-src directive). */
   supabaseOrigin: new URL(raw.SUPABASE_URL).origin,
+  /**
+   * True when developing against a Supabase instance on this machine
+   * (e.g. Supabase Lite on 127.0.0.1). Its public storage URLs are not
+   * reachable from other devices or proxied previews, so uploaded images are
+   * then served through this app instead (see app.ts). Never true in production.
+   */
+  supabaseIsLocal:
+    raw.NODE_ENV !== 'production' &&
+    ['127.0.0.1', 'localhost', '[::1]', '0.0.0.0'].includes(new URL(raw.SUPABASE_URL).hostname),
 };
 
 export type Env = typeof env;

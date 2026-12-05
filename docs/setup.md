@@ -168,6 +168,11 @@ Checklist:
   from Vercel's CDN. Set `APP_URL` / `ALLOWED_ORIGIN` to your final
   `https://….vercel.app` URL. Note that rate limits and the geocode cache are kept
   per function instance.
+  Vercel also applies `NODE_ENV=production` during the build. That would make a
+  plain `npm ci` skip devDependencies (TypeScript), and the build would fail with
+  `tsc: not found`. For this reason `vercel.json` installs with
+  `npm ci --include=dev`. If you override the Install Command in the dashboard,
+  keep that flag.
 
 ### Scaling notes
 

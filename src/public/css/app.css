@@ -9,50 +9,7 @@
  * All motion is CSS-only; JavaScript merely toggles classes / attributes.
  */
 
-/* ── Tokens (HSL triplets so Tailwind can apply alpha: hsl(var(--x) / .5)) ── */
-:root {
-  --primary: 221 83% 53%;
-  --primary-hover: 221 83% 45%;
-  --success: 142 71% 45%;
-  --success-hover: 142 72% 37%;
-  --warning: 38 92% 50%;
-  --danger: 0 84% 60%;
-  --danger-hover: 0 72% 51%;
-  --bg: 0 0% 100%;
-  --bg-soft: 210 40% 98%;
-  --surface: 0 0% 100%;
-  --text: 222 47% 11%;
-  --text-muted: 215 16% 47%;
-  --border: 214 32% 91%;
-
-  --radius-field: 10px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --nav-h: 4rem;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
-  color-scheme: light;
-}
-
-.dark {
-  --primary: 217 91% 60%;
-  --primary-hover: 217 91% 68%;
-  --success: 142 69% 50%;
-  --success-hover: 142 69% 42%;
-  --warning: 38 92% 55%;
-  --danger: 0 84% 63%;
-  --danger-hover: 0 84% 55%;
-  --bg: 222 47% 6%;
-  --bg-soft: 223 47% 8%;
-  --surface: 222 41% 11%;
-  --text: 210 40% 96%;
-  --text-muted: 215 20% 66%;
-  --border: 217 26% 19%;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  color-scheme: dark;
-}
-
-/* The `hidden` attribute must win over display utilities such as .grid / .flex. */
-[hidden] { display: none !important; }
+/* Tokens, [hidden] and drawer mechanics live in critical.css (inlined into <head>). */
 
 html { scroll-padding-top: calc(var(--nav-h) + 1rem); overflow-x: hidden; }
 body { overflow-x: hidden; }
@@ -136,27 +93,6 @@ html.theme-transition *::after {
 .site-header .brand-mark { transition: transform 0.2s var(--ease-out); }
 .site-header.is-scrolled .brand-mark { transform: scale(0.9); }
 
-/* ── Drawers (mobile nav + dashboard sidebar) ───────────────────────────── */
-.drawer-overlay {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
-}
-.drawer-overlay[data-open] { opacity: 1; visibility: visible; transition: opacity 0.3s ease; }
-.drawer {
-  visibility: hidden;
-  transform: translateX(100%);
-  transition: transform 0.3s var(--ease-out), visibility 0s linear 0.3s;
-}
-.drawer-left { transform: translateX(-100%); }
-.drawer[data-open] { visibility: visible; transform: none; transition: transform 0.3s var(--ease-out); }
-.drawer [data-drawer-item] { opacity: 0; transform: translateX(12px); transition: opacity 0.25s ease, transform 0.25s var(--ease-out); }
-.drawer[data-open] [data-drawer-item] { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 40ms + 80ms); }
-@media (min-width: 1024px) {
-  /* The dashboard sidebar is a static column on desktop. */
-  .drawer.lg-static { visibility: visible; transform: none; transition: none; }
-  .drawer.lg-static [data-drawer-item] { opacity: 1; transform: none; }
-}
 body.scroll-locked { overflow: hidden; }
 
 /* Hamburger → X morph */
@@ -168,13 +104,7 @@ body.scroll-locked { overflow: hidden; }
 /* ── Dropdown menus ─────────────────────────────────────────────────────── */
 [data-dropdown-menu]:not(.hidden) { animation: scaleIn 0.15s var(--ease-out) both; transform-origin: top right; }
 
-/* ── Theme toggle: sun ↔ moon rotation ──────────────────────────────────── */
-.theme-toggle .icon-sun,
-.theme-toggle .icon-moon { position: absolute; transition: transform 0.3s var(--ease-out), opacity 0.3s ease; }
-.theme-toggle .icon-sun { transform: rotate(90deg) scale(0); opacity: 0; }
-.theme-toggle .icon-moon { transform: rotate(0) scale(1); opacity: 1; }
-.dark .theme-toggle .icon-sun { transform: rotate(0) scale(1); opacity: 1; }
-.dark .theme-toggle .icon-moon { transform: rotate(-90deg) scale(0); opacity: 0; }
+/* ── Theme toggle: the sun ↔ moon swap lives in critical.css ───────────── */
 
 /* ── Toasts: slide in from the top-right, stack, auto-dismiss timer bar ── */
 .toast { animation: slideInRight 0.3s var(--ease-out) both; }

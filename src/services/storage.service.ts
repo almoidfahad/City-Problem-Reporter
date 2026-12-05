@@ -53,13 +53,17 @@ async function uploadBuffer(bucket: string, path: string, buffer: Buffer): Promi
     logger.error('Supabase Storage unreachable', { message: (err as Error).message });
     throw ApiError.unavailable('Image storage is temporarily unreachable.');
   }
-  return supabaseAdmin.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  const { publicUrl } = supabaseAdmin.storage.from(bucket).getPublicUrl(path).data;
+  // Local Supabase: store a same-origin path so browsers load it through the
+  // app's storage proxy instead of an unreachable 127.0.0.1 address.
+  return env.supabaseIsLocal ? new URL(publicUrl).pathname : publicUrl;
 }
 
 /** Extract the object path inside `bucket` from a Supabase public URL. */
 export function pathFromPublicUrl(url: string, bucket: string): string | null {
   try {
-    const { pathname } = new URL(url);
+    // The base only matters for same-origin paths stored in local development.
+    const { pathname } = new URL(url, 'http://localhost');
     const marker = `/storage/v1/object/public/${bucket}/`;
     const idx = pathname.indexOf(marker);
     if (idx === -1) return null;

@@ -26,6 +26,7 @@ import geocodeRoutes from './routes/geocode.routes';
 import publicRoutes from './routes/public.routes';
 import { morganStream } from './utils/logger';
 import { sendSuccess } from './utils/response';
+import { asset, criticalCss } from './utils/assets';
 
 const app = express();
 
@@ -35,6 +36,10 @@ app.disable('x-powered-by');
 // ── Views: EJS + layouts ──────────────────────────────────────────────────
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Static helpers available to every view, including error pages:
+// content-hashed asset URLs and the inlined critical CSS (see utils/assets.ts).
+app.locals.asset = asset;
+app.locals.criticalCss = criticalCss;
 app.use(expressLayouts);
 app.set('layout', 'layouts/main');
 app.set('layout extractScripts', true); // page <script> tags are moved to the end of <body>
@@ -131,6 +136,27 @@ app.use(
   '/static',
   express.static(path.join(__dirname, 'public'), { maxAge: env.isProd ? '7d' : 0, etag: true, index: false }),
 );
+
+// Local development only: proxy public storage objects from a Supabase
+// instance on this machine (see env.supabaseIsLocal), so uploaded images also
+// load on phones, other devices and proxied previews.
+if (env.supabaseIsLocal) {
+  app.use('/storage/v1/object/public', async (req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    try {
+      const upstream = await fetch(`${env.supabaseOrigin}/storage/v1/object/public${req.path}`, { method: req.method });
+      res.status(upstream.status);
+      for (const header of ['content-type', 'content-length', 'cache-control', 'etag', 'last-modified']) {
+        const value = upstream.headers.get(header);
+        if (value) res.setHeader(header, value);
+      }
+      if (req.method === 'HEAD' || !upstream.body) return res.end();
+      res.end(Buffer.from(await upstream.arrayBuffer()));
+    } catch (err) {
+      next(err);
+    }
+  });
+}
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/static/images/favicon.svg'));
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\nDisallow: /api\n'));
 

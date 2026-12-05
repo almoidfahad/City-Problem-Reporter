@@ -9,4 +9,4 @@
   <%- include('_list-filters') %>
   <%- include('_list-results', { gridCols: 'md:grid-cols-2 xl:grid-cols-3', emptyState: { illustration: 'inbox', titleKey: 'my.empty', hintKey: 'my.emptyHint', ctaHref: '/complaints/new', ctaKey: 'nav.report' } }) %>
 </div>
-<script src="/static/js/complaint-list.js"></script>
+<script src="<%= asset('js/complaint-list.js') %>"></script>
