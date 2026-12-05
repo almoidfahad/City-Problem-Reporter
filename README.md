@@ -101,6 +101,8 @@ passwords and recreate the sample complaints.
 | `OPENAI_API_KEY` | – | Turns on the AI assistant "নগর সহায়ক". Without it the chat button is hidden and `/api/chat/*` returns 503. **Server-only.** |
 | `OPENAI_MODEL` | – | Default `gpt-4o-mini` |
 | `OPENAI_BASE_URL` | – | Optional OpenAI-compatible endpoint (Azure/OpenRouter/proxy) |
+| `GEMINI_API_KEY` | – | Free alternative to OpenAI: a Google AI Studio key turns the assistant on via Gemini's OpenAI-compatible API (used when `OPENAI_API_KEY` is empty). **Server-only.** |
+| `GEMINI_MODEL` | – | Default `gemini-4-hydrogen` (available on the free tier) |
 | `CHAT_MAX_MESSAGES_PER_SESSION` | – | Default `20` user messages per chat |
 | `CHAT_MAX_MESSAGES_PER_HOUR` | – | Default `50` chat messages / hour per user (per IP for guests) |
 | `APP_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `AVATAR_BUCKET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES_DAYS`, `CSRF_SECRET`, `CSP_FRAME_ANCESTORS`, `NOMINATIM_URL`, `NOMINATIM_USER_AGENT`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | – | See [`.env.example`](.env.example) |
