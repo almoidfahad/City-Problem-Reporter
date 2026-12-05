@@ -496,6 +496,29 @@ export async function addUserMessage(
   return { message: toClientMessage(row)!, state };
 }
 
+/** A tool call assembled from streamed deltas. */
+interface StreamedCall {
+  id: string;
+  name: string;
+  args: string;
+  /** Provider-specific data to echo back (Gemini thought signatures). */
+  extra?: unknown;
+}
+
+/**
+ * Provider-specific request options.
+ * - OpenAI: one tool call at a time, short and focused replies.
+ * - Gemini: its thinking tokens count toward the output limit, so thinking is
+ *   kept low and the limit higher; temperature stays at Gemini's default, as
+ *   Google recommends for its reasoning models.
+ */
+function providerParams() {
+  if (env.aiProvider === 'gemini') {
+    return { reasoning_effort: 'low' as const, max_completion_tokens: 4096 };
+  }
+  return { parallel_tool_calls: false, temperature: 0.4, max_completion_tokens: 600 };
+}
+
 /**
  * Run the model (streaming) until it produces a final answer, executing tool
  * calls in between. Tokens and cards are pushed to `sink` as they arrive.
@@ -513,20 +536,18 @@ export async function streamReply(session: ChatSession, state: ChatState, user: 
 
     const stream = await openai.chat.completions.create(
       {
-        model: env.OPENAI_MODEL,
+        model: env.aiModel,
         messages,
         tools: TOOLS,
         tool_choice: 'auto',
-        parallel_tool_calls: false,
-        temperature: 0.4,
-        max_completion_tokens: 600,
         stream: true,
+        ...providerParams(),
       },
       { signal: sink.signal },
     );
 
     let text = '';
-    const calls = new Map<number, { id: string; name: string; args: string }>();
+    const calls = new Map<number | string, StreamedCall>();
     for await (const chunk of stream) {
       const delta = chunk.choices[0]?.delta;
       if (!delta) continue;
@@ -534,13 +555,19 @@ export async function streamReply(session: ChatSession, state: ChatState, user: 
         text += delta.content;
         sink.send({ type: 'token', text: delta.content });
       }
-      for (const tc of delta.tool_calls ?? []) {
-        const current = calls.get(tc.index) ?? { id: '', name: '', args: '' };
+      (delta.tool_calls ?? []).forEach((tc, position) => {
+        // OpenAI streams calls in fragments keyed by `index`; Gemini usually
+        // sends each call whole and may omit the index.
+        const key = typeof tc.index === 'number' ? tc.index : (tc.id ?? `pos${position}`);
+        const current = calls.get(key) ?? { id: '', name: '', args: '' };
         if (tc.id) current.id = tc.id;
         if (tc.function?.name) current.name += tc.function.name;
         if (tc.function?.arguments) current.args += tc.function.arguments;
-        calls.set(tc.index, current);
-      }
+        // Gemini attaches a thought signature here that must be sent back unchanged.
+        const extra = (tc as { extra_content?: unknown }).extra_content;
+        if (extra) current.extra = extra;
+        calls.set(key, current);
+      });
     }
 
     if (!calls.size) {
@@ -553,6 +580,7 @@ export async function streamReply(session: ChatSession, state: ChatState, user: 
       id: c.id || `call_${crypto.randomUUID().replace(/-/g, '')}`,
       type: 'function',
       function: { name: c.name, arguments: c.args || '{}' },
+      ...(c.extra ? { extra_content: c.extra } : {}),
     }));
     await insertMessage({
       session_id: session.id,

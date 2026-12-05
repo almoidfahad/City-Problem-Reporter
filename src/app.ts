@@ -53,6 +53,9 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 const frameAncestors = env.CSP_FRAME_ANCESTORS.split(/\s+/).filter(Boolean);
 app.use(
   helmet({
+    // OSM tile servers block requests without a Referer, so send the origin
+    // cross-site (helmet's default is no-referrer).
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {

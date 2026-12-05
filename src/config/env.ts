@@ -40,6 +40,10 @@ const envSchema = z.object({
   OPENAI_MODEL: z.string().min(1).default('gpt-4o-mini'),
   /** Optional: OpenAI-compatible proxy / gateway base URL (e.g. https://my-gateway/v1). */
   OPENAI_BASE_URL: z.preprocess((v) => (v === '' ? undefined : v), z.string().url().optional()),
+  // Free alternative: Google Gemini through its OpenAI-compatible endpoint.
+  // Used when GEMINI_API_KEY is set and OPENAI_API_KEY is not.
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().min(1).default('gemini-4-hydrogen'),
   CHAT_MAX_MESSAGES_PER_SESSION: z.coerce.number().int().min(1).max(200).default(20),
   CHAT_MAX_MESSAGES_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(50),
 
@@ -90,6 +94,13 @@ if (raw.JWT_SECRET === raw.JWT_REFRESH_SECRET) {
   failConfig([{ variable: 'JWT_REFRESH_SECRET', message: 'JWT_SECRET and JWT_REFRESH_SECRET must be different values' }]);
 }
 
+/** Gemini's OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai). */
+const GEMINI_OPENAI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
+
+const openaiKey = raw.OPENAI_API_KEY.trim();
+const aiProvider: 'openai' | 'gemini' | null =
+  openaiKey.length > 0 && openaiKey !== 'sk-...' ? 'openai' : raw.GEMINI_API_KEY.trim().length > 0 ? 'gemini' : null;
+
 export const env = {
   ...raw,
   isProd: raw.NODE_ENV === 'production',
@@ -107,7 +118,13 @@ export const env = {
     ),
   ),
   /** The AI assistant is only offered when an OpenAI key is configured. */
-  chatEnabled: raw.OPENAI_API_KEY.trim().length > 0 && raw.OPENAI_API_KEY.trim() !== 'sk-...',
+  chatEnabled: aiProvider !== null,
+  /** Which AI backend powers the assistant (OpenAI wins when both keys are set). */
+  aiProvider,
+  /** Model, key and base URL for the selected provider (server-side only). */
+  aiModel: aiProvider === 'gemini' ? raw.GEMINI_MODEL : raw.OPENAI_MODEL,
+  aiApiKey: aiProvider === 'gemini' ? raw.GEMINI_API_KEY.trim() : raw.OPENAI_API_KEY.trim(),
+  aiBaseUrl: aiProvider === 'gemini' ? GEMINI_OPENAI_BASE_URL : raw.OPENAI_BASE_URL,
   /** Origin of the Supabase project (needed for the CSP img-src directive). */
   supabaseOrigin: new URL(raw.SUPABASE_URL).origin,
   /**
