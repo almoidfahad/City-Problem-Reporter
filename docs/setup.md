@@ -154,8 +154,14 @@ Checklist:
 - **Docker:** a minimal image is `node:22-slim` → `npm ci && npm run build` →
   `CMD ["node", "dist/server.js"]`. `sharp` ships prebuilt binaries for
   linux-x64/arm64.
-- **Serverless (e.g. Vercel):** possible with an adapter, but the in-memory rate
-  limiter and geocode cache are per-instance. Prefer a long-running Node host.
+- **Vercel (ready to go):** the repo includes `vercel.json` and `api/index.js`.
+  On vercel.com choose **Add New → Project**, import the GitHub repo (framework
+  preset **Other**; the settings come from `vercel.json`), paste the environment
+  variables, then deploy. `npm run build:vercel` compiles the app into `dist/`, the
+  whole Express app runs as a single serverless function, and `/static/*` is served
+  from Vercel's CDN. Set `APP_URL` / `ALLOWED_ORIGIN` to your final
+  `https://….vercel.app` URL. Note that rate limits and the geocode cache are kept
+  per function instance.
 
 ### Scaling notes
 
