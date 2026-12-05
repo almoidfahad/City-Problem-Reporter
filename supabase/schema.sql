@@ -108,6 +108,35 @@ CREATE TABLE IF NOT EXISTS admin_logs (
 );
 
 -- ────────────────────────────────────────────────────────────────────────────
+-- chat_sessions / chat_messages — AI complaint assistant ("নগর সহায়ক").
+--  • user_id is NULL for guests; the session is claimed when they log in and
+--    confirm the complaint.
+--  • state holds what the assistant has collected so far (location, photo,
+--    pending draft) so the server never trusts coordinates or image URLs
+--    produced by the model itself.
+--  • chat_messages keeps the exact OpenAI turn history (role / content /
+--    tool_calls) plus UI metadata (cards, attachments) in meta.
+-- ────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       UUID REFERENCES users(id) ON DELETE CASCADE,
+  state         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  complaint_id  UUID REFERENCES complaints(id) ON DELETE SET NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id  UUID NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+  role        TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'system', 'tool')),
+  content     TEXT NOT NULL,
+  tool_calls  JSONB,
+  meta        JSONB,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ────────────────────────────────────────────────────────────────────────────
 -- Indexes
 -- ────────────────────────────────────────────────────────────────────────────
 CREATE INDEX IF NOT EXISTS idx_complaints_user      ON complaints(user_id);
@@ -119,6 +148,8 @@ CREATE INDEX IF NOT EXISTS idx_logs_complaint       ON status_logs(complaint_id)
 CREATE INDEX IF NOT EXISTS idx_refresh_user         ON refresh_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_admin_logs_created   ON admin_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_users_role           ON users(role);
+CREATE INDEX IF NOT EXISTS idx_chat_msgs_session    ON chat_messages(session_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_user   ON chat_sessions(user_id);
 
 -- ────────────────────────────────────────────────────────────────────────────
 -- Auto updated_at trigger
@@ -132,6 +163,9 @@ CREATE TRIGGER trg_users_updated      BEFORE UPDATE ON users      FOR EACH ROW E
 
 DROP TRIGGER IF EXISTS trg_complaints_updated ON complaints;
 CREATE TRIGGER trg_complaints_updated BEFORE UPDATE ON complaints FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+DROP TRIGGER IF EXISTS trg_chat_sessions_updated ON chat_sessions;
+CREATE TRIGGER trg_chat_sessions_updated BEFORE UPDATE ON chat_sessions FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ────────────────────────────────────────────────────────────────────────────
 -- Row Level Security
@@ -151,18 +185,20 @@ ALTER TABLE complaints     DISABLE ROW LEVEL SECURITY;
 ALTER TABLE status_logs    DISABLE ROW LEVEL SECURITY;
 ALTER TABLE refresh_tokens DISABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_logs     DISABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_sessions  DISABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_messages  DISABLE ROW LEVEL SECURITY;
 
 DO $$
 DECLARE r TEXT;
 BEGIN
   FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
-      EXECUTE format('REVOKE ALL ON users, complaints, status_logs, refresh_tokens, admin_logs FROM %I', r);
+      EXECUTE format('REVOKE ALL ON users, complaints, status_logs, refresh_tokens, admin_logs, chat_sessions, chat_messages FROM %I', r);
     END IF;
   END LOOP;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     GRANT USAGE ON SCHEMA public TO service_role;
-    GRANT ALL ON users, complaints, status_logs, refresh_tokens, admin_logs TO service_role;
+    GRANT ALL ON users, complaints, status_logs, refresh_tokens, admin_logs, chat_sessions, chat_messages TO service_role;
   END IF;
 END $$;
 

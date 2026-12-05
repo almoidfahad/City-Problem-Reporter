@@ -20,6 +20,7 @@ import { syncUserLocal, viewLocals } from './middlewares/locals.middleware';
 import { apiLimiter, pageLimiter } from './middlewares/rateLimit';
 import adminRoutes from './routes/admin.routes';
 import authRoutes from './routes/auth.routes';
+import chatRoutes from './routes/chat.routes';
 import complaintRoutes from './routes/complaint.routes';
 import geocodeRoutes from './routes/geocode.routes';
 import publicRoutes from './routes/public.routes';
@@ -157,6 +158,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/geocode', geocodeRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/chat', chatRoutes);
 
 // ── Pages ─────────────────────────────────────────────────────────────────
 app.use(pageLimiter, publicRoutes);

@@ -137,6 +137,12 @@ Checklist:
 - `TRUST_PROXY=1` behind one proxy (Render, Railway, Fly, Nginx, Cloudflare).
   This keeps rate limiting and secure cookies correct.
 - Serve the app over **HTTPS**, because auth cookies are `Secure` in production.
+- **AI assistant (optional):** set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`).
+  The `chat_sessions` / `chat_messages` tables are part of `supabase/schema.sql`. If
+  your database was created before the assistant existed, run the schema again; it is
+  idempotent. Replies are streamed over SSE, so proxies must not buffer
+  `text/event-stream`. The app sends `X-Accel-Buffering: no` for Nginx. On Vercel
+  the function `maxDuration` is 60 s.
 - Change the admin password after the first login (**Profile → Security**).
 - Set `NOMINATIM_USER_AGENT` to something that identifies your deployment, with a
   contact email, as required by the

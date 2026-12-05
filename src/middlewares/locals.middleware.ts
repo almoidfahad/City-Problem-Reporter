@@ -67,6 +67,8 @@ const CLIENT_ICON_NAMES = [
     ...Object.values(STATUS_STYLES).map((s) => s.icon),
     'map-pin', 'calendar', 'arrow-right', 'pencil', 'x', 'check', 'circle-check', 'circle-alert', 'triangle-alert', 'info', 'image', 'bell', 'inbox',
     'copy', 'trash-2', 'search', 'eye', 'external-link', 'refresh-cw', 'rotate-ccw', 'file-plus', 'navigation', 'locate-fixed', 'user', 'list-checks', 'ban', 'shield-check', 'chevron-left', 'chevron-right',
+    // AI assistant cards
+    'bot', 'bot-message-square', 'camera', 'sparkles', 'log-in', 'user-plus', 'square-pen', 'file-text', 'map-pinned', 'loader-circle', 'arrow-up-right',
   ]),
 ];
 export const CLIENT_ICONS: Record<string, string> = Object.fromEntries(CLIENT_ICON_NAMES.map((n) => [n, ICONS[n] ?? '']));
@@ -149,6 +151,9 @@ export function viewLocals(req: Request, res: Response, next: NextFunction) {
   res.locals.cspNonce = req.cspNonce;
   res.locals.user = req.user ?? null;
   res.locals.isProd = env.isProd;
+  /** AI assistant widget (only when an OpenAI key is configured). */
+  res.locals.chatEnabled = env.chatEnabled;
+  res.locals.chatMaxMessages = env.CHAT_MAX_MESSAGES_PER_SESSION;
   res.locals.year = new Date().getFullYear();
   res.locals.query = req.query;
   /** Build a URL for the current path, merging the current query string with overrides. */

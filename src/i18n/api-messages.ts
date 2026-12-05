@@ -59,6 +59,24 @@ export const API_MESSAGES_BN: Readonly<Record<string, string>> = {
   'Could not upload the image. Please try again.': 'ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।',
   'Address lookup is unavailable right now': 'ঠিকানা খোঁজার সেবা এখন বন্ধ আছে',
 
+  // ── AI assistant ──
+  'Chat started': 'চ্যাট শুরু হয়েছে',
+  'Chat history': 'চ্যাটের ইতিহাস',
+  'Photo uploaded': 'ছবি আপলোড হয়েছে',
+  'Chat session not found': 'চ্যাটটি পাওয়া যায়নি — নতুন চ্যাট শুরু করুন',
+  'Message is empty': 'বার্তা খালি',
+  'Choose a photo to upload': 'আপলোডের জন্য একটি ছবি বেছে নিন',
+  'Please log in to submit your complaint': 'অভিযোগ জমা দিতে লগইন করুন',
+  'Nothing to submit yet': 'জমা দেওয়ার মতো তথ্য এখনো নেই',
+  'Your complaint is already being submitted': 'আপনার অভিযোগ জমা হচ্ছে, একটু অপেক্ষা করুন',
+  'Complaint already submitted from this chat': 'এই চ্যাট থেকে অভিযোগ আগেই জমা হয়েছে',
+  'The assistant is not available right now': 'সহায়ক এই মুহূর্তে চালু নেই',
+  'This chat has reached its message limit. Start a new chat or use the report form.':
+    'এই চ্যাটের বার্তার সীমা শেষ। নতুন চ্যাট শুরু করুন বা ফর্ম দিয়ে রিপোর্ট করুন।',
+  'Too many chat messages. Please try again in an hour or use the report form.':
+    'অনেক বেশি বার্তা পাঠানো হয়েছে। এক ঘণ্টা পরে চেষ্টা করুন বা ফর্ম দিয়ে রিপোর্ট করুন।',
+  'Too many new chats. Please try again later.': 'অনেকগুলো নতুন চ্যাট খোলা হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।',
+
   // ── Admin ──
   'User banned': 'ব্যবহারকারীকে নিষিদ্ধ করা হয়েছে',
   'User unbanned': 'ব্যবহারকারীকে সক্রিয় করা হয়েছে',

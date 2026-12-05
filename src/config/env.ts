@@ -33,6 +33,14 @@ const envSchema = z.object({
   NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org'),
   NOMINATIM_USER_AGENT: z.string().default('CityProblemReporter/1.0'),
 
+  // AI complaint assistant (optional — the chat widget is hidden when no key is set)
+  OPENAI_API_KEY: z.string().optional().default(''),
+  OPENAI_MODEL: z.string().min(1).default('gpt-4o-mini'),
+  /** Optional: OpenAI-compatible proxy / gateway base URL (e.g. https://my-gateway/v1). */
+  OPENAI_BASE_URL: z.preprocess((v) => (v === '' ? undefined : v), z.string().url().optional()),
+  CHAT_MAX_MESSAGES_PER_SESSION: z.coerce.number().int().min(1).max(200).default(20),
+  CHAT_MAX_MESSAGES_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(50),
+
   SEED_ADMIN_EMAIL: z.string().email().default('admin@city.com'),
   SEED_ADMIN_PASSWORD: z.string().min(8).default('Admin@1234'),
 });
@@ -71,6 +79,8 @@ export const env = {
         .filter(Boolean),
     ),
   ),
+  /** The AI assistant is only offered when an OpenAI key is configured. */
+  chatEnabled: raw.OPENAI_API_KEY.trim().length > 0 && raw.OPENAI_API_KEY.trim() !== 'sk-...',
   /** Origin of the Supabase project (needed for the CSP img-src directive). */
   supabaseOrigin: new URL(raw.SUPABASE_URL).origin,
 };

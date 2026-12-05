@@ -19,6 +19,7 @@ responsive, dark-mode aware and built to WCAG AA.
 | **Security** | helmet (strict CSP with nonces), CORS whitelist, rate limiting, CSRF tokens, Zod validation |
 | **Images** | multer (memory, 5 MB, jpg/png/webp) → sharp (max 1600 px wide, WebP q80) |
 | **Logging** | morgan (dev) / winston JSON (prod) |
+| **AI assistant** | OpenAI SDK (`gpt-4o-mini`), SSE streaming and function calling (optional) |
 
 ---
 
@@ -97,6 +98,11 @@ passwords and recreate the sample complaints.
 | `NODE_ENV` | – | `development` / `production` |
 | `UPLOAD_BUCKET` | – | Default `complaints` |
 | `ALLOWED_ORIGIN` | – | Comma-separated CORS whitelist (same-origin always allowed) |
+| `OPENAI_API_KEY` | – | Turns on the AI assistant "নগর সহায়ক". Without it the chat button is hidden and `/api/chat/*` returns 503. **Server-only.** |
+| `OPENAI_MODEL` | – | Default `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | – | Optional OpenAI-compatible endpoint (Azure/OpenRouter/proxy) |
+| `CHAT_MAX_MESSAGES_PER_SESSION` | – | Default `20` user messages per chat |
+| `CHAT_MAX_MESSAGES_PER_HOUR` | – | Default `50` chat messages / hour per user (per IP for guests) |
 | `APP_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `AVATAR_BUCKET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES_DAYS`, `CSRF_SECRET`, `CSP_FRAME_ANCESTORS`, `NOMINATIM_URL`, `NOMINATIM_USER_AGENT`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | – | See [`.env.example`](.env.example) |
 
 The server validates every variable at boot and exits with a readable message if
@@ -154,6 +160,11 @@ errors return **422** with `errors: { field: message }`.
 | DELETE | `/api/complaints/:id` | Owner (pending) / Admin | Also deletes the Storage image |
 | GET | `/api/geocode/reverse` | Public | `?lat&lng` → address (Nominatim proxy, cached) |
 | GET | `/api/geocode/search` | Public | `?q` → places in Bangladesh |
+| POST | `/api/chat/start` | Public | New assistant session → `{ sessionId, messages[greeting], chips, remaining }` |
+| POST | `/api/chat/message` | Public | `{ sessionId, message?, location?{latitude,longitude}, photo? }` → **SSE** stream (`meta`, `token`, `tool`, `summary`, `action`, `done`, `error`) |
+| POST | `/api/chat/upload` | Public | Multipart `sessionId, image` → photo stored for the draft |
+| POST | `/api/chat/confirm` | Auth | `{ sessionId }` → creates the complaint from the confirmed summary |
+| GET | `/api/chat/history/:sessionId` | Session owner | Messages, cards and state for restoring the widget |
 | GET | `/api/admin/stats` | Admin | Cards, per-status/category/priority, 12-month series |
 | GET | `/api/admin/complaints` | Admin | `?status&category&priority&q&from&to&sort&order&page&limit` |
 | GET | `/api/admin/complaints/:id` | Admin | Full detail |
@@ -170,7 +181,35 @@ errors return **422** with `errors: { field: message }`.
 field). API clients that authenticate with `Authorization: Bearer <token>` are exempt.
 
 **Rate limits:** 100 requests / 15 min per IP on `/api`, and 10 failed attempts /
-15 min on login, register and refresh.
+15 min on login, register and refresh. The assistant also allows 50 messages per hour
+per user or IP, 20 new chats per hour, and 20 messages per chat.
+
+### 🤖 AI complaint assistant ("নগর সহায়ক")
+
+A floating chat button on every public and citizen page opens a slide-up panel:
+600×700 on desktop, full-screen on phones. The assistant replies in Bengali or
+English and asks one question at a time to collect the problem, the category
+(auto-detected), the location and an optional photo:
+
+- **Location:** from the **📍 Share Location** chip (browser GPS) or from a typed
+  address that the `reverse_geocode` tool resolves through Nominatim.
+- **Photo:** from the **📸 Upload Photo** chip or the paperclip button.
+- **Voice input:** the optional mic button uses the Web Speech API (`bn-BD` / `en-US`).
+
+**Safety by design.** The model's `create_complaint` call only stores a **draft** and
+shows a summary card. The complaint is created when the user clicks **Confirm &
+Submit**, through `POST /api/chat/confirm`, which reuses the normal complaint service
+(validation, image handling, status log).
+
+- Coordinates and photo URLs always come from the server-side session state, never
+  from the model.
+- Guests can chat, but they are asked to log in or register before submitting. The
+  conversation is kept and resumes after login.
+- Input is stripped of HTML and capped at 500 characters.
+- If OpenAI is unreachable, the user sees *"দুঃখিত, একটু সমস্যা হচ্ছে। ফর্ম দিয়ে
+  রিপোর্ট করুন"* with a link to `/complaints/new`.
+- Sessions and messages are stored in `chat_sessions` / `chat_messages`; see
+  `supabase/schema.sql`.
 
 ---
 

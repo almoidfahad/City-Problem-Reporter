@@ -13,6 +13,8 @@ export type UserRole = 'CITIZEN' | 'ADMIN';
 export type ComplaintCategory = 'POTHOLE' | 'GARBAGE' | 'WATERLOGGING' | 'STREETLIGHT' | 'SEWAGE' | 'OTHER';
 export type ComplaintStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED';
 export type ComplaintPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+/** Roles stored in chat_messages (mirrors the OpenAI chat roles we persist). */
+export type ChatRole = 'user' | 'assistant' | 'system' | 'tool';
 
 export const USER_ROLES = ['CITIZEN', 'ADMIN'] as const satisfies readonly UserRole[];
 export const COMPLAINT_CATEGORIES = [
@@ -258,6 +260,86 @@ export type Database = {
           },
         ];
       };
+      chat_sessions: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          state: Json;
+          complaint_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          state?: Json;
+          complaint_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          state?: Json;
+          complaint_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chat_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'users';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_sessions_complaint_id_fkey';
+            columns: ['complaint_id'];
+            isOneToOne: false;
+            referencedRelation: 'complaints';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      chat_messages: {
+        Row: {
+          id: string;
+          session_id: string;
+          role: ChatRole;
+          content: string;
+          tool_calls: Json | null;
+          meta: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          session_id: string;
+          role: ChatRole;
+          content: string;
+          tool_calls?: Json | null;
+          meta?: Json | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          session_id?: string;
+          role?: ChatRole;
+          content?: string;
+          tool_calls?: Json | null;
+          meta?: Json | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chat_messages_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'chat_sessions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };
@@ -289,6 +371,10 @@ export type StatusLogUpdate = Tables['status_logs']['Update'];
 export type RefreshToken = Tables['refresh_tokens']['Row'];
 export type AdminLog = Tables['admin_logs']['Row'];
 export type AdminLogInsert = Tables['admin_logs']['Insert'];
+
+export type ChatSession = Tables['chat_sessions']['Row'];
+export type ChatMessage = Tables['chat_messages']['Row'];
+export type ChatMessageInsert = Tables['chat_messages']['Insert'];
 
 /** User object that is safe to send to clients (no password hash). */
 export type PublicUser = Omit<User, 'password'>;

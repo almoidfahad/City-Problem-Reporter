@@ -245,9 +245,16 @@ async function insertStatusLogs(rows: StatusLogInsert[]) {
   }
 }
 
-export async function create(user: PublicUser, input: CreateComplaintInput, file?: Express.Multer.File) {
-  // 1) compress + upload the photo first (so the row never points to a missing file)
-  const imageUrl = file ? await uploadComplaintImage(file) : null;
+export async function create(
+  user: PublicUser,
+  input: CreateComplaintInput,
+  file?: Express.Multer.File,
+  opts: { existingImageUrl?: string | null } = {},
+) {
+  // 1) compress + upload the photo first (so the row never points to a missing file).
+  //    The chat assistant uploads during the conversation and passes the stored URL instead.
+  const uploadedNow = Boolean(file);
+  const imageUrl = file ? await uploadComplaintImage(file) : (opts.existingImageUrl ?? null);
 
   // 2) fall back to server-side reverse geocoding when the browser didn't send an address
   const address = input.address || (await reverseGeocode(input.latitude, input.longitude));
@@ -272,7 +279,7 @@ export async function create(user: PublicUser, input: CreateComplaintInput, file
       'Create complaint',
     );
   } catch (err) {
-    if (imageUrl) await deleteComplaintImage(imageUrl); // roll back the upload
+    if (imageUrl && uploadedNow) await deleteComplaintImage(imageUrl); // roll back the upload
     throw err;
   }
 

@@ -7,7 +7,7 @@
   "functions": {
     "api/index.js": {
       "includeFiles": "dist/views/**",
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
