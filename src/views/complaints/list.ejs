@@ -9,4 +9,4 @@
   <%- include('_list-filters') %>
   <%- include('_list-results', { gridCols: 'md:grid-cols-2 lg:grid-cols-3', emptyState: { illustration: 'search', titleKey: 'common.noResults', hintKey: 'common.noResultsHint' } }) %>
 </section>
-<script src="/static/js/complaint-list.js"></script>
+<script src="<%= asset('js/complaint-list.js') %>"></script>

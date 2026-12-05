@@ -26,6 +26,7 @@ import geocodeRoutes from './routes/geocode.routes';
 import publicRoutes from './routes/public.routes';
 import { morganStream } from './utils/logger';
 import { sendSuccess } from './utils/response';
+import { asset, criticalCss } from './utils/assets';
 
 const app = express();
 
@@ -35,6 +36,10 @@ app.disable('x-powered-by');
 // ── Views: EJS + layouts ──────────────────────────────────────────────────
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Static helpers available to every view, including error pages:
+// content-hashed asset URLs and the inlined critical CSS (see utils/assets.ts).
+app.locals.asset = asset;
+app.locals.criticalCss = criticalCss;
 app.use(expressLayouts);
 app.set('layout', 'layouts/main');
 app.set('layout extractScripts', true); // page <script> tags are moved to the end of <body>
