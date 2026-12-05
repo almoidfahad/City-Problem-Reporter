@@ -1,0 +1,80 @@
+<%#
+  AI complaint assistant ("নগর সহায়ক"): floating launcher + slide-up chat panel.
+  Rendered only when an OpenAI key is configured (chatEnabled). Behaviour lives
+  in /static/js/chat.js; all dynamic content is built there with escaped text.
+  Locals: withBottomNav (dashboard layout on mobile → lift the launcher).
+%>
+<%
+  const chatOnAdmin = currentPath.startsWith('/admin');
+  const chatLiftClass = (typeof withBottomNav !== 'undefined' && withBottomNav) ? 'chat-lift' : '';
+%>
+<% if (chatEnabled && !chatOnAdmin) { %>
+<div id="chat-widget" class="chat-widget <%= chatLiftClass %>"
+     data-logged-in="<%= user ? '1' : '0' %>"
+     data-user="<%= user ? user.id : '' %>"
+     data-max="<%= chatMaxMessages %>">
+
+  <%# ── Launcher ── %>
+  <div class="chat-fab-wrap">
+    <span class="chat-teaser" data-chat-teaser hidden><%= t('chat.teaser') %></span>
+    <button type="button" class="chat-fab" data-chat-open
+            aria-label="<%= t('chat.open') %>" aria-controls="chat-panel" aria-expanded="false">
+      <span class="chat-fab-ring" aria-hidden="true"></span>
+      <span class="chat-fab-icon chat-fab-icon-open" aria-hidden="true"><%- icon('message-circle-more', 'h-7 w-7') %></span>
+      <span class="chat-fab-icon chat-fab-icon-close" aria-hidden="true"><%- icon('x', 'h-7 w-7') %></span>
+    </button>
+  </div>
+
+  <%# ── Panel ── %>
+  <section id="chat-panel" class="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+    <header class="chat-header">
+      <div class="chat-avatar" aria-hidden="true"><%- icon('bot-message-square', 'h-6 w-6') %></div>
+      <div class="min-w-0 flex-1">
+        <h2 id="chat-title" class="truncate text-base font-semibold leading-tight"><%= t('chat.title') %></h2>
+        <p class="flex items-center gap-1.5 text-xs text-white/85">
+          <span class="chat-online-dot" aria-hidden="true"></span>
+          <span><%= t('chat.online') %></span>
+          <span class="hidden opacity-70 sm:inline">· <%= t('chat.subtitle') %></span>
+        </p>
+      </div>
+      <button type="button" class="chat-head-btn" data-chat-new title="<%= t('chat.newChat') %>" aria-label="<%= t('chat.newChat') %>">
+        <%- icon('square-pen', 'h-5 w-5') %>
+      </button>
+      <button type="button" class="chat-head-btn" data-chat-close title="<%= t('chat.close') %>" aria-label="<%= t('chat.close') %>">
+        <%- icon('x', 'h-5 w-5') %>
+      </button>
+    </header>
+
+    <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+
+    <div class="chat-footer">
+      <div class="chat-chips" data-chat-chips role="group" aria-label="<%= t('chat.subtitle') %>"></div>
+
+      <form class="chat-inputbar" data-chat-form autocomplete="off" novalidate>
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-chat-file tabindex="-1" aria-hidden="true">
+        <button type="button" class="chat-icon-btn" data-chat-attach title="<%= t('chat.attach') %>" aria-label="<%= t('chat.attach') %>">
+          <%- icon('paperclip', 'h-5 w-5') %>
+        </button>
+        <label for="chat-input" class="sr-only"><%= t('chat.placeholder') %></label>
+        <textarea id="chat-input" class="chat-textarea" data-chat-input rows="1" maxlength="500"
+                  placeholder="<%= t('chat.placeholder') %>" enterkeyhint="send"></textarea>
+        <button type="button" class="chat-icon-btn" data-chat-mic hidden
+                title="<%= t('chat.mic') %>" aria-label="<%= t('chat.mic') %>" aria-pressed="false">
+          <span class="chat-mic-on"><%- icon('mic', 'h-5 w-5') %></span>
+          <span class="chat-mic-off"><%- icon('mic-off', 'h-5 w-5') %></span>
+        </button>
+        <button type="submit" class="chat-send" data-chat-send title="<%= t('chat.send') %>" aria-label="<%= t('chat.send') %>" disabled>
+          <%- icon('send-horizontal', 'h-5 w-5') %>
+        </button>
+      </form>
+
+      <p class="chat-disclaimer">
+        <%- icon('info', 'h-3.5 w-3.5 shrink-0') %>
+        <span><%= t('chat.disclaimer') %></span>
+        <span class="chat-remaining" data-chat-remaining></span>
+      </p>
+    </div>
+  </section>
+</div>
+<script src="/static/js/chat.js" defer></script>
+<% } %>

@@ -1,0 +1,37 @@
+<%# Container filled by /static/js/complaint-list.js. Shimmer skeletons are shown while loading. %>
+<% const cols = typeof gridCols !== 'undefined' ? gridCols : 'md:grid-cols-2 lg:grid-cols-3'; %>
+<div class="mt-6 scroll-mt-24" aria-live="polite" aria-busy="true" data-list-results>
+  <p class="sr-only" data-list-loading-label><%= t('ui.loadingResults') %></p>
+  <div class="grid gap-6 <%= cols %>" data-list-skeleton>
+    <% for (let i = 0; i < 6; i++) { %>
+      <div class="card-flat overflow-hidden" aria-hidden="true">
+        <div class="skeleton aspect-[16/10] rounded-none"></div>
+        <div class="space-y-3 p-5">
+          <div class="skeleton h-3.5 w-24"></div>
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-2/3"></div>
+          <div class="border-t border-line pt-4"><div class="skeleton h-3.5 w-32"></div></div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+  <div class="grid gap-6 <%= cols %>" data-list-grid hidden></div>
+  <div data-list-empty hidden>
+    <%- include('../partials/empty-state', emptyState) %>
+  </div>
+  <div class="card-flat flex flex-col items-center p-10 text-center" data-list-error hidden>
+    <span class="chip-icon h-12 w-12 bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300"><%- icon('circle-alert', 'h-6 w-6') %></span>
+    <p class="mt-4 font-medium"><%= t('js.networkError') %></p>
+    <button type="button" class="btn btn-secondary mt-5" data-list-retry><%- icon('refresh-cw', 'h-4 w-4') %><%= t('common.retry') %></button>
+  </div>
+  <nav class="mt-10 flex flex-col items-center justify-between gap-3 sm:flex-row" data-list-pagination hidden aria-label="Pagination">
+    <p class="text-sm text-muted" data-list-summary></p>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn btn-secondary btn-icon" data-list-prev aria-label="<%= t('common.prev') %>"><%- icon('chevron-left', 'h-4 w-4') %></button>
+      <span class="min-w-[6rem] px-2 text-center text-sm font-medium text-muted" data-list-page></span>
+      <button type="button" class="btn btn-secondary btn-icon" data-list-next aria-label="<%= t('common.next') %>"><%- icon('chevron-right', 'h-4 w-4') %></button>
+    </div>
+  </nav>
+</div>
+<%# Badge classes + category icon names for client-rendered cards (single source of truth: locals.middleware.ts) %>
+<script type="application/json" id="ui-meta"><%- json({ statusStyles: STATUS_STYLES, categoryIcons: CATEGORY_ICONS, categoryTones: CATEGORY_TONES }) %></script>

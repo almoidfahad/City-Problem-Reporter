@@ -1,0 +1,5 @@
+<%# Dark-mode toggle: sun and moon icons cross-rotate (see .theme-toggle in app.css); choice saved in localStorage by app.js %>
+<button type="button" class="theme-toggle btn btn-ghost btn-icon" data-theme-toggle aria-label="<%= t('nav.toggleTheme') %>" title="<%= t('nav.toggleTheme') %>">
+  <%- icon('sun', 'icon-sun h-5 w-5') %>
+  <%- icon('moon', 'icon-moon h-5 w-5') %>
+</button>

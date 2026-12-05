@@ -1,0 +1,78 @@
+<%
+  const isAdmin = user.role === 'ADMIN';
+  const sections = isAdmin ? [
+    { titleKey: 'nav.administration', items: [
+      { href: '/admin', key: 'nav.admin', exact: true, icon: 'layout-dashboard' },
+      { href: '/admin/complaints', key: 'nav.manage', icon: 'clipboard-list' },
+      { href: '/admin/users', key: 'nav.users', icon: 'users' },
+      { href: '/admin/logs', key: 'nav.logs', icon: 'history' },
+    ] },
+    { titleKey: 'nav.main', items: [
+      { href: '/map', key: 'nav.map', icon: 'map' },
+      { href: '/complaints', key: 'nav.complaints', exact: true, icon: 'list-checks' },
+      { href: '/profile', key: 'nav.profile', icon: 'user-round' },
+    ] },
+  ] : [
+    { titleKey: 'nav.main', items: [
+      { href: '/dashboard', key: 'nav.dashboard', exact: true, icon: 'layout-dashboard' },
+      { href: '/complaints/new', key: 'nav.report', icon: 'circle-dot' },
+      { href: '/complaints/my', key: 'nav.myComplaints', icon: 'file-text' },
+      { href: '/track', key: 'nav.track', icon: 'search' },
+      { href: '/map', key: 'nav.map', icon: 'map' },
+      { href: '/profile', key: 'nav.profile', icon: 'user-round' },
+    ] },
+  ];
+  const active = (item) => item.exact ? currentPath === item.href : currentPath === item.href || currentPath.startsWith(item.href + '/');
+  let n = 0;
+%>
+<%# Static column on desktop (lg+), slide-in drawer from the left on smaller screens %>
+<div class="drawer-overlay fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-sm lg:hidden" data-drawer-overlay="sidebar" aria-hidden="true"></div>
+<aside id="sidebar" class="drawer drawer-left lg-static fixed inset-y-0 left-0 z-[70] flex w-72 flex-col border-r border-line bg-canvas lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:shrink-0" data-drawer-panel data-drawer-desktop-static aria-label="<%= t('nav.sidebar') %>">
+  <div class="flex h-16 shrink-0 items-center justify-between gap-2 px-5">
+    <a href="/" class="flex items-center gap-2.5 rounded-field">
+      <img src="/static/images/logo.svg" alt="" class="h-9 w-9" width="36" height="36">
+      <span class="leading-tight">
+        <span class="block text-[15px] font-bold tracking-tight"><%= t('app.short') %></span>
+        <span class="block text-xs text-muted" lang="<%= otherLang %>"><%= t2('app.short') %></span>
+      </span>
+    </a>
+    <button type="button" class="btn btn-ghost btn-icon lg:hidden" data-drawer-close aria-label="<%= t('ui.closeMenu') %>"><%- icon('x', 'h-5 w-5') %></button>
+  </div>
+
+  <% if (!isAdmin) { %>
+    <div class="px-4 pb-2 pt-1" data-drawer-item style="--i:0">
+      <a href="/complaints/new" class="btn btn-primary w-full"><%- icon('plus', 'h-4 w-4') %><%= t('nav.report') %></a>
+    </div>
+  <% } %>
+
+  <nav class="flex-1 overflow-y-auto px-3 py-3" aria-label="<%= t('nav.sidebar') %>">
+    <% sections.forEach(function (section) { %>
+      <p class="px-3 pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-muted/80 first:pt-1" data-drawer-item style="--i:<%= n++ %>"><%= t(section.titleKey) %></p>
+      <ul class="space-y-0.5">
+        <% section.items.forEach(function (item) { const on = active(item); %>
+          <li data-drawer-item style="--i:<%= n++ %>">
+            <a href="<%= item.href %>" class="side-link group <%= on ? 'side-link-active' : '' %>" <%= on ? 'aria-current=page' : '' %>>
+              <%- icon(item.icon, 'h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110') %>
+              <span class="truncate"><%= t(item.key) %></span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% }) %>
+  </nav>
+
+  <div class="border-t border-line p-3" data-drawer-item style="--i:<%= n++ %>">
+    <div class="flex items-center gap-3 rounded-xl p-2">
+      <%- include('avatar', { person: user, size: 'h-9 w-9 text-sm' }) %>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold"><%= user.name %></p>
+        <p class="truncate text-xs text-muted"><%= t('role.' + user.role) %></p>
+      </div>
+      <form method="post" action="/logout" data-logout-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-ghost btn-icon hover:bg-danger/10 hover:text-danger" aria-label="<%= t('nav.logout') %>" title="<%= t('nav.logout') %>"><%- icon('log-out', 'h-[18px] w-[18px]') %></button>
+      </form>
+    </div>
+    <a href="/" class="side-link mt-1"><%- icon('arrow-left', 'h-[18px] w-[18px]') %><%= t('nav.backToSite') %></a>
+  </div>
+</aside>

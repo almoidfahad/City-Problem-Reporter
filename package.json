@@ -1,0 +1,73 @@
+{
+  "name": "city-problem-reporter",
+  "version": "1.0.0",
+  "description": "City Problem Reporter — civic complaint management system (Express + TypeScript + Supabase + EJS)",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "nodemon",
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs');fs.rmSync('dist/views',{recursive:true,force:true});fs.rmSync('dist/public',{recursive:true,force:true});fs.cpSync('src/views','dist/views',{recursive:true});fs.cpSync('src/public','dist/public',{recursive:true})\"",
+    "start": "node dist/server.js",
+    "seed": "ts-node src/scripts/seed.ts",
+    "lint": "eslint . && tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:vercel": "npm run build && node -e \"const fs=require('fs');fs.rmSync('vercel-static',{recursive:true,force:true});fs.cpSync('dist/public','vercel-static/static',{recursive:true})\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/almoidfahad/City-Problem-Reporter.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/almoidfahad/City-Problem-Reporter/issues"
+  },
+  "homepage": "https://github.com/almoidfahad/City-Problem-Reporter#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-ejs-layouts": "^2.5.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "openai": "^7.71.0",
+    "sharp": "^0.35.6",
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.6",
+    "@types/express-ejs-layouts": "^2.5.4",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "civic",
+    "complaints",
+    "express",
+    "supabase",
+    "typescript"
+  ]
+}

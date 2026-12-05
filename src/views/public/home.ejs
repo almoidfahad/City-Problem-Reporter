@@ -1,0 +1,181 @@
+<%
+  const featured = recent && recent.length ? recent[0] : null;
+  const statItems = [
+    { key: 'home.stats.total', value: stats.total, icon: 'clipboard-list', tone: 'bg-primary/10 text-primary' },
+    { key: 'home.stats.resolved', value: stats.resolved, icon: 'circle-check', tone: 'bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-300' },
+    { key: 'home.stats.inProgress', value: stats.inProgress, icon: 'wrench', tone: 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300' },
+    { key: 'home.stats.pending', value: stats.pending, icon: 'hourglass', tone: 'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300' },
+  ];
+  const steps = [
+    { n: 1, icon: 'camera' },
+    { n: 2, icon: 'map-pinned' },
+    { n: 3, icon: 'activity' },
+  ];
+  const pins = [
+    { x: 22, y: 30, s: 'PENDING' }, { x: 64, y: 22, s: 'IN_PROGRESS' }, { x: 78, y: 58, s: 'RESOLVED' },
+    { x: 38, y: 64, s: 'RESOLVED' }, { x: 52, y: 42, s: 'IN_PROGRESS', live: true }, { x: 14, y: 72, s: 'REJECTED' },
+  ];
+%>
+<%# ───────── Hero ───────── %>
+<section class="relative overflow-hidden bg-gradient-to-b from-blue-50 via-blue-50/40 to-canvas dark:from-primary-950/40 dark:via-canvas dark:to-canvas">
+  <div class="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)] opacity-60" aria-hidden="true"></div>
+  <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 md:pb-24 md:pt-20 lg:grid-cols-2 lg:gap-16 lg:px-8">
+    <div class="text-center lg:text-left">
+      <span class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-surface/80 px-3 py-1 text-sm font-medium text-primary shadow-sm backdrop-blur animate-slide-up">
+        <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span></span>
+        <%= t('home.badge') %>
+      </span>
+      <h1 class="mx-auto mt-6 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:mx-0 xl:text-6xl animate-slide-up [animation-delay:50ms]"><%= t('home.hero.title') %></h1>
+      <p class="mt-3 text-base font-medium text-primary animate-slide-up [animation-delay:100ms]" lang="<%= otherLang %>"><%= t2('home.hero.title') %></p>
+      <p class="mx-auto mt-5 max-w-xl text-lg text-muted lg:mx-0 animate-slide-up [animation-delay:150ms]"><%= t('home.hero.subtitle') %></p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start animate-slide-up [animation-delay:200ms]">
+        <a href="/complaints/new" class="btn btn-primary btn-lg"><%- icon('camera', 'h-5 w-5') %><%= t('home.cta.report') %></a>
+        <a href="/track" class="btn btn-outline btn-lg bg-surface/60"><%- icon('search', 'h-5 w-5') %><%= t('home.cta.track') %></a>
+      </div>
+      <p class="mt-6 flex items-center justify-center gap-2 text-sm text-muted lg:justify-start animate-fade-in [animation-delay:250ms]"><%- icon('shield-check', 'h-4 w-4 text-green-600 dark:text-green-400') %><%= t('home.hero.trust') %></p>
+    </div>
+
+    <%# Illustration: stylised city map with live status pins + floating complaint card %>
+    <div class="relative mx-auto w-full max-w-lg lg:max-w-none animate-scale-in [animation-delay:150ms]" aria-hidden="true">
+      <div class="relative aspect-[5/4] overflow-hidden rounded-3xl border border-line bg-surface shadow-xl shadow-primary/10">
+        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice">
+          <rect width="500" height="400" class="fill-slate-50 dark:fill-slate-900"/>
+          <path d="M-20 300C80 260 120 330 230 290s170-110 300-80" class="stroke-sky-200 dark:stroke-sky-900" stroke-width="34" fill="none" stroke-linecap="round"/>
+          <g class="stroke-white dark:stroke-slate-700" stroke-width="14" fill="none" stroke-linecap="round">
+            <path d="M0 120h500M0 230h500M140 0v400M330 0v400M40 0l120 400"/>
+          </g>
+          <g class="stroke-slate-200 dark:stroke-slate-800" stroke-width="2" fill="none" stroke-dasharray="6 8">
+            <path d="M0 120h500M0 230h500M140 0v400M330 0v400"/>
+          </g>
+          <g class="fill-slate-200/80 dark:fill-slate-800">
+            <rect x="160" y="20" width="60" height="44" rx="6"/><rect x="232" y="20" width="80" height="44" rx="6"/><rect x="350" y="140" width="56" height="70" rx="6"/>
+            <rect x="420" y="140" width="64" height="40" rx="6"/><rect x="160" y="140" width="70" height="72" rx="6"/><rect x="246" y="146" width="66" height="60" rx="6"/>
+            <rect x="350" y="20" width="130" height="80" rx="6"/><rect x="20" y="20" width="100" height="80" rx="6"/>
+          </g>
+          <rect x="246" y="250" width="70" height="50" rx="10" class="fill-green-100 dark:fill-green-900/40"/>
+        </svg>
+        <% pins.forEach(function (p, i) { %>
+          <span class="absolute -translate-x-1/2 -translate-y-full" style="left: <%= p.x %>%; top: <%= p.y %>%">
+            <span class="relative block animate-slide-up" style="animation-delay: <%= 300 + i * 80 %>ms">
+              <% if (p.live) { %><span class="absolute left-1/2 top-[18px] h-5 w-5 -translate-x-1/2 animate-ping rounded-full opacity-60" style="background: <%= STATUS_STYLES[p.s].color %>"></span><% } %>
+              <svg class="relative h-9 w-9 drop-shadow-md" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.4 4 9.7 4 15.5 12 22 12 22s8-6.5 8-12.3C20 5.4 16.4 2 12 2Z" fill="<%= STATUS_STYLES[p.s].color %>" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="9.5" r="3" fill="#fff"/></svg>
+            </span>
+          </span>
+        <% }) %>
+        <div class="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+          <% STATUSES.forEach(function (s) { %>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur"><span class="h-2 w-2 rounded-full" style="background: <%= STATUS_STYLES[s].color %>"></span><%= t('status.' + s) %></span>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="float-slow absolute -bottom-6 -left-2 w-64 rounded-2xl border border-line bg-surface p-4 shadow-xl sm:-left-8 sm:w-72">
+        <div class="flex items-start gap-3">
+          <% if (featured && featured.image_url) { %>
+            <img src="<%= featured.image_url %>" alt="" class="h-12 w-12 shrink-0 rounded-xl object-cover" width="48" height="48">
+          <% } else { %>
+            <span class="chip-icon h-12 w-12 <%= CATEGORY_TONES[featured ? featured.category : 'POTHOLE'] %>"><%- catIcon(featured ? featured.category : 'POTHOLE', 'h-6 w-6') %></span>
+          <% } %>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold"><%= featured ? featured.title : t('home.mock.title') %></p>
+            <p class="mt-0.5 flex items-center gap-1 truncate text-xs text-muted"><%- icon('map-pin', 'h-3.5 w-3.5 shrink-0') %><span class="truncate"><%= featured && featured.address ? featured.address : t('home.mock.place') %></span></p>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-1.5">
+          <span class="h-1.5 flex-1 rounded-full bg-amber-400"></span><span class="h-1.5 flex-1 rounded-full bg-blue-500"></span><span class="h-1.5 flex-1 rounded-full <%= featured ? 'bg-green-500' : 'bg-slate-200 dark:bg-slate-700' %>"></span>
+        </div>
+        <div class="mt-3 flex items-center justify-between">
+          <%- include('../partials/status-badge', { status: featured ? featured.status : 'IN_PROGRESS' }) %>
+          <span class="text-xs text-muted"><%= featured ? timeAgo(featured.resolved_at || featured.updated_at || featured.created_at) : t('home.mock.updated') %></span>
+        </div>
+      </div>
+      <div class="float-slow absolute -right-2 top-6 hidden items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 shadow-lg [animation-delay:1.5s] sm:flex">
+        <span class="chip-icon h-8 w-8 bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-300"><%- icon('circle-check', 'h-4 w-4') %></span>
+        <div><p class="text-sm font-bold tabular-nums"><%= fmtNum(stats.resolved) %></p><p class="text-xs text-muted"><%= t('home.stats.resolved') %></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (dbError) { %>
+  <div class="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" role="status"><%- icon('triangle-alert', 'h-5 w-5 shrink-0') %><%= t('error.500.desc') %></div>
+  </div>
+<% } %>
+
+<%# ───────── Stats band ───────── %>
+<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-labelledby="stats-title">
+  <h2 id="stats-title" class="sr-only"><%= t('home.stats.title') %></h2>
+  <div class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-sm lg:grid-cols-4" data-stagger>
+    <% statItems.forEach(function (s) { %>
+      <div class="flex flex-col gap-3 bg-surface p-5 sm:flex-row sm:items-center sm:gap-4 sm:p-6" data-reveal>
+        <span class="chip-icon h-12 w-12 <%= s.tone %>"><%- icon(s.icon, 'h-6 w-6') %></span>
+        <div class="min-w-0">
+          <p class="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl" data-count-to="<%= Number(s.value || 0) %>"><%= fmtNum(s.value) %></p>
+          <p class="text-sm text-muted"><%= t(s.key) %></p>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%# ───────── How it works ───────── %>
+<section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="how-title">
+  <div class="mx-auto max-w-2xl text-center" data-reveal>
+    <p class="eyebrow justify-center"><%= t('home.how.eyebrow') %></p>
+    <h2 id="how-title" class="mt-2 text-3xl font-bold sm:text-4xl"><%= t('home.how.title') %></h2>
+    <p class="mt-3 text-lg text-muted"><%= t('home.how.subtitle') %></p>
+  </div>
+  <div class="relative mt-14">
+  <div class="dotted-connector pointer-events-none absolute left-[16%] right-[16%] top-[3.75rem] hidden h-1 md:block" aria-hidden="true"></div>
+  <ol class="relative grid gap-6 md:grid-cols-3 md:gap-8" data-stagger>
+    <% steps.forEach(function (step) { %>
+      <li class="card relative p-6 text-center md:p-8" data-reveal>
+        <div class="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/25">
+          <%- icon(step.icon, 'h-6 w-6') %>
+          <span class="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-surface bg-fg text-xs font-bold text-canvas"><%= fmtNum(step.n) %></span>
+        </div>
+        <h3 class="mt-6 text-lg font-semibold"><%= t('home.how.step' + step.n + '.title') %></h3>
+        <p class="mt-2 text-sm text-muted"><%= t('home.how.step' + step.n + '.desc') %></p>
+      </li>
+    <% }) %>
+  </ol>
+  </div>
+</section>
+
+<%# ───────── Recently resolved ───────── %>
+<section class="border-y border-line bg-canvas py-20" aria-labelledby="recent-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+      <div>
+        <p class="eyebrow"><%= t('home.recent.eyebrow') %></p>
+        <h2 id="recent-title" class="mt-2 text-3xl font-bold"><%= t('home.recent.title') %></h2>
+        <p class="mt-2 text-muted"><%= t('home.recent.subtitle') %></p>
+      </div>
+      <a href="/complaints?status=RESOLVED" class="btn btn-secondary"><%= t('home.viewAll') %><%- icon('arrow-right', 'h-4 w-4') %></a>
+    </div>
+    <% if (recent.length) { %>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+        <% recent.forEach(function (c) { %><%- include('../partials/complaint-card', { c: c }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="mt-10"><%- include('../partials/empty-state', { illustration: 'city', titleKey: 'home.recent.empty', ctaHref: '/complaints/new', ctaKey: 'home.cta.report', ctaIcon: 'camera' }) %></div>
+    <% } %>
+  </div>
+</section>
+
+<%# ───────── CTA banner ───────── %>
+<section class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-700 via-primary-800 to-primary-950 px-6 py-14 text-center shadow-xl sm:px-12 md:py-16" data-reveal>
+    <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-sky-400/20 blur-3xl" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-2xl">
+      <h2 class="text-3xl font-bold text-white sm:text-4xl"><%= t('home.ctaBanner.title') %></h2>
+      <p class="mt-4 text-lg text-blue-100"><%= t('home.ctaBanner.desc') %></p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/complaints/new" class="btn btn-white btn-lg"><%- icon('camera', 'h-5 w-5') %><%= t('home.cta.report') %></a>
+        <a href="/map" class="btn btn-lg border border-white/30 text-white hover:bg-white/10"><%- icon('map', 'h-5 w-5') %><%= t('home.ctaBanner.secondary') %></a>
+      </div>
+    </div>
+  </div>
+</section>

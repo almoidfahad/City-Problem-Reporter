@@ -1,0 +1,61 @@
+<section class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-2 lg:items-stretch lg:gap-12 lg:px-8 lg:py-12">
+  <div class="flex items-center justify-center">
+    <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lg sm:p-8 animate-slide-up">
+      <span class="chip-icon h-12 w-12 bg-primary/10 text-primary"><%- icon('user-plus', 'h-6 w-6') %></span>
+      <h1 class="mt-5 text-2xl font-bold"><%= t('auth.register.title') %></h1>
+      <p class="mt-1 text-sm text-muted" lang="<%= otherLang %>"><%= t2('auth.register.title') %></p>
+      <p class="mt-2 text-muted"><%= t('auth.register.subtitle') %></p>
+
+      <div class="mt-8"><%- include('_social') %></div>
+
+      <form class="space-y-5" action="/api/auth/register" method="post" data-ajax-form data-json data-redirect="<%= next || '/dashboard' %>" data-auth-form="register" novalidate>
+        <div class="form-alert hidden" role="alert" data-form-error></div>
+        <div>
+          <label for="name" class="label"><%= t('field.name') %></label>
+          <input id="name" name="name" type="text" autocomplete="name" class="input" required minlength="2" maxlength="80" aria-describedby="name-error">
+          <p id="name-error" class="field-error hidden" data-error-for="name"></p>
+        </div>
+        <div>
+          <label for="email" class="label"><%= t('field.email') %></label>
+          <input id="email" name="email" type="email" autocomplete="email" class="input" required aria-describedby="email-error" placeholder="you@example.com">
+          <p id="email-error" class="field-error hidden" data-error-for="email"></p>
+        </div>
+        <div>
+          <label for="phone" class="label"><%= t('field.phone') %> <span class="font-normal text-muted">(<%= t('common.optional') %>)</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" class="input" placeholder="01XXXXXXXXX" pattern="(\+?88)?01[3-9]\d{8}|\+?[1-9]\d{6,14}" data-pattern-message="val.phone" aria-describedby="phone-error">
+          <p id="phone-error" class="field-error hidden" data-error-for="phone"></p>
+        </div>
+        <div>
+          <label for="password" class="label"><%= t('field.password') %></label>
+          <div class="relative">
+            <input id="password" name="password" type="password" autocomplete="new-password" class="input pr-11" required minlength="8" aria-describedby="password-hint password-error" data-strength>
+            <%- include('_password-toggle', { target: 'password' }) %>
+          </div>
+          <div class="mt-2 grid grid-cols-4 gap-1.5" aria-hidden="true" data-strength-bars>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+            <span class="h-1.5 rounded-full bg-slate-200 transition-colors duration-300 dark:bg-slate-800" data-strength-bar></span>
+          </div>
+          <p id="password-hint" class="field-hint flex items-center justify-between gap-2"><span><%= t('auth.passwordHint') %></span><span class="shrink-0 text-xs font-semibold" data-strength-label aria-live="polite"></span></p>
+          <p id="password-error" class="field-error hidden" data-error-for="password"></p>
+        </div>
+        <div>
+          <label for="confirmPassword" class="label"><%= t('field.confirmPassword') %></label>
+          <div class="relative">
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" class="input pr-11" required data-match="password" aria-describedby="confirmPassword-error">
+            <%- include('_password-toggle', { target: 'confirmPassword' }) %>
+          </div>
+          <p id="confirmPassword-error" class="field-error hidden" data-error-for="confirmPassword"></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-full" data-submit><%= t('auth.register.submit') %><%- icon('arrow-right', 'h-4 w-4') %></button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-muted">
+        <%= t('auth.haveAccount') %>
+        <a href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>" class="link"><%= t('nav.login') %></a>
+      </p>
+    </div>
+  </div>
+  <%- include('_side') %>
+</section>

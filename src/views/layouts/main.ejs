@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>" class="h-full scroll-smooth">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body class="flex min-h-full flex-col">
+  <a href="#main" class="sr-only z-[80] rounded-field bg-primary px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"><%= t('nav.skip') %></a>
+
+  <%- include('../partials/navbar') %>
+
+  <main id="main" class="flex-1" tabindex="-1">
+    <%- include('../partials/flash') %>
+    <%- body %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/ui-root') %>
+  <%- include('../partials/chat-widget') %>
+  <%- script %>
+</body>
+</html>

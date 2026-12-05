@@ -1,0 +1,31 @@
+<%# Decorative gradient panel for auth pages (hidden below lg) %>
+<div class="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-primary-950 p-10 text-white shadow-xl lg:flex lg:flex-col lg:justify-between xl:p-12" aria-hidden="false">
+  <div class="bg-grid pointer-events-none absolute inset-0 opacity-[.08] [--border:0_0%_100%]" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative flex items-center gap-3">
+    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-sm"><img src="/static/images/logo.svg" alt="" class="h-full w-full" width="32" height="32"></span>
+    <span class="text-lg font-bold"><%= t('app.name') %></span>
+  </div>
+
+  <div class="relative">
+    <h2 class="text-3xl font-bold leading-tight text-white xl:text-4xl"><%= t('auth.sideTitle') %></h2>
+    <p class="mt-2 text-sm text-blue-200" lang="<%= otherLang %>"><%= t2('auth.sideTitle') %></p>
+    <p class="mt-5 max-w-md text-blue-50/90"><%= t('auth.sideText') %></p>
+    <ul class="mt-8 space-y-4">
+      <% [['camera', 'auth.point1'], ['activity', 'auth.point2'], ['shield-check', 'auth.point3']].forEach(function (p, i) { %>
+        <li class="flex items-center gap-3 animate-slide-up" style="animation-delay: <%= 100 + i * 50 %>ms">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-inset ring-white/20 backdrop-blur"><%- icon(p[0], 'h-5 w-5') %></span>
+          <span class="text-sm font-medium text-white/95"><%= t(p[1]) %></span>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+
+  <div class="relative flex flex-wrap gap-2">
+    <% CATEGORIES.forEach(function (c) { %>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-inset ring-white/15"><%- catIcon(c, 'h-3.5 w-3.5') %><%= t('category.' + c) %></span>
+    <% }) %>
+  </div>
+</div>

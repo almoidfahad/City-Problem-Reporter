@@ -1,0 +1,53 @@
+<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between" data-reveal>
+    <div>
+      <p class="eyebrow"><%- icon('map', 'h-4 w-4') %><%= t('nav.map') %></p>
+      <h1 class="page-title mt-2"><%= t('map.title') %></h1>
+      <p class="mt-1 text-sm font-medium text-primary" lang="<%= otherLang %>"><%= t2('map.title') %></p>
+      <p class="page-subtitle"><%= t('map.subtitle') %></p>
+    </div>
+    <form class="grid grid-cols-2 gap-2 sm:flex" data-map-filters>
+      <div>
+        <label class="sr-only" for="map-status"><%= t('field.status') %></label>
+        <select id="map-status" name="status" class="input sm:w-48">
+          <option value=""><%= t('field.status') %>: <%= t('common.all') %></option>
+          <% STATUSES.forEach(function (s) { %><option value="<%= s %>"><%= t('status.' + s) %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="sr-only" for="map-category"><%= t('field.category') %></label>
+        <select id="map-category" name="category" class="input sm:w-48">
+          <option value=""><%= t('field.category') %>: <%= t('common.all') %></option>
+          <% CATEGORIES.forEach(function (c) { %><option value="<%= c %>"><%= t('category.' + c) %></option><% }) %>
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <div class="card relative mt-6 overflow-hidden p-0" data-reveal>
+    <div id="public-map" class="h-[65vh] min-h-[420px] w-full" role="region" aria-label="<%= t('map.title') %>"></div>
+
+    <div class="absolute inset-0 z-[500] flex items-center justify-center bg-surface/60 backdrop-blur-[2px] transition-opacity duration-300" data-map-loading>
+      <div class="flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium shadow-md">
+        <span class="btn-spinner text-primary" aria-hidden="true"></span><%= t('common.loading') %>
+      </div>
+    </div>
+
+    <div class="absolute bottom-4 left-4 z-[500] rounded-xl border border-line bg-surface/95 p-3 text-xs shadow-md backdrop-blur">
+      <p class="mb-2 font-semibold"><%= t('map.legend') %></p>
+      <ul class="space-y-1.5">
+        <% STATUSES.forEach(function (s) { %>
+          <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-full ring-2 ring-surface" style="background: <%= STATUS_STYLES[s].color %>" aria-hidden="true"></span><%= t('status.' + s) %></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+  <p class="mt-3 flex items-center gap-1.5 text-sm text-muted" aria-live="polite"><%- icon('map-pin', 'h-4 w-4') %><span data-map-count></span></p>
+</section>
+
+<script type="application/json" id="map-meta"><%- json({ statusStyles: Object.fromEntries(STATUSES.map(function (s) { return [s, { color: STATUS_STYLES[s].color, badge: STATUS_STYLES[s].badge, dot: STATUS_STYLES[s].dot }]; })), categoryIcons: CATEGORY_ICONS, categoryTones: CATEGORY_TONES }) %></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="/static/js/map.js"></script>
+
+<%- contentFor('head') %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">

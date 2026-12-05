@@ -1,0 +1,65 @@
+<%
+  const siteUrl = 'https://github.com/almoidfahad/City-Problem-Reporter';
+  const shareText = encodeURIComponent(t('app.name') + ' — ' + t('app.tagline'));
+%>
+<%# Multi-column footer with product / account links, emergency numbers and social links %>
+<footer class="mt-20 border-t border-line bg-canvas">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="inline-flex items-center gap-2.5 rounded-field">
+          <img src="/static/images/logo.svg" alt="" class="h-9 w-9" width="36" height="36">
+          <span class="text-base font-bold"><%= t('app.name') %></span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm text-muted"><%= t('footer.about') %></p>
+        <div class="mt-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted"><%= t('footer.follow') %></p>
+          <div class="mt-3 flex gap-2">
+            <a href="<%= siteUrl %>" target="_blank" rel="noopener" class="btn btn-secondary btn-icon" aria-label="<%= t('footer.github') %>" title="<%= t('footer.github') %>"><%- brandIcon('github', 'h-[18px] w-[18px]') %></a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(siteUrl) %>" target="_blank" rel="noopener" class="btn btn-secondary btn-icon" aria-label="<%= t('footer.shareFacebook') %>" title="<%= t('footer.shareFacebook') %>"><%- brandIcon('facebook', 'h-[18px] w-[18px]') %></a>
+            <a href="https://twitter.com/intent/tweet?text=<%= shareText %>&url=<%= encodeURIComponent(siteUrl) %>" target="_blank" rel="noopener" class="btn btn-secondary btn-icon" aria-label="<%= t('footer.shareX') %>" title="<%= t('footer.shareX') %>"><%- brandIcon('x', 'h-4 w-4') %></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <h2 class="text-sm font-semibold"><%= t('footer.product') %></h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/complaints/new"><%= t('nav.report') %></a></li>
+          <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/track"><%= t('nav.track') %></a></li>
+          <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/map"><%= t('nav.map') %></a></li>
+          <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/complaints"><%= t('nav.complaints') %></a></li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-2">
+        <h2 class="text-sm font-semibold"><%= t('footer.account') %></h2>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <% if (user) { %>
+            <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="<%= user.role === 'ADMIN' ? '/admin' : '/dashboard' %>"><%= t(user.role === 'ADMIN' ? 'nav.admin' : 'nav.dashboard') %></a></li>
+            <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/profile"><%= t('nav.profile') %></a></li>
+          <% } else { %>
+            <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/login"><%= t('nav.login') %></a></li>
+            <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/register"><%= t('nav.register') %></a></li>
+          <% } %>
+          <li><a class="text-muted transition-colors duration-200 hover:text-fg" href="/lang/<%= otherLang %>" lang="<%= otherLang %>"><%= t('nav.language') %></a></li>
+        </ul>
+      </div>
+
+      <div class="sm:col-span-2 lg:col-span-4">
+        <h2 class="text-sm font-semibold"><%= t('footer.emergency') %></h2>
+        <div class="mt-4 flex items-start gap-3 rounded-2xl border border-line bg-soft p-4">
+          <span class="chip-icon h-10 w-10 bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-300"><%- icon('siren', 'h-5 w-5') %></span>
+          <p class="text-sm text-muted"><%= t('footer.emergencyText') %></p>
+        </div>
+        <p class="mt-4 text-xs text-muted"><%= t('footer.mapData') %></p>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:px-6 lg:px-8">
+      <p>© <%= year %> <%= t('app.name') %> · <span lang="<%= otherLang %>"><%= t2('app.name') %></span></p>
+      <p><%= t('footer.rights') %></p>
+    </div>
+  </div>
+</footer>

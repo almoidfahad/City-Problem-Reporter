@@ -1,0 +1,28 @@
+<%# Complaint card (home / dashboards). Expects `c`. Markup mirrored by complaint-list.js for client-rendered grids. %>
+<article class="complaint-card card group relative flex flex-col overflow-hidden" data-reveal>
+  <div class="card-media relative aspect-[16/10] overflow-hidden bg-soft">
+    <% if (c.image_url) { %>
+      <img src="<%= c.image_url %>" alt="" class="h-full w-full object-cover" loading="lazy" width="640" height="400">
+    <% } else { %>
+      <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800/40 dark:to-slate-900" aria-hidden="true">
+        <span class="chip-icon h-14 w-14 <%= CATEGORY_TONES[c.category] %>"><%- catIcon(c.category, 'h-7 w-7') %></span>
+      </div>
+    <% } %>
+    <div class="absolute left-3 top-3"><%- include('status-badge', { status: c.status }) %></div>
+  </div>
+  <div class="flex flex-1 flex-col p-5">
+    <p class="flex items-center gap-1.5 text-sm font-medium text-muted"><%- catIcon(c.category, 'h-4 w-4') %><%= t('category.' + c.category) %></p>
+    <h3 class="mt-1.5 line-clamp-2 text-base font-semibold leading-snug">
+      <a href="/complaint/<%= c.id %>" class="after:absolute after:inset-0 focus-visible:underline focus-visible:ring-0 focus-visible:ring-offset-0"><%= c.title %></a>
+    </h3>
+    <% if (c.address) { %>
+      <p class="mt-2 flex items-center gap-1.5 text-sm text-muted"><%- icon('map-pin', 'h-4 w-4 shrink-0') %><span class="line-clamp-1"><%= c.address %></span></p>
+    <% } %>
+    <div class="mt-auto pt-4">
+      <div class="flex items-center justify-between gap-2 border-t border-line pt-4 text-sm text-muted">
+        <span class="flex items-center gap-1.5"><%- icon('calendar', 'h-4 w-4') %><%= c.status === 'RESOLVED' && c.resolved_at ? fmtDate(c.resolved_at) : timeAgo(c.created_at) %></span>
+        <span class="card-arrow text-primary"><%- icon('arrow-right', 'h-4 w-4') %></span>
+      </div>
+    </div>
+  </div>
+</article>

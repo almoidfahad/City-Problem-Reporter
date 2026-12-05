@@ -1,0 +1,101 @@
+<%
+  const links = [
+    { href: '/', key: 'nav.home', icon: 'house' },
+    { href: '/map', key: 'nav.map', icon: 'map' },
+    { href: '/complaints', key: 'nav.complaints', icon: 'list-checks' },
+    { href: '/track', key: 'nav.track', icon: 'search' },
+  ];
+  const isActive = (href) => href === '/' ? currentPath === '/' : currentPath.startsWith(href) && !(href === '/complaints' && currentPath.startsWith('/complaints/'));
+%>
+<%# Sticky, blurred top bar. Outer header keeps a fixed height (no layout shift); the inner bar shrinks after 50px of scroll. %>
+<header class="site-header pointer-events-none sticky top-0 z-40" data-navbar>
+  <div class="nav-bar pointer-events-auto border-b border-line/80 bg-canvas/80 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
+    <nav class="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8" aria-label="<%= t('nav.menu') %>">
+      <a href="/" class="flex shrink-0 items-center gap-2.5 rounded-field">
+        <img src="/static/images/logo.svg" alt="" class="brand-mark h-9 w-9" width="36" height="36">
+        <span class="leading-tight">
+          <span class="block text-[15px] font-bold tracking-tight text-fg"><%= t('app.short') %></span>
+          <span class="hidden text-xs font-medium text-muted sm:block" lang="<%= otherLang %>"><%= t2('app.name') %></span>
+        </span>
+      </a>
+
+      <div class="ml-6 hidden items-center gap-1 md:flex">
+        <% links.forEach(function (l) { %>
+          <a href="<%= l.href %>" class="nav-link <%= isActive(l.href) ? 'nav-link-active' : '' %>" <%= isActive(l.href) ? 'aria-current=page' : '' %>><%= t(l.key) %></a>
+        <% }) %>
+      </div>
+
+      <div class="ml-auto flex items-center gap-1">
+        <a href="/lang/<%= otherLang %>" class="btn btn-ghost btn-sm hidden lg:inline-flex" lang="<%= otherLang %>" title="<%= t('nav.language') %>">
+          <%- icon('languages', 'h-4 w-4') %><%= t('nav.language') %>
+        </a>
+        <%- include('theme-toggle') %>
+
+        <% if (user) { %>
+          <% if (user.role === 'CITIZEN') { %>
+            <a href="/complaints/new" class="btn btn-primary btn-sm ml-1 hidden sm:inline-flex"><%- icon('plus', 'h-4 w-4') %><%= t('nav.report') %></a>
+          <% } %>
+          <div class="ml-1 hidden md:block"><%- include('user-menu') %></div>
+        <% } else { %>
+          <a href="/login" class="btn btn-ghost btn-sm hidden md:inline-flex"><%= t('nav.login') %></a>
+          <a href="/register" class="btn btn-primary btn-sm hidden md:inline-flex"><%= t('nav.register') %></a>
+        <% } %>
+
+        <button type="button" class="btn btn-ghost btn-icon md:hidden" data-drawer-open="mobile-nav" aria-controls="mobile-nav" aria-expanded="false" aria-label="<%= t('ui.openMenu') %>">
+          <span class="burger flex w-5 flex-col gap-[4px]" aria-hidden="true"><span class="h-0.5 rounded bg-current"></span><span class="h-0.5 rounded bg-current"></span><span class="h-0.5 rounded bg-current"></span></span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<%# Mobile drawer (slides in from the right, overlay behind, focus-trapped by app.js) %>
+<div class="drawer-overlay fixed inset-0 z-[60] bg-slate-950/40 backdrop-blur-sm md:hidden" data-drawer-overlay="mobile-nav" aria-hidden="true"></div>
+<aside id="mobile-nav" class="drawer fixed inset-y-0 right-0 z-[70] flex w-[min(86vw,22rem)] flex-col border-l border-line bg-canvas shadow-2xl md:hidden" data-drawer-panel role="dialog" aria-modal="true" aria-label="<%= t('nav.menu') %>">
+  <div class="flex h-16 items-center justify-between border-b border-line px-4">
+    <span class="flex items-center gap-2 font-bold"><img src="/static/images/logo.svg" alt="" class="h-8 w-8" width="32" height="32"><%= t('app.short') %></span>
+    <button type="button" class="btn btn-ghost btn-icon" data-drawer-close aria-label="<%= t('ui.closeMenu') %>"><%- icon('x', 'h-5 w-5') %></button>
+  </div>
+  <% if (user) { %>
+    <div class="flex items-center gap-3 border-b border-line p-4" data-drawer-item style="--i:0">
+      <%- include('avatar', { person: user, size: 'h-11 w-11 text-base' }) %>
+      <div class="min-w-0">
+        <p class="truncate font-semibold"><%= user.name %></p>
+        <p class="truncate text-sm text-muted"><%= user.email %></p>
+      </div>
+    </div>
+  <% } %>
+  <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="<%= t('nav.menu') %>">
+    <% links.forEach(function (l, i) { %>
+      <a href="<%= l.href %>" class="drawer-link <%= isActive(l.href) ? 'drawer-link-active' : '' %>" data-drawer-item style="--i:<%= i + 1 %>" <%= isActive(l.href) ? 'aria-current=page' : '' %>><%- icon(l.icon, 'h-5 w-5 text-muted') %><%= t(l.key) %></a>
+    <% }) %>
+    <% if (user) { %>
+      <div class="my-2 border-t border-line" data-drawer-item style="--i:5"></div>
+      <% if (user.role === 'ADMIN') { %>
+        <a href="/admin" class="drawer-link" data-drawer-item style="--i:6"><%- icon('layout-dashboard', 'h-5 w-5 text-muted') %><%= t('nav.admin') %></a>
+        <a href="/admin/complaints" class="drawer-link" data-drawer-item style="--i:7"><%- icon('clipboard-list', 'h-5 w-5 text-muted') %><%= t('nav.manage') %></a>
+      <% } else { %>
+        <a href="/dashboard" class="drawer-link" data-drawer-item style="--i:6"><%- icon('layout-dashboard', 'h-5 w-5 text-muted') %><%= t('nav.dashboard') %></a>
+        <a href="/complaints/my" class="drawer-link" data-drawer-item style="--i:7"><%- icon('file-text', 'h-5 w-5 text-muted') %><%= t('nav.myComplaints') %></a>
+      <% } %>
+      <a href="/profile" class="drawer-link" data-drawer-item style="--i:8"><%- icon('user-round', 'h-5 w-5 text-muted') %><%= t('nav.profile') %></a>
+    <% } %>
+    <a href="/lang/<%= otherLang %>" class="drawer-link" lang="<%= otherLang %>" data-drawer-item style="--i:9"><%- icon('languages', 'h-5 w-5 text-muted') %><%= t('nav.language') %></a>
+  </nav>
+  <div class="space-y-2 border-t border-line p-4 safe-bottom" data-drawer-item style="--i:10">
+    <% if (!user) { %>
+      <div class="grid grid-cols-2 gap-2">
+        <a href="/login" class="btn btn-secondary w-full"><%= t('nav.login') %></a>
+        <a href="/register" class="btn btn-primary w-full"><%= t('nav.register') %></a>
+      </div>
+    <% } else { %>
+      <% if (user.role === 'CITIZEN') { %>
+        <a href="/complaints/new" class="btn btn-primary w-full"><%- icon('plus', 'h-4 w-4') %><%= t('nav.report') %></a>
+      <% } %>
+      <form method="post" action="/logout" data-logout-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-ghost w-full text-danger hover:bg-danger/10 hover:text-danger"><%- icon('log-out', 'h-4 w-4') %><%= t('nav.logout') %></button>
+      </form>
+    <% } %>
+  </div>
+</aside>

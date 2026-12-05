@@ -1,0 +1,74 @@
+<section class="relative overflow-hidden">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-primary-50 to-transparent dark:from-primary-500/10" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+    <div class="text-center" data-reveal>
+      <span class="chip-icon mx-auto h-14 w-14 bg-primary text-white shadow-md shadow-primary/30"><%- icon('search', 'h-7 w-7') %></span>
+      <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-4xl"><%= t('track.title') %></h1>
+      <p class="mt-1 text-sm font-medium text-primary" lang="<%= otherLang %>"><%= t2('track.title') %></p>
+      <p class="mx-auto mt-3 max-w-xl text-muted"><%= t('track.subtitle') %></p>
+    </div>
+
+    <form method="get" action="/track" class="card mt-8 p-5 sm:p-6" novalidate data-validate data-reveal>
+      <label for="track-id" class="label"><%- bi('field.complaintId') %></label>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <div class="relative flex-1">
+          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted"><%- icon('hash', 'h-4 w-4') %></span>
+          <input id="track-id" name="id" type="text" value="<%= searchId %>" class="input pl-10 font-mono" placeholder="<%= t('track.placeholder') %>" autocomplete="off" spellcheck="false" required
+            pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" data-pattern-message="<%= t('track.invalid') %>"
+            aria-describedby="track-error" <% if (error) { %>aria-invalid="true"<% } %>>
+        </div>
+        <button type="submit" class="btn btn-primary shrink-0" data-loading-label="<%= t('common.loading') %>"><%- icon('search', 'h-4 w-4') %><%= t('track.button') %></button>
+      </div>
+      <p id="track-error" class="field-error <%= error ? '' : 'hidden' %>" role="alert" data-error-for="id"><%= error ? t(error) : '' %></p>
+      <p class="field-hint mt-2 flex items-center gap-1.5"><%- icon('info', 'h-3.5 w-3.5') %><%= t('track.hint') %></p>
+    </form>
+
+    <% if (complaint) { %>
+      <article class="card mt-8 overflow-hidden" aria-labelledby="track-result-title" data-reveal>
+        <div class="flex flex-col gap-5 border-b border-line p-5 sm:flex-row sm:items-start sm:p-6">
+          <% if (complaint.image_url) { %>
+            <div class="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl sm:aspect-square sm:w-28">
+              <img src="<%= complaint.image_url %>" alt="" class="h-full w-full object-cover" width="224" height="224">
+            </div>
+          <% } else { %>
+            <span class="chip-icon h-14 w-14 <%= CATEGORY_TONES[complaint.category] %>"><%- catIcon(complaint.category, 'h-6 w-6') %></span>
+          <% } %>
+          <div class="min-w-0 flex-1">
+            <p class="flex items-center gap-1.5 text-xs font-medium text-primary"><%- catIcon(complaint.category, 'h-3.5 w-3.5') %><%= t('category.' + complaint.category) %></p>
+            <h2 id="track-result-title" class="mt-1 text-xl font-semibold"><%= complaint.title %></h2>
+            <% if (complaint.address) { %><p class="mt-1.5 flex items-start gap-1.5 text-sm text-muted"><%- icon('map-pin', 'mt-0.5 h-4 w-4 shrink-0') %><%= complaint.address %></p><% } %>
+            <p class="mt-1 flex items-center gap-1.5 text-xs text-muted"><%- icon('calendar', 'h-3.5 w-3.5') %><%= t('detail.reportedOn') %>: <%= fmtDate(complaint.created_at, true) %></p>
+          </div>
+          <div class="sm:text-right">
+            <p class="text-xs text-muted"><%= t('track.current') %></p>
+            <div class="mt-1.5"><%- include('../partials/status-badge', { status: complaint.status }) %></div>
+          </div>
+        </div>
+        <div class="p-5 sm:p-6">
+          <% if (complaint.admin_note) { const rejected = complaint.status === 'REJECTED'; %>
+            <div class="relative mb-6 overflow-hidden rounded-xl border p-4 pl-5 text-sm <%= rejected ? 'border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10' : 'border-primary/25 bg-primary/5 dark:bg-primary/10' %>">
+              <span class="absolute inset-y-0 left-0 w-1 <%= rejected ? 'bg-danger' : 'bg-primary' %>" aria-hidden="true"></span>
+              <p class="flex items-center gap-1.5 font-semibold <%= rejected ? 'text-red-800 dark:text-red-200' : 'text-primary' %>"><%- icon(rejected ? 'circle-x' : 'megaphone', 'h-4 w-4') %><%= t(rejected ? 'field.rejectionReason' : 'detail.adminUpdate') %></p>
+              <p class="mt-1 whitespace-pre-line"><%= complaint.admin_note %></p>
+            </div>
+          <% } %>
+          <h3 class="mb-5 font-semibold"><%- bi('detail.timeline') %></h3>
+          <%- include('../partials/timeline', { logs: complaint.logs }) %>
+          <div class="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
+            <a href="/complaint/<%= complaint.id %>" class="btn btn-primary"><%= t('js.viewDetails') %><%- icon('arrow-right', 'h-4 w-4') %></a>
+            <button type="button" class="btn btn-secondary" data-copy="<%= complaint.id %>"><%- icon('copy', 'h-4 w-4') %><%= t('common.copy') %> ID</button>
+          </div>
+        </div>
+      </article>
+    <% } else if (!error) { %>
+      <div class="mt-10 grid gap-4 sm:grid-cols-3" data-stagger>
+        <% [['clipboard-list', 'track.tip1'], ['bell', 'track.tip2'], ['shield-check', 'track.tip3']].forEach(function (tip) { %>
+          <div class="card-flat flex items-start gap-3 p-4 text-sm" data-reveal>
+            <span class="chip-icon h-9 w-9 bg-primary/10 text-primary"><%- icon(tip[0], 'h-4 w-4') %></span>
+            <p class="text-muted"><%= t(tip[1]) %></p>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>

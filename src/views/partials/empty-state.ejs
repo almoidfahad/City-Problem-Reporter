@@ -1,0 +1,9 @@
+<%# Empty state with SVG illustration + optional CTA. Expects titleKey, optional illustration, hintKey, ctaHref, ctaKey, ctaIcon %>
+<div class="card-flat flex flex-col items-center px-6 py-14 text-center" data-reveal>
+  <%- include('illustration', { name: typeof illustration !== 'undefined' ? illustration : 'inbox' }) %>
+  <h3 class="mt-4 text-lg font-semibold"><%= t(titleKey) %></h3>
+  <% if (typeof hintKey !== 'undefined' && hintKey) { %><p class="mt-1.5 max-w-md text-sm text-muted"><%= t(hintKey) %></p><% } %>
+  <% if (typeof ctaHref !== 'undefined' && ctaHref) { %>
+    <a href="<%= ctaHref %>" class="btn btn-primary mt-6"><%- icon(typeof ctaIcon !== 'undefined' ? ctaIcon : 'plus', 'h-4 w-4') %><%= t(ctaKey) %></a>
+  <% } %>
+</div>

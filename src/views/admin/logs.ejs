@@ -1,0 +1,74 @@
+<%
+  const actionStyles = {
+    COMPLAINT_UPDATE: { cls: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300', icon: 'pencil' },
+    COMPLAINT_BULK_STATUS: { cls: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300', icon: 'list-checks' },
+    COMPLAINT_DELETE: { cls: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300', icon: 'trash-2' },
+    USER_ROLE: { cls: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', icon: 'shield-check' },
+    USER_BAN: { cls: 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300', icon: 'ban' },
+    USER_UNBAN: { cls: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300', icon: 'circle-check' },
+    EXPORT_CSV: { cls: 'bg-slate-100 text-slate-700 dark:bg-white/5 dark:text-slate-300', icon: 'download' },
+  };
+  const describe = function (log) {
+    const d = log.details || {};
+    if (log.action === 'COMPLAINT_UPDATE') {
+      const parts = [];
+      const ch = d.changes || {};
+      if (ch.status) parts.push(t('field.status') + ': ' + t('status.' + ch.status.from) + ' → ' + t('status.' + ch.status.to));
+      if (ch.priority) parts.push(t('field.priority') + ': ' + t('priority.' + ch.priority.from) + ' → ' + t('priority.' + ch.priority.to));
+      if (ch.admin_note) parts.push(t('field.adminNote'));
+      return (d.title ? '“' + d.title + '” — ' : '') + parts.join(', ');
+    }
+    if (log.action === 'COMPLAINT_BULK_STATUS') return t('admin.bulk.done', { count: d.count || 0 }) + ' → ' + t('status.' + d.status);
+    if (log.action === 'COMPLAINT_DELETE') return d.title ? '“' + d.title + '”' : '';
+    if (log.action === 'USER_ROLE') return (d.email || '') + ': ' + t('role.' + d.from) + ' → ' + t('role.' + d.to);
+    if (log.action === 'USER_BAN' || log.action === 'USER_UNBAN') return d.email || '';
+    if (log.action === 'EXPORT_CSV') return t('admin.logs.rows', { count: fmtNum(d.rows || 0) });
+    return '';
+  };
+%>
+<div class="mb-6" data-reveal>
+  <h1 class="page-title"><%= t('page.logs') %></h1>
+  <p class="mt-1 text-sm font-medium text-primary" lang="<%= otherLang %>"><%= t2('page.logs') %></p>
+  <p class="page-subtitle"><%= t('admin.logs.subtitle') %></p>
+</div>
+
+<div data-pjax-region id="logs-region">
+  <% if (items.length) { %>
+    <div class="card overflow-hidden" data-reveal>
+      <div class="overflow-x-auto">
+        <table class="table-cards min-w-full divide-y divide-line">
+          <thead class="bg-soft">
+            <tr>
+              <th class="th" scope="col"><%= t('admin.logs.action') %></th>
+              <th class="th" scope="col"><%= t('admin.logs.details') %></th>
+              <th class="th" scope="col"><%= t('admin.logs.admin') %></th>
+              <th class="th" scope="col"><%= t('admin.logs.when') %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <% items.forEach(function (log) { const st = actionStyles[log.action] || actionStyles.EXPORT_CSV; %>
+              <tr class="tr-hover">
+                <td class="td td-primary whitespace-nowrap"><span class="badge <%= st.cls %>"><%- icon(st.icon, 'h-3.5 w-3.5') %><%= t('admin.action.' + log.action) %></span></td>
+                <td class="td max-w-md" data-label="<%= t('admin.logs.details') %>">
+                  <div class="min-w-0 text-right md:text-left">
+                    <span class="line-clamp-2"><%= describe(log) || '—' %></span>
+                    <% if (log.target_type === 'complaint' && log.target_id && log.action !== 'COMPLAINT_DELETE') { %>
+                      <a href="/admin/complaints/<%= log.target_id %>" class="link inline-flex items-center gap-1 text-xs"><%= t('common.view') %><%- icon('arrow-right', 'h-3 w-3') %></a>
+                    <% } %>
+                  </div>
+                </td>
+                <td class="td whitespace-nowrap" data-label="<%= t('admin.logs.admin') %>">
+                  <% if (log.admin) { %><span class="inline-flex items-center gap-2"><%- include('../partials/avatar', { person: log.admin, size: 'h-7 w-7 text-xs' }) %><%= log.admin.name %></span><% } else { %>—<% } %>
+                </td>
+                <td class="td whitespace-nowrap text-xs" data-label="<%= t('admin.logs.when') %>"><time datetime="<%= log.created_at %>" title="<%= fmtDate(log.created_at, true) %>"><%= timeAgo(log.created_at) %></time></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mt-6"><%- include('../partials/pagination', { pagination: pagination }) %></div>
+  <% } else { %>
+    <%- include('../partials/empty-state', { titleKey: 'admin.logs.empty', illustration: 'logs' }) %>
+  <% } %>
+</div>

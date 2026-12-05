@@ -1,0 +1,215 @@
+<% const editing = Boolean(complaint); %>
+<%
+  const steps = [
+    { id: 'step-details', key: 'report.step1', icon: 'file-text' },
+    { id: 'step-location', key: 'report.step3', icon: 'map-pin' },
+    { id: 'step-photo', key: 'report.step2', icon: 'camera' },
+    { id: 'step-submit', key: 'report.step4', icon: 'check' },
+  ];
+%>
+<div class="mb-6" data-reveal>
+  <h1 class="page-title"><%= t(editing ? 'report.editTitle' : 'report.title') %></h1>
+  <p class="page-subtitle"><%= t(editing ? 'report.editSubtitle' : 'report.subtitle') %></p>
+</div>
+
+<%# Anchor step navigation (scroll-spy + completion state handled by report.js) %>
+<nav class="sticky top-14 z-20 -mx-4 mb-6 border-b border-line bg-soft/85 px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" aria-label="<%= t('report.stepsLabel') %>">
+  <ol class="no-scrollbar flex gap-1 overflow-x-auto">
+    <% steps.forEach(function (s, i) { %>
+      <li class="shrink-0">
+        <a href="#<%= s.id %>" class="step-link flex min-h-[44px] items-center gap-2 rounded-field px-3 text-sm font-medium text-muted transition-colors duration-200 hover:bg-surface hover:text-fg" data-step-link="<%= s.id %>">
+          <span class="step-num flex h-6 w-6 items-center justify-center rounded-full border border-line bg-surface text-xs font-semibold transition-colors duration-200"><%= fmtNum(i + 1) %></span>
+          <span><%= t(s.key) %></span>
+        </a>
+      </li>
+      <% if (i < steps.length - 1) { %><li class="flex shrink-0 items-center text-line" aria-hidden="true"><%- icon('chevron-right', 'h-4 w-4') %></li><% } %>
+    <% }) %>
+  </ol>
+</nav>
+
+<form id="report-form" class="grid gap-6 lg:grid-cols-5" novalidate
+      data-endpoint="<%= editing ? '/api/complaints/' + complaint.id : '/api/complaints' %>"
+      data-method="<%= editing ? 'PATCH' : 'POST' %>"
+      data-editing="<%= editing ? '1' : '0' %>">
+  <div class="min-w-0 space-y-6 lg:col-span-3">
+    <div class="form-alert hidden" role="alert" data-form-error></div>
+
+    <%# ── 1. Details ── %>
+    <section id="step-details" class="card scroll-mt-32 p-5 sm:p-6" aria-labelledby="step1-title" data-step data-reveal>
+      <h2 id="step1-title" class="flex items-center gap-3 text-lg font-semibold">
+        <span class="chip-icon h-9 w-9 bg-primary/10 text-primary"><%- icon('file-text', 'h-[18px] w-[18px]') %></span>
+        <%= t('report.step1') %>
+      </h2>
+
+      <div class="mt-6 space-y-5">
+        <div>
+          <label for="title" class="label"><%= t('field.title') %></label>
+          <input id="title" name="title" type="text" class="input" minlength="5" maxlength="150" required value="<%= editing ? complaint.title : '' %>" placeholder="<%= t('report.titlePlaceholder') %>" aria-describedby="title-error" data-live-preview="title">
+          <p id="title-error" class="field-error hidden" data-error-for="title"></p>
+        </div>
+
+        <fieldset>
+          <legend class="label"><%= t('field.category') %></legend>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <% CATEGORIES.forEach(function (c) { %>
+              <label class="group relative flex min-h-[64px] cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface p-3 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:ring-2 has-[:checked]:ring-primary/20 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/50">
+                <input type="radio" name="category" value="<%= c %>" class="peer sr-only" <%= editing && complaint.category === c ? 'checked' : '' %> required data-live-preview="category">
+                <span class="chip-icon h-10 w-10 <%= CATEGORY_TONES[c] %> transition-transform duration-200 group-hover:scale-110"><%- catIcon(c, 'h-5 w-5') %></span>
+                <span class="min-w-0 text-sm font-medium leading-tight"><%= t('category.' + c) %><span class="mt-0.5 block truncate text-xs font-normal text-muted" lang="<%= otherLang %>"><%= t2('category.' + c) %></span></span>
+                <span class="absolute right-2 top-2 hidden h-5 w-5 items-center justify-center rounded-full bg-primary text-white peer-checked:flex"><%- icon('check', 'h-3 w-3') %></span>
+              </label>
+            <% }) %>
+          </div>
+          <p class="field-error hidden" data-error-for="category"></p>
+        </fieldset>
+
+        <div>
+          <div class="flex items-center justify-between">
+            <label for="description" class="label"><%= t('field.description') %></label>
+            <span class="mb-1.5 text-xs tabular-nums text-muted" data-char-count="description" aria-live="polite">0 / 3000</span>
+          </div>
+          <textarea id="description" name="description" rows="5" class="input" minlength="15" maxlength="3000" required placeholder="<%= t('report.descPlaceholder') %>" aria-describedby="description-error"><%= editing ? complaint.description : '' %></textarea>
+          <p id="description-error" class="field-error hidden" data-error-for="description"></p>
+        </div>
+      </div>
+    </section>
+
+    <%# ── 2. Location ── %>
+    <section id="step-location" class="card scroll-mt-32 p-5 sm:p-6" aria-labelledby="step3-title" data-step data-reveal>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="step3-title" class="flex items-center gap-3 text-lg font-semibold">
+          <span class="chip-icon h-9 w-9 bg-primary/10 text-primary"><%- icon('map-pin', 'h-[18px] w-[18px]') %></span>
+          <%= t('report.step3') %>
+        </h2>
+        <button type="button" class="btn btn-secondary btn-sm" data-detect-location data-label="<%= t('report.detectLocation') %>" data-loading-label="<%= t('report.detecting') %>">
+          <%- icon('locate-fixed', 'h-4 w-4') %><span data-detect-label><%= t('report.detectLocation') %></span>
+        </button>
+      </div>
+
+      <div class="relative mt-5">
+        <label for="place-search" class="sr-only"><%= t('report.searchPlaceholder') %></label>
+        <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-muted"><%- icon('search', 'h-4 w-4') %></span>
+        <input id="place-search" type="search" class="input pl-10" placeholder="<%= t('report.searchPlaceholder') %>" autocomplete="off" aria-autocomplete="list" aria-controls="place-results" aria-expanded="false" role="combobox">
+        <ul id="place-results" class="absolute z-[1000] mt-1 hidden max-h-60 w-full animate-scale-in overflow-auto rounded-xl border border-line bg-surface py-1 text-sm shadow-lg" role="listbox"></ul>
+      </div>
+
+      <%# Mobile map slot — report.js moves the map here below 1024px %>
+      <div class="mt-4 lg:hidden" data-map-slot="mobile"></div>
+
+      <div class="mt-4 flex items-center gap-2 rounded-xl border border-dashed border-line bg-soft px-3 py-2.5 text-sm" aria-live="polite">
+        <%- icon('navigation', 'h-4 w-4 shrink-0 text-muted') %>
+        <span class="font-mono text-xs text-fg" data-coords><%= editing ? Number(complaint.latitude).toFixed(5) + ', ' + Number(complaint.longitude).toFixed(5) : '' %></span>
+        <span class="text-muted" data-coords-empty <%= editing ? 'hidden' : '' %>><%= t('report.noLocation') %></span>
+      </div>
+      <input type="hidden" name="latitude" value="<%= editing ? complaint.latitude : '' %>">
+      <input type="hidden" name="longitude" value="<%= editing ? complaint.longitude : '' %>">
+      <p class="field-error hidden" data-error-for="latitude"></p>
+
+      <div class="mt-5">
+        <label for="address" class="label"><%= t('field.address') %> <span class="font-normal text-muted">(<%= t('common.optional') %>)</span></label>
+        <input id="address" name="address" type="text" class="input" maxlength="500" value="<%= editing && complaint.address ? complaint.address : '' %>" placeholder="<%= t('report.addressPlaceholder') %>" aria-describedby="address-error" data-live-preview="address">
+        <p id="address-error" class="field-error hidden" data-error-for="address"></p>
+      </div>
+    </section>
+
+    <%# ── 3. Photo ── %>
+    <section id="step-photo" class="card scroll-mt-32 p-5 sm:p-6" aria-labelledby="step2-title" data-step data-reveal>
+      <h2 id="step2-title" class="flex items-center gap-3 text-lg font-semibold">
+        <span class="chip-icon h-9 w-9 bg-primary/10 text-primary"><%- icon('camera', 'h-[18px] w-[18px]') %></span>
+        <%= t('report.step2') %> <span class="text-sm font-normal text-muted">(<%= t('common.optional') %>)</span>
+      </h2>
+
+      <% if (editing && complaint.image_url) { %>
+        <div class="mt-4 flex items-center gap-3 rounded-xl border border-line bg-soft p-2 pr-4 text-sm text-muted transition-opacity duration-200" data-current-photo>
+          <img src="<%= complaint.image_url %>" alt="" class="h-14 w-20 rounded-lg object-cover" width="80" height="56">
+          <span><%= t('report.currentPhoto') %></span>
+        </div>
+      <% } %>
+
+      <div class="mt-4">
+        <label for="image" class="dropzone group relative flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-soft/60 p-6 text-center hover:border-primary/60 hover:bg-primary/[.03] focus-within:border-primary" data-dropzone>
+          <div class="flex flex-col items-center" data-dropzone-empty>
+            <span class="dropzone-icon flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110"><%- icon('cloud-upload', 'h-7 w-7') %></span>
+            <p class="mt-4 text-sm font-semibold"><span data-dropzone-text><%= t('report.dropzone') %></span></p>
+            <p class="mt-1 text-sm text-muted"><%= t('report.dropzoneHint') %></p>
+          </div>
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-describedby="image-error">
+        </label>
+
+        <%# Selected file: instant thumbnail, progress bar, remove (X) %>
+        <div class="mt-3 hidden items-center gap-4 rounded-2xl border border-line bg-surface p-3 shadow-sm animate-scale-in" data-dropzone-preview>
+          <img src="" alt="" class="h-16 w-16 shrink-0 rounded-xl object-cover" data-preview-img width="64" height="64">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium" data-preview-name></p>
+            <p class="text-xs text-muted" data-preview-meta></p>
+            <div class="upload-progress mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-upload-progress>
+              <span class="block h-full w-0 rounded-full bg-primary" data-upload-bar></span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon shrink-0 hover:bg-danger/10 hover:text-danger" data-remove-photo aria-label="<%= t('ui.removePhoto') %>" title="<%= t('ui.removePhoto') %>"><%- icon('x', 'h-5 w-5') %></button>
+        </div>
+        <p id="image-error" class="field-error hidden" data-error-for="image"></p>
+      </div>
+    </section>
+
+    <%# ── 4. Review & submit ── %>
+    <section id="step-submit" class="card scroll-mt-32 p-5 sm:p-6" aria-labelledby="step4-title" data-step data-reveal>
+      <h2 id="step4-title" class="flex items-center gap-3 text-lg font-semibold">
+        <span class="chip-icon h-9 w-9 bg-primary/10 text-primary"><%- icon('check', 'h-[18px] w-[18px]') %></span>
+        <%= t('report.step4') %>
+      </h2>
+      <ul class="mt-5 grid gap-2 sm:grid-cols-2">
+        <% [['details', 'report.step1'], ['location', 'report.step3'], ['photo', 'report.step2']].forEach(function (c) { %>
+          <li class="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm" data-check="<%= c[0] %>">
+            <span class="flex h-5 w-5 items-center justify-center rounded-full border border-line text-transparent transition-colors duration-200" data-check-icon><%- icon('check', 'h-3 w-3') %></span>
+            <%= t(c[1]) %>
+          </li>
+        <% }) %>
+      </ul>
+      <p class="mt-4 text-sm text-muted"><%= t('report.submitHint') %></p>
+      <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <a href="<%= editing ? '/complaint/' + complaint.id : '/complaints/my' %>" class="btn btn-secondary"><%= t('common.cancel') %></a>
+        <button type="submit" class="btn btn-primary btn-lg px-8" data-submit data-loading-label="<%= t('report.submitting') %>">
+          <%- icon(editing ? 'check' : 'megaphone', 'h-4 w-4') %><%= t(editing ? 'report.update' : 'report.submit') %>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <%# ── Live map column (desktop) ── %>
+  <div class="hidden lg:col-span-2 lg:block">
+    <div class="sticky top-36 space-y-4">
+      <div data-map-slot="desktop">
+        <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm" data-map-card>
+          <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <p class="flex items-center gap-2 text-sm font-semibold"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span></span><%= t('ui.liveMap') %></p>
+            <span class="text-xs text-muted"><%= t('report.step3') %></span>
+          </div>
+          <div id="report-map" class="h-72 w-full sm:h-80 lg:h-[26rem]" role="application" aria-label="<%= t('report.mapHint') %>"
+               data-lat="<%= editing ? complaint.latitude : '' %>" data-lng="<%= editing ? complaint.longitude : '' %>"></div>
+          <p class="flex items-start gap-2 border-t border-line px-4 py-3 text-xs text-muted"><%- icon('info', 'mt-0.5 h-3.5 w-3.5 shrink-0') %><%= t('report.mapPickHint') %></p>
+        </div>
+      </div>
+
+      <%# Live preview of the complaint card as it will appear in lists %>
+      <div class="rounded-2xl border border-line bg-surface p-4 shadow-sm" data-live-card aria-hidden="true">
+        <div class="flex items-start gap-3">
+          <span class="chip-icon h-12 w-12 bg-slate-100 text-muted dark:bg-white/5" data-live-icon><%- icon('image', 'h-5 w-5') %></span>
+          <img src="" alt="" class="hidden h-12 w-12 shrink-0 rounded-xl object-cover" data-live-thumb width="48" height="48">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold" data-live-title data-empty="<%= t('report.titlePlaceholder') %>"><%= editing ? complaint.title : t('report.titlePlaceholder') %></p>
+            <p class="mt-0.5 truncate text-xs text-muted" data-live-meta><%= editing ? t('category.' + complaint.category) : '—' %></p>
+          </div>
+          <%- include('../partials/status-badge', { status: editing ? complaint.status : 'PENDING' }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script type="application/json" id="report-meta"><%- json({ categoryIcons: CATEGORY_ICONS, categoryTones: CATEGORY_TONES, pendingColor: STATUS_STYLES.PENDING.color }) %></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="/static/js/report.js"></script>
+
+<%- contentFor('head') %>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">

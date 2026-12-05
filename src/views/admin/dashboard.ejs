@@ -1,0 +1,130 @@
+<%
+  const c = stats.cards;
+  const tr = stats.trends;
+  const chartData = {
+    months: stats.perMonth.map(function (m) { return new Date(m.month + '-01T00:00:00Z').toLocaleDateString(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' }); }),
+    reported: stats.perMonth.map(function (m) { return m.reported; }),
+    resolved: stats.perMonth.map(function (m) { return m.resolved; }),
+    statusLabels: STATUSES.map(function (k) { return t('status.' + k); }),
+    statusValues: STATUSES.map(function (k) { return stats.status[k]; }),
+    statusColors: STATUSES.map(function (k) { return STATUS_STYLES[k].color; }),
+    labels: { reported: t('admin.chart.reported'), resolved: t('admin.card.resolved'), total: t('admin.card.total') },
+  };
+  const cards = [
+    { key: 'admin.card.total', value: c.total, icon: 'inbox', accent: 'bg-primary/10 text-primary', href: '/admin/complaints', trend: tr.total },
+    { key: 'admin.card.pending', value: c.pending, icon: STATUS_STYLES.PENDING.icon, accent: STATUS_STYLES.PENDING.soft, href: '/admin/complaints?status=PENDING', trend: tr.pending, invert: true },
+    { key: 'admin.card.inProgress', value: c.inProgress, icon: STATUS_STYLES.IN_PROGRESS.icon, accent: STATUS_STYLES.IN_PROGRESS.soft, href: '/admin/complaints?status=IN_PROGRESS', trend: tr.inProgress },
+    { key: 'admin.card.resolved', value: c.resolved, icon: STATUS_STYLES.RESOLVED.icon, accent: STATUS_STYLES.RESOLVED.soft, href: '/admin/complaints?status=RESOLVED', trend: tr.resolved },
+    { key: 'admin.card.rejected', value: c.rejected, icon: STATUS_STYLES.REJECTED.icon, accent: STATUS_STYLES.REJECTED.soft, href: '/admin/complaints?status=REJECTED', trend: tr.rejected, invert: true },
+  ];
+  const catMax = Math.max.apply(null, CATEGORIES.map(function (k) { return stats.category[k]; }).concat([1]));
+%>
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+  <div>
+    <h1 class="page-title"><%= t('page.adminDashboard') %></h1>
+    <p class="mt-1 text-sm font-medium text-primary" lang="<%= otherLang %>"><%= t2('page.adminDashboard') %></p>
+    <p class="page-subtitle"><%= t('admin.subtitle') %></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="/api/admin/export/csv" class="btn btn-secondary" download data-toast-on-click="<%= t('ui.exportStarted') %>"><%- icon('download', 'h-4 w-4') %><%= t('common.export') %></a>
+    <a href="/admin/complaints" class="btn btn-primary"><%- icon('list-checks', 'h-4 w-4') %><%= t('nav.manage') %></a>
+  </div>
+</div>
+
+<h2 class="sr-only"><%= t('admin.overview') %></h2>
+<div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5" data-stagger>
+  <% cards.forEach(function (card, i) { %>
+    <div class="<%= i === 0 ? 'col-span-2 md:col-span-1' : '' %>">
+      <%- include('../partials/stat-card', { labelKey: card.key, value: card.value, accent: card.accent, iconName: card.icon, href: card.href, trend: card.trend, invertTrend: Boolean(card.invert) }) %>
+    </div>
+  <% }) %>
+</div>
+
+<%# ── Two charts side by side ── %>
+<div class="mt-6 grid gap-6 lg:grid-cols-5">
+  <section class="card p-5 sm:p-6 lg:col-span-3" aria-labelledby="chart-month-title" data-reveal>
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <h2 id="chart-month-title" class="card-title"><%= t('admin.chart.perMonth') %></h2>
+        <p class="text-xs text-muted" lang="<%= otherLang %>"><%= t2('admin.chart.perMonth') %></p>
+      </div>
+      <span class="badge bg-soft text-muted ring-1 ring-inset ring-line"><%- icon('calendar', 'h-3.5 w-3.5') %><%= t('admin.chart.last12') %></span>
+    </div>
+    <div class="relative mt-4 h-72"><canvas id="chart-month" role="img" aria-label="<%= t('admin.chart.perMonth') %>"></canvas></div>
+  </section>
+  <section class="card p-5 sm:p-6 lg:col-span-2" aria-labelledby="chart-status-title" data-reveal>
+    <h2 id="chart-status-title" class="card-title"><%= t('admin.chart.status') %></h2>
+    <p class="text-xs text-muted" lang="<%= otherLang %>"><%= t2('admin.chart.status') %></p>
+    <div class="relative mt-4 h-72"><canvas id="chart-status" role="img" aria-label="<%= t('admin.chart.status') %>"></canvas></div>
+  </section>
+</div>
+
+<div class="mt-6 grid gap-6 min-[1360px]:grid-cols-3">
+  <%# ── Recent complaints table (cards on mobile) ── %>
+  <section class="card overflow-hidden min-[1360px]:col-span-2" aria-labelledby="recent-admin-title" data-reveal>
+    <div class="card-header">
+      <h2 id="recent-admin-title" class="card-title"><%= t('admin.recent') %></h2>
+      <a href="/admin/complaints" class="link inline-flex items-center gap-1 text-sm"><%= t('home.viewAll') %><%- icon('arrow-right', 'h-4 w-4') %></a>
+    </div>
+    <% if (recent.length) { %>
+      <div class="overflow-x-auto">
+        <table class="table-cards table-cards-lg min-w-full divide-y divide-line">
+          <thead class="bg-soft">
+            <tr><th class="th" scope="col"><%= t('field.title') %></th><th class="th" scope="col"><%= t('field.status') %></th><th class="th" scope="col"><%= t('field.priority') %></th><th class="th" scope="col"><%= t('field.date') %></th><th class="th text-right" scope="col"><span class="sr-only"><%= t('common.actions') %></span></th></tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <% recent.forEach(function (r) { %>
+              <tr class="tr-hover group">
+                <td class="td td-primary max-w-[16rem]">
+                  <a href="/admin/complaints/<%= r.id %>" class="flex items-center gap-3 font-medium text-fg">
+                    <span class="chip-icon h-9 w-9 <%= CATEGORY_TONES[r.category] %>"><%- catIcon(r.category, 'h-4 w-4') %></span>
+                    <span class="min-w-0"><span class="block truncate transition-colors group-hover:text-primary"><%= r.title %></span><span class="block truncate text-xs font-normal text-muted"><%= t('category.' + r.category) %></span></span>
+                  </a>
+                </td>
+                <td class="td" data-label="<%= t('field.status') %>"><%- include('../partials/status-badge', { status: r.status }) %></td>
+                <td class="td" data-label="<%= t('field.priority') %>"><%- include('../partials/priority-badge', { priority: r.priority }) %></td>
+                <td class="td whitespace-nowrap text-xs" data-label="<%= t('field.date') %>"><time datetime="<%= r.created_at %>" title="<%= fmtDate(r.created_at, true) %>"><%= timeAgo(r.created_at) %></time></td>
+                <td class="td text-right" data-label="">
+                  <div class="flex justify-end gap-1">
+                    <a href="/complaint/<%= r.id %>" class="btn btn-ghost btn-icon btn-sm" title="<%= t('common.view') %>" aria-label="<%= t('common.view') %>: <%= r.title %>"><%- icon('eye', 'h-4 w-4') %></a>
+                    <a href="/admin/complaints/<%= r.id %>" class="btn btn-ghost btn-icon btn-sm" title="<%= t('detail.manage') %>" aria-label="<%= t('detail.manage') %>: <%= r.title %>"><%- icon('settings', 'h-4 w-4') %></a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="p-5"><%- include('../partials/empty-state', { titleKey: 'common.noResults', illustration: 'inbox', hintKey: 'admin.noRecent' }) %></div>
+    <% } %>
+  </section>
+
+  <%# ── Category breakdown + KPIs ── %>
+  <div class="grid content-start gap-6 md:grid-cols-2 min-[1360px]:grid-cols-1">
+    <section class="card p-5 sm:p-6" aria-labelledby="cat-title" data-reveal>
+      <h2 id="cat-title" class="card-title"><%= t('admin.chart.category') %></h2>
+      <ul class="mt-4 space-y-3.5">
+        <% CATEGORIES.forEach(function (k) { const v = stats.category[k]; %>
+          <li>
+            <div class="flex items-center justify-between gap-2 text-sm">
+              <span class="flex items-center gap-2"><span class="chip-icon h-7 w-7 rounded-lg <%= CATEGORY_TONES[k] %>"><%- catIcon(k, 'h-3.5 w-3.5') %></span><%= t('category.' + k) %></span>
+              <span class="font-semibold tabular-nums"><%= fmtNum(v) %></span>
+            </div>
+            <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-soft ring-1 ring-inset ring-line">
+              <span class="bar-grow block h-full rounded-full bg-primary" style="--w: <%= Math.round((v / catMax) * 100) %>%"></span>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+    <div class="grid grid-cols-2 content-start gap-3 sm:gap-4">
+      <%- include('../partials/stat-card', { labelKey: 'admin.card.users', value: c.citizens, accent: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', iconName: 'users', href: '/admin/users' }) %>
+      <%- include('../partials/stat-card', { labelKey: 'admin.card.resolutionRate', value: c.resolutionRate, display: fmtNum(c.resolutionRate) + '%', accent: 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300', iconName: 'trending-up' }) %>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="chart-data"><%- json(chartData) %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM" crossorigin="anonymous"></script>
+<script src="/static/js/admin-charts.js"></script>

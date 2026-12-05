@@ -1,0 +1,36 @@
+<%#
+  Stat card. Expects labelKey, value, accent (tailwind classes), iconName (Lucide name).
+  Optional: display (preformatted text, disables count-up), href, trend { current, previous }, invertTrend (true when "up" is bad).
+%>
+<%
+  const hasTrend = typeof trend !== 'undefined' && trend;
+  let trendPct = 0, trendDir = 'flat';
+  if (hasTrend) {
+    if (trend.previous > 0) trendPct = Math.round(((trend.current - trend.previous) / trend.previous) * 100);
+    else trendPct = trend.current > 0 ? 100 : 0;
+    trendDir = trendPct > 0 ? 'up' : trendPct < 0 ? 'down' : 'flat';
+  }
+  const bad = typeof invertTrend !== 'undefined' && invertTrend;
+  const trendTone = trendDir === 'flat' ? 'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300'
+    : ((trendDir === 'up') !== bad) ? 'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-300' : 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300';
+  const Tag = typeof href !== 'undefined' && href ? 'a' : 'div';
+  const hasDisplay = typeof display !== 'undefined';
+%>
+<<%= Tag %> <%- Tag === 'a' ? 'href="' + href + '"' : '' %> class="card group block p-5 <%= Tag === 'a' ? 'hover:-translate-y-0.5 transition-all duration-200 ease-out' : '' %>" data-reveal>
+  <div class="flex items-start justify-between gap-3">
+    <p class="text-sm font-medium text-muted"><%= t(labelKey) %></p>
+    <span class="chip-icon h-10 w-10 <%= accent %> transition-transform duration-200 ease-out group-hover:scale-110"><%- icon(iconName, 'h-5 w-5') %></span>
+  </div>
+  <p class="mt-2 text-3xl font-bold tracking-tight tabular-nums" <%- hasDisplay ? '' : 'data-count-to="' + Number(value || 0) + '"' %>><%= hasDisplay ? display : fmtNum(value) %></p>
+  <% if (hasTrend) { %>
+    <p class="mt-3 flex items-center gap-2 text-xs text-muted">
+      <span class="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-semibold <%= trendTone %>">
+        <%- icon(trendDir === 'up' ? 'arrow-up-right' : trendDir === 'down' ? 'arrow-down-right' : 'minus', 'h-3.5 w-3.5') %><%= fmtNum(Math.abs(trendPct)) %>%
+      </span>
+      <span class="sr-only"><%= trendDir === 'up' ? t('ui.trendUp', { value: Math.abs(trendPct) }) : trendDir === 'down' ? t('ui.trendDown', { value: Math.abs(trendPct) }) : t('ui.trendFlat') %></span>
+      <span aria-hidden="true"><%= t('ui.last30') %></span>
+    </p>
+  <% } else { %>
+    <p class="mt-3 text-xs text-muted" lang="<%= otherLang %>"><%= t2(labelKey) %></p>
+  <% } %>
+</<%= Tag %>>
