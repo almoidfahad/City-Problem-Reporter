@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Problem Reporter — Assignment (Uttara University)</title>
+<!-- Fonts: Hind Siliguri (Bengali), Tinos (Times-compatible fallback), JetBrains Mono (code) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── Page setup: every .page is exactly one A4 sheet ───────────────────── */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; background: #e5e7eb; color: #1f2937;
+  font-family: "Times New Roman", Times, Tinos, "Hind Siliguri", Georgia, serif;
+  font-size: 12pt; line-height: 1.7;
+}
+.page {
+  position: relative; width: 210mm; height: 297mm; margin: 12mm auto; padding: 25mm;
+  background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.18); overflow: hidden;
+  break-after: page; page-break-after: always;
+}
+.page:last-of-type { break-after: auto; page-break-after: auto; }
+.content { height: 247mm; overflow: hidden; }
+.hdr {
+  position: absolute; top: 12mm; left: 25mm; right: 25mm; display: flex; justify-content: space-between;
+  font-size: 9pt; line-height: 1.2; color: #6b7280; border-bottom: .5pt solid #d1d5db; padding-bottom: 1.5mm;
+}
+.hdr span:first-child { font-style: italic; }
+.ftr {
+  position: absolute; bottom: 11mm; left: 25mm; right: 25mm; text-align: center;
+  font-size: 9pt; line-height: 1.2; color: #6b7280; border-top: .5pt solid #d1d5db; padding-top: 1.5mm;
+}
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; box-shadow: none; }
+  .no-print { display: none !important; }
+  .ph { background: none !important; }
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+h1, h2, h3, h4 { color: #1e40af; line-height: 1.3; margin: 0; font-weight: bold; break-after: avoid; }
+h1.sec { font-size: 20pt; padding-bottom: 2mm; margin-bottom: 4mm; border-bottom: 1.5pt solid #1e40af; }
+h2 { font-size: 16pt; margin: 4.5mm 0 1.5mm; }
+h3 { font-size: 14pt; margin: 4mm 0 1.5mm; }
+h4 { font-size: 12pt; margin: 0 0 1mm; }
+.content > h2:first-child, .content > h3:first-child { margin-top: 0; }
+p { margin: 0 0 2.5mm; text-align: justify; hyphens: auto; }
+.bn {
+  font-family: "Hind Siliguri", sans-serif; font-size: 11pt; line-height: 1.75;
+  background: #eff6ff; border-left: 3pt solid #1e40af; padding: 2mm 3.5mm; border-radius: 0 2mm 2mm 0;
+}
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+ul, ol { line-height: 1.5; }
+ul.tight li, ol li { margin-bottom: .6mm; }
+code, kbd {
+  font-family: "JetBrains Mono", Consolas, "Courier New", monospace; font-size: 9pt;
+  background: #f3f4f6; border: .5pt solid #d1d5db; border-radius: 1mm; padding: 0 1mm;
+}
+kbd { box-shadow: 0 .4mm 0 #d1d5db; }
+.ph { background: #fef3c7; border-radius: 1mm; padding: 0 .8mm; }
+.muted { color: #6b7280; font-size: 10.5pt; }
+.note-sm { font-size: 10.5pt; line-height: 1.5; color: #374151; }
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+table { border-collapse: collapse; width: 100%; break-inside: avoid; }
+table.grid th, table.grid td { border: .6pt solid #d1d5db; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+table.grid thead th { background: #1e40af; color: #fff; font-weight: bold; }
+table.grid tbody tr:nth-child(even) td { background: #f9fafb; }
+table.small { font-size: 9.8pt; line-height: 1.35; margin-bottom: 2mm; }
+table.grid.small th, table.grid.small td { padding: .9mm 1.8mm; }
+table caption { caption-side: top; text-align: left; font-size: 10pt; font-style: italic; color: #374151; padding-bottom: 1mm; }
+table.api td:nth-child(2), table.api td:first-child { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.3pt; }
+table.files td { padding-top: .25mm; padding-bottom: .25mm; }
+table.files code { font-size: 8.5pt; }
+
+/* ── Cover ──────────────────────────────────────────────────────────────── */
+.cover-page .content { height: 247mm; }
+.cover-page::before {
+  content: ""; position: absolute; inset: 10mm; border: 3pt double #1e40af; pointer-events: none;
+}
+.cover-page::after {
+  content: ""; position: absolute; inset: 12.5mm; border: .6pt solid #93c5fd; pointer-events: none;
+}
+.cover { height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 0; }
+.logo-box {
+  position: relative; width: 30mm; height: 30mm; border: 1.2pt dashed #9ca3af; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.logo-ph { font-size: 9pt; line-height: 1.3; color: #9ca3af; }
+.logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.uni { font-size: 26pt; font-weight: bold; color: #1e3a8a; margin-top: 3mm; line-height: 1.2; letter-spacing: .3pt; }
+.dept { font-size: 13pt; margin-top: 1mm; }
+.rule { width: 50mm; height: 1.5pt; background: #1e40af; margin: 4mm 0 4mm; }
+.kicker { font-size: 11pt; font-style: italic; color: #4b5563; }
+.cover-title { font-size: 28pt; color: #1e40af; margin: 1mm 0 0; }
+.cover-sub { font-size: 14pt; font-style: italic; margin-top: 1mm; }
+.cover-bn { font-family: "Hind Siliguri", sans-serif; font-size: 11.5pt; color: #4b5563; margin-top: .5mm; }
+table.info { width: 125mm; margin-top: 6mm; font-size: 11.5pt; line-height: 1.45; text-align: left; }
+table.info th { width: 34mm; text-align: left; padding: 1.2mm 2mm; color: #1e3a8a; vertical-align: top; border-bottom: .5pt solid #e5e7eb; }
+table.info td { padding: 1.2mm 2mm; border-bottom: .5pt solid #e5e7eb; }
+.sub-by { margin-top: 6mm; font-weight: bold; color: #1e3a8a; font-size: 12.5pt; }
+table.members { width: 140mm; margin-top: 2mm; font-size: 11pt; line-height: 1.4; }
+table.members td:first-child, table.members th:first-child { text-align: center; }
+.date { margin-top: auto; font-size: 12pt; font-weight: bold; }
+
+/* ── TOC ────────────────────────────────────────────────────────────────── */
+.toc-row { display: flex; align-items: baseline; gap: 1.5mm; line-height: 1.42; }
+.toc-row.h1 { font-weight: bold; margin-top: 2.2mm; color: #1e3a8a; font-size: 12.5pt; }
+.toc-row.h2 { padding-left: 7mm; font-size: 10.5pt; }
+.toc-row .dots { flex: 1; border-bottom: 1pt dotted #9ca3af; transform: translateY(-1mm); }
+.toc-row .p { min-width: 8mm; text-align: right; }
+.lof-h { margin-top: 6mm; }
+.lof .toc-row.h2 { padding-left: 0; }
+
+/* ── Declaration ────────────────────────────────────────────────────────── */
+.sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm 14mm; margin: 9mm 0 4mm; }
+.sign, .approval > div { display: flex; flex-direction: column; font-size: 11pt; line-height: 1.45; }
+.sign .line, .approval .line { border-top: .8pt solid #374151; margin-bottom: 1.5mm; height: 0; }
+.sign span, .approval span { color: #4b5563; }
+.approval { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 9mm; }
+
+/* ── Feature cards ──────────────────────────────────────────────────────── */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin-bottom: 1mm; }
+.card { border: .6pt solid #d1d5db; border-top: 2pt solid #1e40af; border-radius: 1.5mm; padding: 1.5mm 3mm; font-size: 9.8pt; line-height: 1.35; break-inside: avoid; }
+.card ul { margin: 0; padding-left: 4.5mm; }
+
+/* ── Diagram, tree, schema ──────────────────────────────────────────────── */
+pre { margin: 0; }
+.diagram {
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 7pt; line-height: 1.35;
+  background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 2.5mm 3mm; white-space: pre; overflow: hidden;
+}
+.fig-cap { text-align: center; font-size: 10pt; font-style: italic; color: #374151; margin: 1mm 0 0; }
+.schema-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 3mm; align-items: start; }
+table.schema { table-layout: fixed; font-size: 8.4pt; line-height: 1.25; margin-bottom: 2mm; }
+table.schema caption { font-family: "JetBrains Mono", Consolas, monospace; font-style: normal; font-weight: bold; color: #fff; background: #1e40af; padding: .8mm 2mm; font-size: 8.8pt; }
+table.schema td { border: .6pt solid #d1d5db; padding: .45mm 1.6mm; }
+table.schema td:first-child { font-family: "JetBrains Mono", Consolas, monospace; font-size: 7.4pt; width: 46%; color: #1e3a8a; white-space: nowrap; }
+.tree-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tree {
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 7.6pt; line-height: 1.45;
+  background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 2mm 2.5mm; white-space: pre; overflow: hidden;
+}
+
+/* ── Callouts ───────────────────────────────────────────────────────────── */
+.callout {
+  background: #fffbeb; border: .8pt solid #f59e0b; border-left: 4pt solid #f59e0b; border-radius: 1.5mm;
+  padding: 2.5mm 4mm; margin: 2mm 0 3mm; font-size: 11pt; line-height: 1.55; break-inside: avoid;
+}
+.callout .bn { background: none; border: 0; padding: 0; margin-top: 1mm; font-size: 10.5pt; }
+.callout.how { background: #eff6ff; border-color: #1e40af; }
+.callout.how ol { margin: 1.5mm 0 0; }
+
+/* ── VS Code window (code screenshots) ──────────────────────────────────── */
+.vsc-fig { margin: 2mm 0 3mm; break-inside: avoid; }
+.vsc {
+  background: #1e1e1e; border: .6pt solid #3c3c3c; border-radius: 2mm; overflow: hidden;
+  box-shadow: 0 1.5mm 4mm rgba(0,0,0,.25);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+.vsc-titlebar {
+  display: flex; align-items: center; gap: 2.5mm; height: 6.2mm; padding: 0 0 0 2.5mm;
+  background: #181818; color: #cccccc; font-size: 6.6pt; line-height: 1; border-bottom: .5pt solid #2b2b2b;
+}
+.vsc-logo { width: 3.4mm; height: 3.4mm; flex: none; }
+.vsc-menu { color: #9d9d9d; white-space: nowrap; }
+.vsc-title { flex: 1; text-align: center; color: #b5b5b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vsc-win { display: flex; height: 100%; }
+.vsc-win b { width: 8mm; display: flex; align-items: center; justify-content: center; font-weight: normal; color: #b5b5b5; font-size: 7pt; }
+.vsc-tabs { display: flex; background: #181818; height: 6.6mm; border-bottom: .5pt solid #2b2b2b; }
+.vsc-tab {
+  display: flex; align-items: center; gap: 1.6mm; padding: 0 3mm; background: #1f1f1f; color: #ffffff;
+  font-size: 7.2pt; border-top: .7pt solid #0078d4; border-right: .5pt solid #2b2b2b;
+}
+.vsc-tab .x { color: #9d9d9d; font-size: 6.5pt; margin-left: 1.5mm; }
+.badge { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600; font-size: 6pt; }
+.vsc-crumbs { display: flex; align-items: center; gap: 1.2mm; padding: .9mm 3mm; background: #1f1f1f; color: #a9a9a9; font-size: 6.8pt; line-height: 1.2; }
+.vsc-crumbs i { font-style: normal; color: #6e6e6e; }
+.vsc-code {
+  background: #1f1f1f; padding: .8mm 0 1.6mm; color: #cccccc;
+  font-family: "JetBrains Mono", Consolas, "Courier New", "Hind Siliguri", monospace; font-size: 7.3pt; line-height: 1.42;
+}
+.ln { display: grid; grid-template-columns: 10mm 1fr; }
+.ln .no { text-align: right; padding-right: 3.5mm; color: #6e7681; user-select: none; }
+.ln .cd { white-space: pre-wrap; word-break: break-word; padding-right: 3mm; tab-size: 2; }
+.vsc-status {
+  display: flex; gap: 3mm; align-items: center; height: 4.6mm; padding: 0 3mm; background: #181818;
+  border-top: .5pt solid #2b2b2b; color: #9d9d9d; font-size: 6.2pt; line-height: 1; white-space: nowrap;
+}
+.vsc-status span:first-child { background: #0078d4; color: #fff; margin-left: -3mm; padding: 0 2.5mm; height: 100%; display: flex; align-items: center; }
+.vsc-status .sp { flex: 1; }
+.vsc-fig figcaption { font-size: 9.5pt; line-height: 1.4; color: #374151; margin-top: 1.4mm; text-align: center; }
+.vsc-fig figcaption .src { color: #6b7280; font-style: italic; }
+/* Dark+ token colours */
+.hljs-keyword, .hljs-literal, .hljs-built_in.hljs-keyword { color: #569cd6; }
+.hljs-keyword.kw-ctrl { color: #c586c0; }
+.hljs-string, .hljs-template-string { color: #ce9178; }
+.hljs-regexp { color: #d16969; }
+.hljs-number { color: #b5cea8; }
+.hljs-comment { color: #6a9955; }
+.hljs-title.function_, .hljs-title.function_.invoke__ { color: #dcdcaa; }
+.hljs-title.class_, .hljs-type, .hljs-built_in { color: #4ec9b0; }
+.hljs-params, .hljs-variable, .hljs-property, .hljs-attr { color: #9cdcfe; }
+.hljs-variable.language_ { color: #569cd6; }
+.hljs-subst { color: #d4d4d4; }
+.hljs-operator, .hljs-punctuation { color: #d4d4d4; }
+.hljs-meta { color: #c586c0; }
+
+/* ── Screenshot placeholders ────────────────────────────────────────────── */
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
+.shot { margin: 0; break-inside: avoid; }
+.shot-box {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; border: 1.2pt dashed #9ca3af; border-radius: 1.5mm;
+  background: #f3f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.shot-ph { font-size: 9.5pt; color: #6b7280; text-align: center; padding: 0 4mm; line-height: 1.4; }
+.shot-ph small { display: block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 7pt; color: #9ca3af; margin-top: 1mm; }
+.shot-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.shot figcaption { font-size: 9.5pt; line-height: 1.45; margin-top: 1.4mm; color: #1f2937; }
+.shot figcaption b:first-child { font-family: "Hind Siliguri", sans-serif; font-weight: 600; }
+.shot-desc { font-size: 9pt; line-height: 1.45; color: #4b5563; margin: .6mm 0 0; text-align: left; }
+.refs { font-size: 10pt; line-height: 1.5; }
+
+/* ── Screen-only toolbar ────────────────────────────────────────────────── */
+.toolbar {
+  position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; align-items: center; gap: 4mm;
+  background: #1e3a8a; color: #fff; font: 13px/1.2 system-ui, sans-serif; padding: 8px 12px;
+}
+.toolbar button { font: inherit; font-weight: 600; background: #fff; color: #1e3a8a; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+
+/* ── Architecture diagram (pure CSS) ────────────────────────────────────── */
+.arch { background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 3mm; font-size: 9pt; line-height: 1.3; break-inside: avoid; }
+.arch-row { display: flex; align-items: stretch; gap: 0; }
+.arch-row.bottom { justify-content: flex-end; gap: 4mm; }
+.node { background: #fff; border: 1pt solid #1e40af; border-radius: 1.5mm; padding: 1.8mm 2.5mm; display: flex; flex-direction: column; text-align: center; }
+.node b { color: #1e3a8a; font-size: 9.5pt; }
+.node span { color: #4b5563; font-size: 8.3pt; }
+.node.client { width: 44mm; } .node.server { width: 58mm; } .node.db { width: 48mm; border-color: #059669; } .node.ai { width: 44mm; border-color: #7c3aed; }
+.node.db b { color: #047857; } .node.ai b { color: #6d28d9; }
+.link { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 2mm; font-size: 7.8pt; color: #4b5563; text-align: center; gap: .6mm; }
+.ar { display: block; height: 0; border-top: 1pt solid #1f2937; position: relative; }
+.ar.r::after { content: ""; position: absolute; right: -.5mm; top: -1.45mm; border: 1.3mm solid transparent; border-left: 2mm solid #1f2937; border-right: 0; }
+.ar.l::after { content: ""; position: absolute; left: -.5mm; top: -1.45mm; border: 1.3mm solid transparent; border-right: 2mm solid #1f2937; border-left: 0; }
+.arch-down { display: flex; justify-content: flex-end; gap: 14mm; padding: 1.2mm 8mm 1.2mm 0; font-size: 7.8pt; color: #4b5563; }
+
+</style>
+</head>
+<body>
+<div class="toolbar no-print">
+  <span>City Problem Reporter — Assignment · 20 pages · A4</span>
+  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<section class="page cover-page" id="page-1">
+  <div class="content">
+<div class="cover">
+  <div class="logo-box">
+    <span class="logo-ph">University<br>Logo</span>
+    <img src="images/uu-logo.png" alt="Uttara University logo" onerror="this.remove()">
+  </div>
+  <div class="uni">Uttara University</div>
+  <div class="dept"><span class="ph">[Department Name]</span></div>
+  <div class="rule"></div>
+  <div class="kicker">A Project Assignment on</div>
+  <h1 class="cover-title">City Problem Reporter</h1>
+  <div class="cover-sub">A Civic Complaint Management Web Application</div>
+  <div class="cover-bn">নাগরিক অভিযোগ ব্যবস্থাপনা ওয়েব অ্যাপ্লিকেশন</div>
+  <table class="info">
+    <tr><th>Course Title</th><td><span class="ph">[Course Title]</span></td></tr>
+    <tr><th>Course Code</th><td><span class="ph">[Course Code]</span></td></tr>
+    <tr><th>Submitted To</th><td><span class="ph">[Instructor Name]</span><br><span class="muted"><span class="ph">[Designation]</span>, <span class="ph">[Department Name]</span>, Uttara University</span></td></tr>
+  </table>
+  <div class="sub-by">Submitted By</div>
+  <table class="grid members">
+    <thead><tr><th style="width:9%">SL</th><th>Name</th><th style="width:24%">Student ID</th><th style="width:26%">Contribution</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><span class="ph">[Member 1 Name]</span></td><td><span class="ph">[ID]</span></td><td><span class="ph">[Role]</span></td></tr>
+      <tr><td>2</td><td><span class="ph">[Member 2 Name]</span></td><td><span class="ph">[ID]</span></td><td><span class="ph">[Role]</span></td></tr>
+      <tr><td>3</td><td><span class="ph">[Member 3 Name]</span></td><td><span class="ph">[ID]</span></td><td><span class="ph">[Role]</span></td></tr>
+      <tr><td>4</td><td><span class="ph">[Member 4 Name]</span></td><td><span class="ph">[ID]</span></td><td><span class="ph">[Role]</span></td></tr>
+    </tbody>
+  </table>
+  <div class="date">Date of Submission: <span class="ph">[Date]</span></div>
+</div></div>
+</section>
+<section class="page" id="page-2">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 2 of 20</div>
+  <div class="content">
+<h1 class="sec">Table of Contents</h1>
+<div class="toc">
+<div class="toc-row h1"><span class="t">Declaration</span><span class="dots"></span><span class="p">3</span></div>
+<div class="toc-row h2"><span class="t">Acknowledgement</span><span class="dots"></span><span class="p">3</span></div>
+<div class="toc-row h1"><span class="t">1. Summary of the Project</span><span class="dots"></span><span class="p">4</span></div>
+<div class="toc-row h2"><span class="t">1.1 Project Overview</span><span class="dots"></span><span class="p">4</span></div>
+<div class="toc-row h2"><span class="t">1.2 Problem Statement</span><span class="dots"></span><span class="p">4</span></div>
+<div class="toc-row h2"><span class="t">1.3 Solution Approach</span><span class="dots"></span><span class="p">4</span></div>
+<div class="toc-row h2"><span class="t">1.4 Objectives</span><span class="dots"></span><span class="p">5</span></div>
+<div class="toc-row h2"><span class="t">1.5 Key Features</span><span class="dots"></span><span class="p">5</span></div>
+<div class="toc-row h2"><span class="t">1.6 Target Users</span><span class="dots"></span><span class="p">5</span></div>
+<div class="toc-row h2"><span class="t">1.7 Expected Impact and Use Cases</span><span class="dots"></span><span class="p">5</span></div>
+<div class="toc-row h1"><span class="t">2. Required Technologies</span><span class="dots"></span><span class="p">6</span></div>
+<div class="toc-row h2"><span class="t">2.1 Technology Stack</span><span class="dots"></span><span class="p">6</span></div>
+<div class="toc-row h2"><span class="t">2.2 Justification of Technology Choices</span><span class="dots"></span><span class="p">6</span></div>
+<div class="toc-row h2"><span class="t">2.3 System Architecture</span><span class="dots"></span><span class="p">7</span></div>
+<div class="toc-row h2"><span class="t">2.4 API Endpoint Summary</span><span class="dots"></span><span class="p">7</span></div>
+<div class="toc-row h2"><span class="t">2.5 Database Schema</span><span class="dots"></span><span class="p">8</span></div>
+<div class="toc-row h2"><span class="t">2.6 Folder Structure</span><span class="dots"></span><span class="p">8</span></div>
+<div class="toc-row h1"><span class="t">3. Source Code</span><span class="dots"></span><span class="p">9</span></div>
+<div class="toc-row h2"><span class="t">3.1 Supabase Client Setup</span><span class="dots"></span><span class="p">9</span></div>
+<div class="toc-row h2"><span class="t">3.2 Authentication Middleware</span><span class="dots"></span><span class="p">10</span></div>
+<div class="toc-row h2"><span class="t">3.3 Complaint Creation Controller</span><span class="dots"></span><span class="p">11</span></div>
+<div class="toc-row h2"><span class="t">3.4 Storage Service (Compression &amp; Upload)</span><span class="dots"></span><span class="p">12</span></div>
+<div class="toc-row h2"><span class="t">3.5 Complaint Model (SQL Schema)</span><span class="dots"></span><span class="p">13</span></div>
+<div class="toc-row h2"><span class="t">3.6 Chatbot System Prompt &amp; Tool Definition</span><span class="dots"></span><span class="p">13</span></div>
+<div class="toc-row h2"><span class="t">3.7 Frontend Map &amp; Geolocation</span><span class="dots"></span><span class="p">14</span></div>
+<div class="toc-row h1"><span class="t">4. Output Screenshots</span><span class="dots"></span><span class="p">15</span></div>
+<div class="toc-row h2"><span class="t">4.13 How to Add the Screenshots</span><span class="dots"></span><span class="p">18</span></div>
+<div class="toc-row h1"><span class="t">5. Conclusion</span><span class="dots"></span><span class="p">19</span></div>
+<div class="toc-row h2"><span class="t">5.1 Summary of the Work</span><span class="dots"></span><span class="p">19</span></div>
+<div class="toc-row h2"><span class="t">5.2 Key Achievements</span><span class="dots"></span><span class="p">19</span></div>
+<div class="toc-row h2"><span class="t">5.3 Challenges and Solutions</span><span class="dots"></span><span class="p">19</span></div>
+<div class="toc-row h2"><span class="t">5.4 Learning Outcomes</span><span class="dots"></span><span class="p">20</span></div>
+<div class="toc-row h2"><span class="t">5.5 Future Enhancements</span><span class="dots"></span><span class="p">20</span></div>
+<div class="toc-row h2"><span class="t">5.6 Closing Statement</span><span class="dots"></span><span class="p">20</span></div>
+</div>
+<h3 class="lof-h">List of Figures</h3>
+<div class="toc lof">
+  <div class="toc-row h2"><span class="t">Figure 2.1 &nbsp;High-level system architecture</span><span class="dots"></span><span class="p">7</span></div>
+  <div class="toc-row h2"><span class="t">Code 1–10 &nbsp;Source code excerpts (VS Code)</span><span class="dots"></span><span class="p">9–14</span></div>
+  <div class="toc-row h2"><span class="t">Figure 4.1–4.12 &nbsp;Output screenshots</span><span class="dots"></span><span class="p">15–17</span></div>
+</div></div>
+</section>
+<section class="page" id="page-3">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 3 of 20</div>
+  <div class="content">
+<h1 class="sec" data-toc="Declaration">Declaration</h1>
+<p>We hereby declare that this project, entitled <b>“City Problem Reporter: A Civic Complaint Management Web Application”</b>, is our original work and has been carried out by the members of our group as part of the course <span class="ph">[Course Title]</span> (<span class="ph">[Course Code]</span>) at the <span class="ph">[Department Name]</span>, Uttara University. The analysis, design, implementation and documentation presented in this report were completed by us under the guidance of our course instructor. To the best of our knowledge, this work has not been submitted, in whole or in part, for any other course, degree or diploma at this or any other institution. All external libraries, frameworks, services and reference materials used in the project have been duly acknowledged in this document.</p>
+<p class="bn">আমরা এই মর্মে ঘোষণা করছি যে, “City Problem Reporter” প্রকল্পটি আমাদের দলের নিজস্ব ও মৌলিক কাজ। এই প্রতিবেদনে উপস্থাপিত বিশ্লেষণ, নকশা, কোড এবং ডকুমেন্টেশন আমরা কোর্স শিক্ষকের তত্ত্বাবধানে সম্পন্ন করেছি এবং এটি অন্য কোনো কোর্স বা প্রতিষ্ঠানে জমা দেওয়া হয়নি।</p>
+<div class="sign-grid">
+  <div class="sign"><div class="line"></div><b><span class="ph">[Member 1 Name]</span></b><span>ID: <span class="ph">[ID]</span></span></div>
+  <div class="sign"><div class="line"></div><b><span class="ph">[Member 2 Name]</span></b><span>ID: <span class="ph">[ID]</span></span></div>
+  <div class="sign"><div class="line"></div><b><span class="ph">[Member 3 Name]</span></b><span>ID: <span class="ph">[ID]</span></span></div>
+  <div class="sign"><div class="line"></div><b><span class="ph">[Member 4 Name]</span></b><span>ID: <span class="ph">[ID]</span></span></div>
+</div>
+<h2 data-toc="Acknowledgement">Acknowledgement</h2>
+<p>First of all, we express our gratitude to the Almighty for giving us the ability and patience to complete this project. We are sincerely grateful to our honourable course instructor, <span class="ph">[Instructor Name]</span>, for the valuable guidance, constructive feedback and continuous encouragement provided throughout the semester. We also thank the <span class="ph">[Department Name]</span> of Uttara University for providing the academic environment and resources that made this work possible. Finally, we acknowledge the open-source community behind Node.js, Express, Supabase, Leaflet, OpenStreetMap and the many other tools on which this application is built.</p>
+<div class="approval">
+  <div><div class="line"></div><b>Course Instructor</b><span><span class="ph">[Instructor Name]</span></span></div>
+  <div><div class="line"></div><b>Date</b><span><span class="ph">[Date]</span></span></div>
+</div></div>
+</section>
+<section class="page" id="page-4">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 4 of 20</div>
+  <div class="content">
+<h1 class="sec" id="s1" data-toc="1. Summary of the Project">1. Summary of the Project</h1>
+<h2 data-toc="1.1 Project Overview">1.1 Project Overview</h2>
+<p><b>City Problem Reporter</b> is a full-stack web application that connects citizens with the authorities responsible for city maintenance. Citizens can report everyday civic problems, such as potholes, uncollected garbage, waterlogging, broken streetlights and sewage overflow, by submitting a short description, a photograph and the exact GPS location of the problem. Every complaint gets a unique tracking ID and follows a transparent workflow (<i>Pending → In Progress → Resolved / Rejected</i>) that the citizen and the public can follow in real time.</p>
+<p>The system is built with Node.js, Express and TypeScript on the server, Supabase (PostgreSQL and Storage) as the data layer, and server-rendered EJS templates styled with Tailwind CSS on the client. It also provides an AI-powered assistant named <b>“নগর সহায়ক” (Nagar Sahayak)</b>, which collects complaint details through a natural Bengali or English conversation and prepares a complaint for the citizen to confirm.</p>
+<p class="bn">সহজ ভাষায়, City Problem Reporter হলো এমন একটি প্ল্যাটফর্ম যেখানে নাগরিকরা ছবি ও লোকেশনসহ শহরের সমস্যা রিপোর্ট করতে পারেন এবং কর্তৃপক্ষ সেই অভিযোগগুলো এক জায়গা থেকে পরিচালনা, অগ্রাধিকার নির্ধারণ ও সমাধান করতে পারে।</p>
+<h2 data-toc="1.2 Problem Statement">1.2 Problem Statement</h2>
+<p>In rapidly growing cities such as Dhaka, civic problems are usually reported through phone calls, personal visits or social media posts. These channels are slow and opaque: complaints get lost, locations are vague, there is no photographic evidence and citizens rarely learn whether action was taken. Authorities, on the other hand, lack a consolidated view of where problems are concentrated, which makes planning and prioritisation difficult.</p>
+<h2 data-toc="1.3 Solution Approach">1.3 Solution Approach</h2>
+<p>Our solution digitises the complete life-cycle of a civic complaint. Each report is stored as structured data (category, description, coordinates, address and photo), compressed images are kept in cloud storage, and every status change is written to an audit log that powers a public timeline. Administrators work from a role-protected dashboard with charts, filters and bulk actions, while the public map and tracking page make the whole process transparent and accountable.</p></div>
+</section>
+<section class="page" id="page-5">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 5 of 20</div>
+  <div class="content">
+<h2 data-toc="1.4 Objectives">1.4 Objectives</h2>
+<ul class="tight">
+  <li>To let citizens report civic problems easily with a photo and an accurate GPS location.</li>
+  <li>To give every complaint a trackable status and a public, transparent timeline.</li>
+  <li>To equip administrators with a dashboard to filter, prioritise, update and export complaints.</li>
+  <li>To visualise problem hotspots on an interactive map for better planning.</li>
+  <li>To simplify reporting through an AI chatbot that understands Bengali and English.</li>
+  <li>To apply standard security: hashed passwords, JWT sessions, CSRF protection, rate limiting.</li>
+</ul>
+<h2 data-toc="1.5 Key Features">1.5 Key Features</h2>
+<div class="cards">
+  <div class="card"><h4>Citizen</h4><ul><li>Registration, login and profile with avatar</li><li>Complaint with photo + GPS / map picker</li><li>“My Complaints” list with status tracking</li><li>Edit or delete while a complaint is pending</li></ul></div>
+  <div class="card"><h4>Administrator</h4><ul><li>Dashboard with KPI cards and charts</li><li>Status, priority and admin-note management</li><li>User management (role change, ban)</li><li>Activity logs and CSV export</li></ul></div>
+  <div class="card"><h4>Public / Guest</h4><ul><li>Homepage with live statistics</li><li>Live colour-coded complaint map</li><li>Browse complaints and track by ID</li><li>Bengali / English interface, dark mode</li></ul></div>
+  <div class="card"><h4>AI Chatbot (নগর সহায়ক)</h4><ul><li>Conversational complaint creation</li><li>Auto category, GPS or address lookup</li><li>Summary card with Confirm / Edit</li><li>Streaming replies (Server-Sent Events)</li></ul></div>
+</div>
+<h2 data-toc="1.6 Target Users">1.6 Target Users</h2>
+<table class="grid small">
+  <thead><tr><th style="width:22%">User Group</th><th style="width:30%">Role in the System</th><th>Primary Needs</th></tr></thead>
+  <tbody>
+    <tr><td>Citizens</td><td>Report and follow complaints</td><td>Fast reporting, status updates, mobile use</td></tr>
+    <tr><td>City Administrators</td><td>Review, prioritise and resolve</td><td>Central data, filters, charts, bulk actions</td></tr>
+    <tr><td>Public / Guests</td><td>Observe and track</td><td>Transparency via public map and tracking</td></tr>
+    <tr><td>Researchers</td><td>Analyse trends</td><td>Category statistics and CSV data</td></tr>
+  </tbody>
+</table>
+<h2 data-toc="1.7 Expected Impact and Use Cases">1.7 Expected Impact and Use Case Description</h2>
+<p><b>Impact:</b> faster response, photo evidence for every report, data-driven prioritisation and greater public trust. <b>Use cases:</b> the <i>Citizen</i> actor can <i>Register/Login</i>, <i>Submit Complaint</i> (which <i>includes</i> Pick Location and optionally <i>extends</i> to Upload Photo), <i>Chat with Assistant</i>, <i>View My Complaints</i> and <i>Update Profile</i>. The <i>Administrator</i> actor can <i>View Dashboard</i>, <i>Update Status/Priority</i>, <i>Manage Users</i>, <i>View Logs</i> and <i>Export CSV</i>. The <i>Guest</i> actor can <i>View Map</i>, <i>Browse Complaints</i> and <i>Track by ID</i>.</p></div>
+</section>
+<section class="page" id="page-6">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 6 of 20</div>
+  <div class="content">
+<h1 class="sec" id="s2" data-toc="2. Required Technologies">2. Required Technologies</h1>
+<h2 data-toc="2.1 Technology Stack">2.1 Technology Stack</h2>
+<table class="grid small">
+  <caption>Table 2.1: Technologies used in the project, grouped by layer</caption>
+  <thead><tr><th style="width:15%">Layer</th><th style="width:27%">Technology</th><th>Purpose in the Project</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="5">Frontend</td><td>EJS + express-ejs-layouts</td><td>Server-side rendered pages, shared layouts and partials</td></tr>
+    <tr><td>Tailwind CSS</td><td>Utility-first responsive styling, dark mode</td></tr>
+    <tr><td>Vanilla JavaScript</td><td>Forms, toasts, chat widget and interactivity without a framework</td></tr>
+    <tr><td>Leaflet + OpenStreetMap</td><td>Interactive maps, location picker and public complaint map</td></tr>
+    <tr><td>Chart.js</td><td>Category, status and trend charts on the admin dashboard</td></tr>
+    <tr><td rowspan="3">Backend</td><td>Node.js</td><td>JavaScript runtime for the server</td></tr>
+    <tr><td>Express.js 5</td><td>Routing, middleware pipeline and REST API</td></tr>
+    <tr><td>TypeScript (strict)</td><td>Static typing for safer, self-documenting code</td></tr>
+    <tr><td>Database</td><td>Supabase (PostgreSQL)</td><td>Relational data: users, complaints, logs, chat sessions</td></tr>
+    <tr><td>Storage</td><td>Supabase Storage</td><td>Public buckets for compressed complaint photos and avatars</td></tr>
+    <tr><td>Auth &amp; Security</td><td>JWT + bcrypt, helmet, CSRF, express-rate-limit</td><td>Access/refresh tokens, password hashing (12 rounds), secure headers, abuse prevention</td></tr>
+    <tr><td>AI</td><td>OpenAI GPT-4o mini (OpenAI SDK)</td><td>Chatbot with tool calling; Google Gemini supported as a free alternative</td></tr>
+    <tr><td rowspan="2">Dev Tools &amp; Utilities</td><td>nodemon, ts-node, ESLint</td><td>Auto-reload in development, running TypeScript scripts, linting</td></tr>
+    <tr><td>Zod, sharp, multer, dotenv, morgan, winston</td><td>Validation, image compression, uploads, configuration, request and app logging</td></tr>
+    <tr><td>Deployment</td><td>Vercel + GitHub</td><td>Serverless hosting with automatic deployment from the main branch</td></tr>
+  </tbody>
+</table>
+<h2 data-toc="2.2 Justification of Technology Choices">2.2 Justification of Technology Choices</h2>
+<ul class="tight">
+  <li><b>Node.js &amp; Express:</b> a single language (JavaScript/TypeScript) across client and server, a huge package ecosystem and a lightweight, well-understood middleware model.</li>
+  <li><b>TypeScript:</b> catches type errors at compile time; generated database types make every Supabase query type-checked.</li>
+  <li><b>Supabase:</b> a managed PostgreSQL database with built-in object storage, generous free tier and no server administration.</li>
+  <li><b>EJS + Tailwind CSS:</b> server-rendered HTML loads fast on low-end phones and is search-engine friendly; Tailwind gives a consistent design system.</li>
+</ul></div>
+</section>
+<section class="page" id="page-7">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 7 of 20</div>
+  <div class="content">
+<ul class="tight">
+  <li><b>JWT + bcrypt:</b> short-lived access tokens (15 min) and rotating refresh tokens (7 days) in httpOnly cookies; bcrypt makes stolen hashes expensive to crack.</li>
+  <li><b>Leaflet + OpenStreetMap:</b> free, open-source maps with good coverage of Bangladesh.</li>
+  <li><b>OpenAI SDK:</b> streaming and tool calling let the chatbot fill a structured complaint draft.</li>
+</ul>
+<h2 data-toc="2.3 System Architecture">2.3 System Architecture</h2>
+<p>The system uses a layered <b>MVC-style architecture</b>: <i>routes</i> map URLs to <i>controllers</i>, controllers validate input with Zod and delegate to <i>services</i>, and services talk to Supabase, the AI provider and the geocoding service. Only the server holds secret keys; the browser communicates exclusively with the Express server.</p>
+<div class="arch">
+  <div class="arch-row">
+    <div class="node client"><b>Client Browser</b><span>EJS · Tailwind CSS · Vanilla JS</span><span>Leaflet · Chart.js</span></div>
+    <div class="link"><span>HTTPS request</span><i class="ar r"></i><i class="ar l"></i><span>HTML · JSON · SSE</span></div>
+    <div class="node server"><b>Express Server (TypeScript)</b><span>Routes → Controllers → Services</span><span>Middlewares: auth · CSRF · rate limit</span></div>
+  </div>
+  <div class="arch-down"><span>service_role key&nbsp;↓</span><span>↓&nbsp;API key (server only)</span></div>
+  <div class="arch-row bottom">
+    <div class="node db"><b>Supabase</b><span>PostgreSQL + Storage</span></div>
+    <div class="node ai"><b>OpenAI API</b><span>GPT-4o mini / Gemini</span></div>
+  </div>
+</div>
+<p class="fig-cap">Figure 2.1: High-level system architecture</p>
+<h2 data-toc="2.4 API Endpoint Summary">2.4 API Endpoint Summary</h2>
+<table class="grid small api">
+  <caption>Table 2.2: Main REST API endpoints (all responses use the shape { success, message, data?, errors? })</caption>
+  <thead><tr><th style="width:11%">Method</th><th style="width:36%">Route</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>POST</td><td>/api/auth/register · /login · /logout · /refresh</td><td>Account, sign in/out, token rotation</td></tr>
+    <tr><td>GET · PATCH</td><td>/api/auth/me · /api/auth/profile</td><td>Current user; update profile and avatar</td></tr>
+    <tr><td>GET</td><td>/api/complaints · /my · /map · /stats</td><td>List, own list, map points, public statistics</td></tr>
+    <tr><td>POST</td><td>/api/complaints</td><td>Create complaint (multipart with photo)</td></tr>
+    <tr><td>GET · PATCH · DELETE</td><td>/api/complaints/:id</td><td>Detail with timeline; owner edits/deletes while pending</td></tr>
+    <tr><td>GET</td><td>/api/geocode/reverse · /search</td><td>Coordinates → address, place search</td></tr>
+    <tr><td>GET · PATCH</td><td>/api/admin/complaints[/:id|/bulk]</td><td>Admin list, status/priority update, bulk update</td></tr>
+    <tr><td>GET · PATCH</td><td>/api/admin/users · /:id/role · /:id/ban</td><td>User list, role change, ban/unban</td></tr>
+    <tr><td>GET</td><td>/api/admin/stats · /logs · /export/csv</td><td>Dashboard data, audit log, CSV export</td></tr>
+    <tr><td>POST · GET</td><td>/api/chat/start · /message · /upload · /confirm · /history/:id</td><td>AI chatbot session, streamed reply, photo, confirmation</td></tr>
+  </tbody>
+</table></div>
+</section>
+<section class="page" id="page-8">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 8 of 20</div>
+  <div class="content">
+<h2 data-toc="2.5 Database Schema">2.5 Database Schema</h2>
+<p>The PostgreSQL schema uses UUID primary keys, enumerated types for role, category, status and priority, foreign keys with cascading rules, and check constraints on coordinates. The five core tables are shown below (PK = primary key, FK = foreign key).</p>
+<div class="schema-grid">
+  <div>
+    <table class="grid schema"><caption>users</caption><tbody><tr><td>id</td><td>UUID, PK</td></tr><tr><td>name</td><td>TEXT, not null</td></tr><tr><td>email</td><td>TEXT, unique</td></tr><tr><td>password</td><td>TEXT (bcrypt hash)</td></tr><tr><td>phone</td><td>TEXT</td></tr><tr><td>role</td><td>user_role (CITIZEN / ADMIN)</td></tr><tr><td>avatar_url</td><td>TEXT</td></tr><tr><td>is_banned</td><td>BOOLEAN</td></tr><tr><td>created_at / updated_at</td><td>TIMESTAMPTZ</td></tr></tbody></table>
+    <table class="grid schema"><caption>chat_sessions</caption><tbody><tr><td>id</td><td>UUID, PK</td></tr><tr><td>user_id</td><td>UUID, FK → users (nullable)</td></tr><tr><td>state</td><td>JSONB (draft, location, photo)</td></tr><tr><td>complaint_id</td><td>UUID, FK → complaints</td></tr><tr><td>created_at / updated_at</td><td>TIMESTAMPTZ</td></tr></tbody></table>
+    <table class="grid schema"><caption>chat_messages</caption><tbody><tr><td>id</td><td>UUID, PK</td></tr><tr><td>session_id</td><td>UUID, FK → chat_sessions</td></tr><tr><td>role</td><td>user / assistant / system / tool</td></tr><tr><td>content</td><td>TEXT</td></tr><tr><td>tool_calls / meta</td><td>JSONB</td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td></tr></tbody></table>
+  </div>
+  <div>
+    <table class="grid schema"><caption>complaints</caption><tbody><tr><td>id</td><td>UUID, PK</td></tr><tr><td>title</td><td>TEXT, not null</td></tr><tr><td>description</td><td>TEXT, not null</td></tr><tr><td>category</td><td>enum: 6 categories*</td></tr><tr><td>status</td><td>enum: 4 states*</td></tr><tr><td>priority</td><td>enum: LOW / MEDIUM / HIGH</td></tr><tr><td>image_url</td><td>TEXT (Storage URL)</td></tr><tr><td>latitude</td><td>DOUBLE PRECISION, checked</td></tr><tr><td>longitude</td><td>DOUBLE PRECISION, checked</td></tr><tr><td>address</td><td>TEXT</td></tr><tr><td>admin_note</td><td>TEXT</td></tr><tr><td>user_id</td><td>UUID, FK → users</td></tr><tr><td>created_at / updated_at</td><td>TIMESTAMPTZ</td></tr><tr><td>resolved_at</td><td>TIMESTAMPTZ</td></tr></tbody></table>
+    <table class="grid schema"><caption>status_logs</caption><tbody><tr><td>id</td><td>UUID, PK</td></tr><tr><td>complaint_id</td><td>UUID, FK → complaints</td></tr><tr><td>from_status</td><td>complaint_status</td></tr><tr><td>to_status</td><td>complaint_status</td></tr><tr><td>note</td><td>TEXT</td></tr><tr><td>changed_by</td><td>UUID, FK → users</td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td></tr></tbody></table>
+  </div>
+</div>
+<p class="note-sm">* Categories: POTHOLE, GARBAGE, WATERLOGGING, STREETLIGHT, SEWAGE, OTHER. States: PENDING, IN_PROGRESS, RESOLVED, REJECTED. Two supporting tables, <code>refresh_tokens</code> (rotating session records) and <code>admin_logs</code> (audit trail of administrator actions), complete the schema.</p>
+<h2 data-toc="2.6 Folder Structure">2.6 Folder Structure</h2>
+<div class="tree-wrap">
+<pre class="tree">City-Problem-Reporter/
+├── api/index.js          # Vercel entry
+├── supabase/schema.sql   # DB schema
+├── docs/                 # setup guide
+├── src/
+│   ├── app.ts            # Express app
+│   ├── server.ts         # HTTP server
+│   ├── config/           # env, db, ai client
+│   ├── routes/           # 6 route modules
+│   ├── controllers/      # request handlers
+│   ├── services/         # business logic
+│   └── middlewares/      # auth, role, csrf…</pre>
+<pre class="tree">src/ (continued)
+├── validators/       # Zod schemas
+├── utils/            # jwt, logger, csv…
+├── i18n/             # bn.ts, en.ts
+├── types/            # DB types
+├── scripts/seed.ts   # demo data
+├── views/            # EJS templates
+│   ├── layouts/  partials/
+│   ├── complaints/  citizen/
+│   └── admin/  auth/
+└── public/           # css, js, images
+package.json · tsconfig.json · vercel.json</pre>
+</div></div>
+</section>
+<section class="page" id="page-9">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 9 of 20</div>
+  <div class="content">
+<h1 class="sec" id="s3" data-toc="3. Source Code">3. Source Code</h1>
+<p>The complete application contains roughly 13,600 lines of TypeScript, JavaScript, EJS and CSS. Full source code is submitted separately; below are the most important excerpts. Each excerpt is captured from <b>Visual Studio Code</b> (Dark+ theme) and shows the original file name, folder path and real line numbers, so that the reader can locate it in the submitted project.</p>
+<div class="callout">
+  <b>Note:</b> The full source code is submitted as a separate <b>.zip file</b> (<code>City-Problem-Reporter.zip</code>). It is also available in the GitHub repository <code>almoidfahad/City-Problem-Reporter</code>, and the running application is deployed at <code>https://city-problem-reporter.vercel.app</code>.
+  <div class="bn">সম্পূর্ণ সোর্স কোড আলাদা .zip ফাইল হিসেবে জমা দেওয়া হয়েছে; এখানে শুধু গুরুত্বপূর্ণ অংশগুলো দেখানো হলো।</div>
+</div>
+<h2 data-toc="3.1 Supabase Client Setup">3.1 Supabase Client Setup</h2>
+<p>A single, typed Supabase client is created once and shared by all services. It uses the <i>service-role</i> key, which therefore lives only on the server and is never sent to the browser.</p>
+
+<figure class="vsc-fig" id="code-1">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">supabase.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>supabase.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>config</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>supabase.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">8</span><span class="cd"><span class="hljs-keyword kw-ctrl">import</span> { createClient, <span class="hljs-keyword">type</span> <span class="hljs-title class_">SupabaseClient</span> } <span class="hljs-keyword kw-ctrl">from</span> <span class="hljs-string">&#x27;@supabase/supabase-js&#x27;</span>;</span></div><div class="ln"><span class="no">9</span><span class="cd"><span class="hljs-keyword kw-ctrl">import</span> { env } <span class="hljs-keyword kw-ctrl">from</span> <span class="hljs-string">&#x27;./env&#x27;</span>;</span></div><div class="ln"><span class="no">10</span><span class="cd"><span class="hljs-keyword kw-ctrl">import</span> <span class="hljs-keyword">type</span> { <span class="hljs-title class_">Database</span> } <span class="hljs-keyword kw-ctrl">from</span> <span class="hljs-string">&#x27;../types/supabase.types&#x27;</span>;</span></div><div class="ln"><span class="no">11</span><span class="cd"> </span></div><div class="ln"><span class="no">12</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">TypedSupabaseClient</span> = <span class="hljs-title class_">SupabaseClient</span>&lt;<span class="hljs-title class_">Database</span>&gt;;</span></div><div class="ln"><span class="no">13</span><span class="cd"> </span></div><div class="ln"><span class="no">14</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">const</span> <span class="hljs-attr">supabaseAdmin</span>: <span class="hljs-title class_">TypedSupabaseClient</span> = createClient&lt;<span class="hljs-title class_">Database</span>&gt;(</span></div><div class="ln"><span class="no">15</span><span class="cd">  env.<span class="hljs-property">SUPABASE_URL</span>,</span></div><div class="ln"><span class="no">16</span><span class="cd">  env.<span class="hljs-property">SUPABASE_SERVICE_ROLE_KEY</span>,</span></div><div class="ln"><span class="no">17</span><span class="cd">  {</span></div><div class="ln"><span class="no">18</span><span class="cd">    <span class="hljs-attr">auth</span>: {</span></div><div class="ln"><span class="no">19</span><span class="cd">      <span class="hljs-comment">// Server-side usage: no session persistence or token refresh needed.</span></span></div><div class="ln"><span class="no">20</span><span class="cd">      <span class="hljs-attr">persistSession</span>: <span class="hljs-literal">false</span>,</span></div><div class="ln"><span class="no">21</span><span class="cd">      <span class="hljs-attr">autoRefreshToken</span>: <span class="hljs-literal">false</span>,</span></div><div class="ln"><span class="no">22</span><span class="cd">      <span class="hljs-attr">detectSessionInUrl</span>: <span class="hljs-literal">false</span>,</span></div><div class="ln"><span class="no">23</span><span class="cd">    },</span></div><div class="ln"><span class="no">24</span><span class="cd">    <span class="hljs-attr">global</span>: {</span></div><div class="ln"><span class="no">25</span><span class="cd">      <span class="hljs-attr">headers</span>: { <span class="hljs-string">&#x27;x-application-name&#x27;</span>: <span class="hljs-string">&#x27;city-problem-reporter&#x27;</span> },</span></div><div class="ln"><span class="no">26</span><span class="cd">    },</span></div><div class="ln"><span class="no">27</span><span class="cd">  },</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 8–27</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 1:</b> Singleton Supabase admin client <span class="src">(src/config/supabase.ts, lines 8–27)</span></figcaption>
+</figure></div>
+</section>
+<section class="page" id="page-10">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 10 of 20</div>
+  <div class="content">
+<h2 data-toc="3.2 Authentication Middleware">3.2 Authentication Middleware</h2>
+<p>The <code>loadUser</code> middleware runs on every request. It verifies the JWT from the <code>Authorization</code> header or an httpOnly cookie, loads the user from the database (so bans apply immediately) and refreshes an expired session.</p>
+
+<figure class="vsc-fig" id="code-2">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">auth.middleware.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>auth.middleware.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>middlewares</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>auth.middleware.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">26</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">loadUser</span>(<span class="hljs-params"><span class="hljs-attr">req</span>: <span class="hljs-title class_">Request</span>, <span class="hljs-attr">res</span>: <span class="hljs-title class_">Response</span>, <span class="hljs-attr">next</span>: <span class="hljs-title class_">NextFunction</span></span>) {</span></div><div class="ln"><span class="no">27</span><span class="cd">  <span class="hljs-keyword">const</span> bearer = <span class="hljs-title function_">bearerToken</span>(req);</span></div><div class="ln"><span class="no">28</span><span class="cd">  <span class="hljs-keyword">const</span> token = bearer ?? (req.<span class="hljs-property">cookies</span>?.[<span class="hljs-variable constant_">ACCESS_COOKIE</span>] <span class="hljs-keyword">as</span> <span class="hljs-built_in">string</span> | <span class="hljs-literal">undefined</span>);</span></div><div class="ln"><span class="no">29</span><span class="cd"> </span></div><div class="ln"><span class="no">30</span><span class="cd">  <span class="hljs-keyword kw-ctrl">try</span> {</span></div><div class="ln"><span class="no">31</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (token) {</span></div><div class="ln"><span class="no">32</span><span class="cd">      <span class="hljs-keyword">const</span> payload = <span class="hljs-title function_">verifyAccessToken</span>(token);</span></div><div class="ln"><span class="no">33</span><span class="cd">      <span class="hljs-keyword kw-ctrl">if</span> (payload) {</span></div><div class="ln"><span class="no">34</span><span class="cd">        <span class="hljs-keyword">const</span> user = <span class="hljs-keyword kw-ctrl">await</span> authService.<span class="hljs-title function_">findUserById</span>(payload.<span class="hljs-property">sub</span>);</span></div><div class="ln"><span class="no">35</span><span class="cd">        <span class="hljs-keyword kw-ctrl">if</span> (user &amp;&amp; !user.<span class="hljs-property">is_banned</span>) {</span></div><div class="ln"><span class="no">36</span><span class="cd">          req.<span class="hljs-property">user</span> = user;</span></div><div class="ln"><span class="no">37</span><span class="cd">          res.<span class="hljs-property">locals</span>.<span class="hljs-property">user</span> = user;</span></div><div class="ln"><span class="no">38</span><span class="cd">          <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>();</span></div><div class="ln"><span class="no">39</span><span class="cd">        }</span></div><div class="ln"><span class="no">40</span><span class="cd">        <span class="hljs-comment">// Valid signature but user deleted/banned → wipe the session.</span></span></div><div class="ln"><span class="no">41</span><span class="cd">        <span class="hljs-keyword kw-ctrl">if</span> (!bearer) <span class="hljs-title function_">clearAuthCookies</span>(res);</span></div><div class="ln"><span class="no">42</span><span class="cd">        <span class="hljs-keyword kw-ctrl">if</span> (user?.<span class="hljs-property">is_banned</span> &amp;&amp; !bearer) res.<span class="hljs-title function_">flash</span>(<span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-string">&#x27;flash.banned&#x27;</span>);</span></div><div class="ln"><span class="no">43</span><span class="cd">        <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>();</span></div><div class="ln"><span class="no">44</span><span class="cd">      }</span></div><div class="ln"><span class="no">45</span><span class="cd">    }</span></div><div class="ln"><span class="no">46</span><span class="cd"> </span></div><div class="ln"><span class="no">47</span><span class="cd">    <span class="hljs-comment">// Header-based clients must refresh explicitly via POST /api/auth/refresh.</span></span></div><div class="ln"><span class="no">48</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (bearer) <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>();</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 26–48</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 2:</b> JWT verification and session loading <span class="src">(src/middlewares/auth.middleware.ts, lines 26–48)</span></figcaption>
+</figure>
+<p>Role-based access control is a small middleware factory; a citizen calling any admin endpoint receives HTTP 403.</p>
+
+<figure class="vsc-fig" id="code-3">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">role.middleware.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>role.middleware.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>middlewares</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>role.middleware.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">9</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">requireRole</span>(<span class="hljs-params">...<span class="hljs-attr">roles</span>: <span class="hljs-title class_">UserRole</span>[]</span>) {</span></div><div class="ln"><span class="no">10</span><span class="cd">  <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">req</span>: <span class="hljs-title class_">Request</span>, <span class="hljs-attr">_res</span>: <span class="hljs-title class_">Response</span>, <span class="hljs-attr">next</span>: <span class="hljs-title class_">NextFunction</span></span>) =&gt;</span> {</span></div><div class="ln"><span class="no">11</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (!req.<span class="hljs-property">user</span>) <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>(<span class="hljs-title class_">ApiError</span>.<span class="hljs-title function_">unauthorized</span>());</span></div><div class="ln"><span class="no">12</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (!roles.<span class="hljs-title function_">includes</span>(req.<span class="hljs-property">user</span>.<span class="hljs-property">role</span>)) {</span></div><div class="ln"><span class="no">13</span><span class="cd">      <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>(<span class="hljs-title class_">ApiError</span>.<span class="hljs-title function_">forbidden</span>(<span class="hljs-string">&#x27;Administrator access is required for this area&#x27;</span>));</span></div><div class="ln"><span class="no">14</span><span class="cd">    }</span></div><div class="ln"><span class="no">15</span><span class="cd">    <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">next</span>();</span></div><div class="ln"><span class="no">16</span><span class="cd">  };</span></div><div class="ln"><span class="no">17</span><span class="cd">}</span></div><div class="ln"><span class="no">18</span><span class="cd"> </span></div><div class="ln"><span class="no">19</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">const</span> requireAdmin = <span class="hljs-title function_">requireRole</span>(<span class="hljs-string">&#x27;ADMIN&#x27;</span>);</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 9–19</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 3:</b> Role-based authorisation guard <span class="src">(src/middlewares/role.middleware.ts, lines 9–19)</span></figcaption>
+</figure></div>
+</section>
+<section class="page" id="page-11">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 11 of 20</div>
+  <div class="content">
+<h2 data-toc="3.3 Complaint Creation Controller">3.3 Complaint Creation Controller</h2>
+<p>The route <code>POST /api/complaints</code> chains <code>requireAuth → uploadComplaintImage (multer) → validate(Zod) → controller</code>. The controller stays thin and delegates to the service layer.</p>
+
+<figure class="vsc-fig" id="code-4">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">complaint.controller.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>complaint.controller.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>controllers</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>complaint.controller.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">54</span><span class="cd"><span class="hljs-comment">/** POST /api/complaints — multipart/form-data with optional &quot;image&quot;. */</span></span></div><div class="ln"><span class="no">55</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">create</span>(<span class="hljs-params"><span class="hljs-attr">req</span>: <span class="hljs-title class_">Request</span>, <span class="hljs-attr">res</span>: <span class="hljs-title class_">Response</span></span>) {</span></div><div class="ln"><span class="no">56</span><span class="cd">  <span class="hljs-keyword">const</span> input = validated&lt;<span class="hljs-title class_">CreateComplaintInput</span>&gt;(req, <span class="hljs-string">&#x27;body&#x27;</span>);</span></div><div class="ln"><span class="no">57</span><span class="cd">  <span class="hljs-keyword">const</span> complaint = <span class="hljs-keyword kw-ctrl">await</span> complaintService.<span class="hljs-title function_">create</span>(req.<span class="hljs-property">user</span>!, input, req.<span class="hljs-property">file</span>);</span></div><div class="ln"><span class="no">58</span><span class="cd">  <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-title function_">sendSuccess</span>(res, { complaint }, <span class="hljs-string">&#x27;Complaint submitted successfully&#x27;</span>, <span class="hljs-number">201</span>);</span></div><div class="ln"><span class="no">59</span><span class="cd">}</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 54–59</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 4:</b> Thin controller for complaint creation <span class="src">(src/controllers/complaint.controller.ts, lines 54–59)</span></figcaption>
+</figure>
+<p>The service uploads the photo first, reverse-geocodes the address if missing, inserts the row and rolls the upload back if the insert fails.</p>
+
+<figure class="vsc-fig" id="code-5">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">complaint.service.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>complaint.service.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>services</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>complaint.service.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">254</span><span class="cd">  <span class="hljs-comment">// 1) compress + upload the photo first (so the row never points to a missing file).</span></span></div><div class="ln"><span class="no">255</span><span class="cd">  <span class="hljs-comment">//    The chat assistant uploads during the conversation and passes the stored URL instead.</span></span></div><div class="ln"><span class="no">256</span><span class="cd">  <span class="hljs-keyword">const</span> uploadedNow = <span class="hljs-title class_">Boolean</span>(file);</span></div><div class="ln"><span class="no">257</span><span class="cd">  <span class="hljs-keyword">const</span> imageUrl = file ? <span class="hljs-keyword kw-ctrl">await</span> <span class="hljs-title function_">uploadComplaintImage</span>(file) : (opts.<span class="hljs-property">existingImageUrl</span> ?? <span class="hljs-literal">null</span>);</span></div><div class="ln"><span class="no">258</span><span class="cd"> </span></div><div class="ln"><span class="no">259</span><span class="cd">  <span class="hljs-comment">// 2) fall back to server-side reverse geocoding when the browser didn&#x27;t send an address</span></span></div><div class="ln"><span class="no">260</span><span class="cd">  <span class="hljs-keyword">const</span> address = input.<span class="hljs-property">address</span> || (<span class="hljs-keyword kw-ctrl">await</span> <span class="hljs-title function_">reverseGeocode</span>(input.<span class="hljs-property">latitude</span>, input.<span class="hljs-property">longitude</span>));</span></div><div class="ln"><span class="no">261</span><span class="cd"> </span></div><div class="ln"><span class="no">262</span><span class="cd">  <span class="hljs-keyword">let</span> <span class="hljs-attr">complaint</span>: <span class="hljs-title class_">Complaint</span>;</span></div><div class="ln"><span class="no">263</span><span class="cd">  <span class="hljs-keyword kw-ctrl">try</span> {</span></div><div class="ln"><span class="no">264</span><span class="cd">    complaint = <span class="hljs-keyword kw-ctrl">await</span> <span class="hljs-title function_">db</span>(</span></div><div class="ln"><span class="no">265</span><span class="cd">      supabaseAdmin</span></div><div class="ln"><span class="no">266</span><span class="cd">        .<span class="hljs-title function_">from</span>(<span class="hljs-string">&#x27;complaints&#x27;</span>)</span></div><div class="ln"><span class="no">267</span><span class="cd">        .<span class="hljs-title function_">insert</span>({</span></div><div class="ln"><span class="no">268</span><span class="cd">          <span class="hljs-attr">title</span>: input.<span class="hljs-property">title</span>,</span></div><div class="ln"><span class="no">269</span><span class="cd">          <span class="hljs-attr">description</span>: input.<span class="hljs-property">description</span>,</span></div><div class="ln"><span class="no">270</span><span class="cd">          <span class="hljs-attr">category</span>: input.<span class="hljs-property">category</span>,</span></div><div class="ln"><span class="no">271</span><span class="cd">          <span class="hljs-attr">latitude</span>: input.<span class="hljs-property">latitude</span>,</span></div><div class="ln"><span class="no">272</span><span class="cd">          <span class="hljs-attr">longitude</span>: input.<span class="hljs-property">longitude</span>,</span></div><div class="ln"><span class="no">273</span><span class="cd">          address,</span></div><div class="ln"><span class="no">274</span><span class="cd">          <span class="hljs-attr">image_url</span>: imageUrl,</span></div><div class="ln"><span class="no">275</span><span class="cd">          <span class="hljs-attr">user_id</span>: user.<span class="hljs-property">id</span>,</span></div><div class="ln"><span class="no">276</span><span class="cd">        })</span></div><div class="ln"><span class="no">277</span><span class="cd">        .<span class="hljs-title function_">select</span>(<span class="hljs-string">&#x27;*&#x27;</span>)</span></div><div class="ln"><span class="no">278</span><span class="cd">        .<span class="hljs-title function_">single</span>(),</span></div><div class="ln"><span class="no">279</span><span class="cd">      <span class="hljs-string">&#x27;Create complaint&#x27;</span>,</span></div><div class="ln"><span class="no">280</span><span class="cd">    );</span></div><div class="ln"><span class="no">281</span><span class="cd">  } <span class="hljs-keyword kw-ctrl">catch</span> (err) {</span></div><div class="ln"><span class="no">282</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (imageUrl &amp;&amp; uploadedNow) <span class="hljs-keyword kw-ctrl">await</span> <span class="hljs-title function_">deleteComplaintImage</span>(imageUrl); <span class="hljs-comment">// roll back the upload</span></span></div><div class="ln"><span class="no">283</span><span class="cd">    <span class="hljs-keyword kw-ctrl">throw</span> err;</span></div><div class="ln"><span class="no">284</span><span class="cd">  }</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 254–284</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 5:</b> Complaint creation service with image upload and rollback <span class="src">(src/services/complaint.service.ts, lines 254–284)</span></figcaption>
+</figure></div>
+</section>
+<section class="page" id="page-12">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 12 of 20</div>
+  <div class="content">
+<h2 data-toc="3.4 Storage Service (Compression &amp; Upload)">3.4 Storage Service (Image Compression &amp; Upload)</h2>
+<p>Uploaded images arrive as in-memory buffers (multer memory storage, 5 MB limit, JPG/PNG/WEBP only). The storage service re-encodes every image to WebP with <b>sharp</b>, which also verifies that the file is a real image and strips EXIF metadata (including the GPS position of the camera), and then uploads it to a Supabase Storage bucket under a random UUID file name.</p>
+
+<figure class="vsc-fig" id="code-6">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">storage.service.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>storage.service.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>services</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>storage.service.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">18</span><span class="cd"><span class="hljs-comment">/** Re-encode an image buffer to WebP. Throws a 400 if the bytes are not a real image. */</span></span></div><div class="ln"><span class="no">19</span><span class="cd"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">toWebp</span>(<span class="hljs-params"></span></span></div><div class="ln"><span class="no">20</span><span class="cd"><span class="hljs-params">  <span class="hljs-attr">buffer</span>: <span class="hljs-title class_">Buffer</span>,</span></span></div><div class="ln"><span class="no">21</span><span class="cd"><span class="hljs-params">  <span class="hljs-attr">opts</span>: { width: <span class="hljs-built_in">number</span>; height?: <span class="hljs-built_in">number</span>; fit?: keyof sharp.FitEnum; quality?: <span class="hljs-built_in">number</span> },</span></span></div><div class="ln"><span class="no">22</span><span class="cd"><span class="hljs-params"></span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Buffer</span>&gt; {</span></div><div class="ln"><span class="no">23</span><span class="cd">  <span class="hljs-keyword kw-ctrl">try</span> {</span></div><div class="ln"><span class="no">24</span><span class="cd">    <span class="hljs-keyword kw-ctrl">return</span> <span class="hljs-keyword kw-ctrl">await</span> <span class="hljs-title function_">sharp</span>(buffer, { <span class="hljs-attr">failOn</span>: <span class="hljs-string">&#x27;error&#x27;</span>, <span class="hljs-attr">limitInputPixels</span>: <span class="hljs-number">40_000_000</span> })</span></div><div class="ln"><span class="no">25</span><span class="cd">      .<span class="hljs-title function_">rotate</span>() <span class="hljs-comment">// respect EXIF orientation, then strip metadata (incl. GPS EXIF)</span></span></div><div class="ln"><span class="no">26</span><span class="cd">      .<span class="hljs-title function_">resize</span>({</span></div><div class="ln"><span class="no">27</span><span class="cd">        <span class="hljs-attr">width</span>: opts.<span class="hljs-property">width</span>,</span></div><div class="ln"><span class="no">28</span><span class="cd">        <span class="hljs-attr">height</span>: opts.<span class="hljs-property">height</span>,</span></div><div class="ln"><span class="no">29</span><span class="cd">        <span class="hljs-attr">fit</span>: opts.<span class="hljs-property">fit</span> ?? <span class="hljs-string">&#x27;inside&#x27;</span>,</span></div><div class="ln"><span class="no">30</span><span class="cd">        <span class="hljs-attr">withoutEnlargement</span>: <span class="hljs-literal">true</span>,</span></div><div class="ln"><span class="no">31</span><span class="cd">      })</span></div><div class="ln"><span class="no">32</span><span class="cd">      .<span class="hljs-title function_">webp</span>({ <span class="hljs-attr">quality</span>: opts.<span class="hljs-property">quality</span> ?? <span class="hljs-number">80</span> })</span></div><div class="ln"><span class="no">33</span><span class="cd">      .<span class="hljs-title function_">toBuffer</span>();</span></div><div class="ln"><span class="no">34</span><span class="cd">  } <span class="hljs-keyword kw-ctrl">catch</span> (err) {</span></div><div class="ln"><span class="no">35</span><span class="cd">    logger.<span class="hljs-title function_">warn</span>(<span class="hljs-string">&#x27;sharp could not process upload&#x27;</span>, { <span class="hljs-attr">message</span>: (err <span class="hljs-keyword">as</span> <span class="hljs-title class_">Error</span>).<span class="hljs-property">message</span> });</span></div><div class="ln"><span class="no">36</span><span class="cd">    <span class="hljs-keyword kw-ctrl">throw</span> <span class="hljs-title class_">ApiError</span>.<span class="hljs-title function_">badRequest</span>(<span class="hljs-string">&#x27;The uploaded file is not a valid image&#x27;</span>);</span></div><div class="ln"><span class="no">37</span><span class="cd">  }</span></div><div class="ln"><span class="no">38</span><span class="cd">}</span></div><div class="ln"><span class="no">39</span><span class="cd"> </span></div><div class="ln"><span class="no">40</span><span class="cd"><span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">uploadBuffer</span>(<span class="hljs-params"><span class="hljs-attr">bucket</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">path</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">buffer</span>: <span class="hljs-title class_">Buffer</span></span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">string</span>&gt; {</span></div><div class="ln"><span class="no">41</span><span class="cd">  <span class="hljs-keyword kw-ctrl">try</span> {</span></div><div class="ln"><span class="no">42</span><span class="cd">    <span class="hljs-keyword">const</span> { error } = <span class="hljs-keyword kw-ctrl">await</span> supabaseAdmin.<span class="hljs-property">storage</span>.<span class="hljs-title function_">from</span>(bucket).<span class="hljs-title function_">upload</span>(path, buffer, {</span></div><div class="ln"><span class="no">43</span><span class="cd">      <span class="hljs-attr">contentType</span>: <span class="hljs-string">&#x27;image/webp&#x27;</span>,</span></div><div class="ln"><span class="no">44</span><span class="cd">      <span class="hljs-attr">cacheControl</span>: <span class="hljs-string">&#x27;31536000&#x27;</span>, <span class="hljs-comment">// file names are random UUIDs → safe to cache forever</span></span></div><div class="ln"><span class="no">45</span><span class="cd">      <span class="hljs-attr">upsert</span>: <span class="hljs-literal">false</span>,</span></div><div class="ln"><span class="no">46</span><span class="cd">    });</span></div><div class="ln"><span class="no">47</span><span class="cd">    <span class="hljs-keyword kw-ctrl">if</span> (error) {</span></div><div class="ln"><span class="no">48</span><span class="cd">      logger.<span class="hljs-title function_">error</span>(<span class="hljs-string">&#x27;Supabase Storage upload failed&#x27;</span>, { bucket, <span class="hljs-attr">message</span>: error.<span class="hljs-property">message</span> });</span></div><div class="ln"><span class="no">49</span><span class="cd">      <span class="hljs-keyword kw-ctrl">throw</span> <span class="hljs-title class_">ApiError</span>.<span class="hljs-title function_">unavailable</span>(<span class="hljs-string">&#x27;Could not upload the image. Please try again.&#x27;</span>);</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 18–49</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 6:</b> Image compression with sharp and upload to Supabase Storage <span class="src">(src/services/storage.service.ts, lines 18–49)</span></figcaption>
+</figure>
+<p class="bn">ছবিগুলো ডিস্কে সংরক্ষণ না করে সরাসরি মেমরি থেকে WebP ফরম্যাটে রূপান্তর করে আপলোড করা হয়; এতে ফাইলের আকার সাধারণত ৭০–৯০% কমে যায় এবং পেজ দ্রুত লোড হয়।</p></div>
+</section>
+<section class="page" id="page-13">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 13 of 20</div>
+  <div class="content">
+<h2 data-toc="3.5 Complaint Model (SQL Schema)">3.5 Complaint Model (SQL Schema)</h2>
+<p>The complaint model is defined directly in SQL. Enumerated types restrict category, status and priority to valid values, check constraints validate coordinates and the foreign key removes a user's complaints if the account is deleted.</p>
+
+<figure class="vsc-fig" id="code-7">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">schema.sql — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#e38c00">SQL</span>schema.sql<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>supabase</span><i>›</i><span class="badge" style="color:#e38c00">SQL</span><span>schema.sql</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">49</span><span class="cd"><span class="hljs-keyword">CREATE TABLE</span> IF <span class="hljs-keyword">NOT</span> <span class="hljs-keyword">EXISTS</span> complaints (</span></div><div class="ln"><span class="no">50</span><span class="cd">  id          UUID <span class="hljs-keyword">PRIMARY KEY</span> <span class="hljs-keyword">DEFAULT</span> gen_random_uuid(),</span></div><div class="ln"><span class="no">51</span><span class="cd">  title       TEXT <span class="hljs-keyword">NOT NULL</span>,</span></div><div class="ln"><span class="no">52</span><span class="cd">  description TEXT <span class="hljs-keyword">NOT NULL</span>,</span></div><div class="ln"><span class="no">53</span><span class="cd">  category    complaint_category <span class="hljs-keyword">NOT NULL</span>,</span></div><div class="ln"><span class="no">54</span><span class="cd">  status      complaint_status <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> <span class="hljs-string">&#x27;PENDING&#x27;</span>,</span></div><div class="ln"><span class="no">55</span><span class="cd">  priority    complaint_priority <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> <span class="hljs-string">&#x27;MEDIUM&#x27;</span>,</span></div><div class="ln"><span class="no">56</span><span class="cd">  image_url   TEXT,</span></div><div class="ln"><span class="no">57</span><span class="cd">  latitude    <span class="hljs-type">DOUBLE PRECISION</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">CHECK</span> (latitude  <span class="hljs-keyword">BETWEEN</span> <span class="hljs-number">-90</span>  <span class="hljs-keyword">AND</span> <span class="hljs-number">90</span>),</span></div><div class="ln"><span class="no">58</span><span class="cd">  longitude   <span class="hljs-type">DOUBLE PRECISION</span> <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">CHECK</span> (longitude <span class="hljs-keyword">BETWEEN</span> <span class="hljs-number">-180</span> <span class="hljs-keyword">AND</span> <span class="hljs-number">180</span>),</span></div><div class="ln"><span class="no">59</span><span class="cd">  address     TEXT,</span></div><div class="ln"><span class="no">60</span><span class="cd">  admin_note  TEXT,</span></div><div class="ln"><span class="no">61</span><span class="cd">  user_id     UUID <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">REFERENCES</span> users(id) <span class="hljs-keyword">ON</span> <span class="hljs-keyword">DELETE</span> CASCADE,</span></div><div class="ln"><span class="no">62</span><span class="cd">  created_at  TIMESTAMPTZ <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> NOW(),</span></div><div class="ln"><span class="no">63</span><span class="cd">  updated_at  TIMESTAMPTZ <span class="hljs-keyword">NOT NULL</span> <span class="hljs-keyword">DEFAULT</span> NOW(),</span></div><div class="ln"><span class="no">64</span><span class="cd">  resolved_at TIMESTAMPTZ</span></div><div class="ln"><span class="no">65</span><span class="cd">);</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 49–65</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>SQL</span></div>
+</div>
+<figcaption><b>Code 7:</b> The complaints table definition <span class="src">(supabase/schema.sql, lines 49–65)</span></figcaption>
+</figure>
+<h2 data-toc="3.6 Chatbot System Prompt &amp; Tool Definition">3.6 Chatbot System Prompt and Tool Definition</h2>
+<p>The behaviour of “নগর সহায়ক” is controlled by a system prompt that fixes the language, tone and the information to collect.</p>
+
+<figure class="vsc-fig" id="code-8">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">chat.prompt.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>chat.prompt.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>services</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>chat.prompt.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">10</span><span class="cd"><span class="hljs-keyword kw-ctrl">export</span> <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">SYSTEM_PROMPT</span> = <span class="hljs-string">`You are &quot;নগর সহায়ক&quot; (Nagar Sahayak) — a friendly civic complaint assistant for the City Problem Reporter app. You help citizens report city problems by having a natural conversation.</span></span></div><div class="ln"><span class="no">11</span><span class="cd"><span class="hljs-string"></span></span></div><div class="ln"><span class="no">12</span><span class="cd"><span class="hljs-string">Rules:</span></span></div><div class="ln"><span class="no">13</span><span class="cd"><span class="hljs-string">- Speak in the user&#x27;s language (Bengali or English). Default to Bengali.</span></span></div><div class="ln"><span class="no">14</span><span class="cd"><span class="hljs-string">- Be warm, brief, and helpful. Ask ONE question at a time.</span></span></div><div class="ln"><span class="no">15</span><span class="cd"><span class="hljs-string">- Your goal: collect title, description, category, latitude, longitude, address, and optional image — then call the \`create_complaint\` tool.</span></span></div><div class="ln"><span class="no">16</span><span class="cd"><span class="hljs-string">- Categories: POTHOLE, GARBAGE, WATERLOGGING, STREETLIGHT, SEWAGE, OTHER</span></span></div><div class="ln"><span class="no">17</span><span class="cd"><span class="hljs-string">- If user mentions a problem, auto-guess the category from context.</span></span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 10–17</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 8:</b> System prompt of the AI assistant (beginning) <span class="src">(src/services/chat.prompt.ts, lines 10–17)</span></figcaption>
+</figure></div>
+</section>
+<section class="page" id="page-14">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 14 of 20</div>
+  <div class="content">
+<p>The model calls the <code>create_complaint</code> tool with a structured draft; the server validates it and saves it only after the user presses <i>Confirm &amp; Submit</i>.</p>
+
+<figure class="vsc-fig" id="code-9">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">chat.prompt.ts — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#3178c6">TS</span>chat.prompt.ts<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>services</span><i>›</i><span class="badge" style="color:#3178c6">TS</span><span>chat.prompt.ts</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">43</span><span class="cd">      <span class="hljs-attr">name</span>: <span class="hljs-string">&#x27;create_complaint&#x27;</span>,</span></div><div class="ln"><span class="no">44</span><span class="cd">      <span class="hljs-attr">description</span>:</span></div><div class="ln"><span class="no">45</span><span class="cd">        <span class="hljs-string">&#x27;Prepare the complaint and show the user a summary card with &quot;Confirm &amp; Submit&quot; / &quot;Edit&quot; buttons. &#x27;</span> +</span></div><div class="ln"><span class="no">46</span><span class="cd">        <span class="hljs-string">&#x27;The complaint is only created after the user presses Confirm. Call it once title, description, category &#x27;</span> +</span></div><div class="ln"><span class="no">47</span><span class="cd">        <span class="hljs-string">&#x27;and a location (shared GPS or an address resolved with reverse_geocode) are known.&#x27;</span>,</span></div><div class="ln"><span class="no">48</span><span class="cd">      <span class="hljs-attr">parameters</span>: {</span></div><div class="ln"><span class="no">49</span><span class="cd">        <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;object&#x27;</span>,</span></div><div class="ln"><span class="no">50</span><span class="cd">        <span class="hljs-attr">properties</span>: {</span></div><div class="ln"><span class="no">51</span><span class="cd">          <span class="hljs-attr">title</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;Short specific title in the user language (5–150 chars).&#x27;</span> },</span></div><div class="ln"><span class="no">52</span><span class="cd">          <span class="hljs-attr">description</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&quot;The problem in the user&#x27;s own words (15–3000 chars).&quot;</span> },</span></div><div class="ln"><span class="no">53</span><span class="cd">          <span class="hljs-attr">category</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span>, <span class="hljs-attr">enum</span>: [...<span class="hljs-variable constant_">COMPLAINT_CATEGORIES</span>] },</span></div><div class="ln"><span class="no">54</span><span class="cd">          <span class="hljs-attr">latitude</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;number&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;From the shared GPS location or reverse_geocode result.&#x27;</span> },</span></div><div class="ln"><span class="no">55</span><span class="cd">          <span class="hljs-attr">longitude</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;number&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;From the shared GPS location or reverse_geocode result.&#x27;</span> },</span></div><div class="ln"><span class="no">56</span><span class="cd">          <span class="hljs-attr">address</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;Human readable address / landmark.&#x27;</span> },</span></div><div class="ln"><span class="no">57</span><span class="cd">          <span class="hljs-attr">imageUrl</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">&#x27;string&#x27;</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">&#x27;Leave empty — the app attaches the uploaded photo itself.&#x27;</span> },</span></div><div class="ln"><span class="no">58</span><span class="cd">        },</span></div><div class="ln"><span class="no">59</span><span class="cd">        <span class="hljs-attr">required</span>: [<span class="hljs-string">&#x27;title&#x27;</span>, <span class="hljs-string">&#x27;description&#x27;</span>, <span class="hljs-string">&#x27;category&#x27;</span>, <span class="hljs-string">&#x27;latitude&#x27;</span>, <span class="hljs-string">&#x27;longitude&#x27;</span>, <span class="hljs-string">&#x27;address&#x27;</span>],</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 43–59</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>TypeScript</span></div>
+</div>
+<figcaption><b>Code 9:</b> Tool (function) definition used by the chatbot <span class="src">(src/services/chat.prompt.ts, lines 43–59)</span></figcaption>
+</figure>
+<h2 data-toc="3.7 Frontend Map &amp; Geolocation">3.7 Frontend Form with Map and Geolocation</h2>
+<p>On the report form, the “Use my location” button reads the browser Geolocation API, moves the Leaflet marker and reverse-geocodes the address.</p>
+
+<figure class="vsc-fig" id="code-10">
+<div class="vsc">
+  <div class="vsc-titlebar">
+    <svg class="vsc-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0098ff" d="M17.6 2.1 9.4 9.6 4.5 5.9 2.5 6.9v10.2l2 1 4.9-3.7 8.2 7.5 3.9-1.9V4zM4.6 14.8V9.2L7.5 12zm13 1.6L12 12l5.6-4.4z"/></svg>
+    <span class="vsc-menu">File&nbsp;&nbsp;Edit&nbsp;&nbsp;Selection&nbsp;&nbsp;View&nbsp;&nbsp;Go&nbsp;&nbsp;Run&nbsp;&nbsp;Terminal&nbsp;&nbsp;Help</span>
+    <span class="vsc-title">report.js — City-Problem-Reporter — Visual Studio Code</span>
+    <span class="vsc-win"><b>&#x2013;</b><b>&#x25A1;</b><b>&#x2715;</b></span>
+  </div>
+  <div class="vsc-tabs"><div class="vsc-tab"><span class="badge" style="color:#cbcb41">JS</span>report.js<span class="x">&#x2715;</span></div></div>
+  <div class="vsc-crumbs"><span>src</span><i>›</i><span>public</span><i>›</i><span>js</span><i>›</i><span class="badge" style="color:#cbcb41">JS</span><span>report.js</span></div>
+  <div class="vsc-code"><div class="ln"><span class="no">400</span><span class="cd">    detectBtn.<span class="hljs-title function_">addEventListener</span>(<span class="hljs-string">&#x27;click&#x27;</span>, <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {</span></div><div class="ln"><span class="no">401</span><span class="cd">      <span class="hljs-keyword kw-ctrl">if</span> (!(<span class="hljs-string">&#x27;geolocation&#x27;</span> <span class="hljs-keyword">in</span> navigator)) {</span></div><div class="ln"><span class="no">402</span><span class="cd">        <span class="hljs-variable constant_">CPR</span>.<span class="hljs-title function_">toast</span>(<span class="hljs-variable constant_">CPR</span>.<span class="hljs-title function_">t</span>(<span class="hljs-string">&#x27;js.geoUnsupported&#x27;</span>), <span class="hljs-string">&#x27;warning&#x27;</span>);</span></div><div class="ln"><span class="no">403</span><span class="cd">        <span class="hljs-keyword kw-ctrl">return</span>;</span></div><div class="ln"><span class="no">404</span><span class="cd">      }</span></div><div class="ln"><span class="no">405</span><span class="cd">      <span class="hljs-title function_">busy</span>(<span class="hljs-literal">true</span>);</span></div><div class="ln"><span class="no">406</span><span class="cd">      navigator.<span class="hljs-property">geolocation</span>.<span class="hljs-title function_">getCurrentPosition</span>(</span></div><div class="ln"><span class="no">407</span><span class="cd">        <span class="hljs-keyword">function</span> (<span class="hljs-params">pos</span>) {</span></div><div class="ln"><span class="no">408</span><span class="cd">          <span class="hljs-title function_">busy</span>(<span class="hljs-literal">false</span>);</span></div><div class="ln"><span class="no">409</span><span class="cd">          <span class="hljs-title function_">setLocation</span>(pos.<span class="hljs-property">coords</span>.<span class="hljs-property">latitude</span>, pos.<span class="hljs-property">coords</span>.<span class="hljs-property">longitude</span>, { <span class="hljs-attr">fly</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">geocode</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">drop</span>: <span class="hljs-literal">true</span> });</span></div><div class="ln"><span class="no">410</span><span class="cd">          <span class="hljs-variable constant_">CPR</span>.<span class="hljs-title function_">toast</span>(<span class="hljs-variable constant_">CPR</span>.<span class="hljs-title function_">t</span>(<span class="hljs-string">&#x27;js.geoFound&#x27;</span>), <span class="hljs-string">&#x27;success&#x27;</span>, <span class="hljs-number">2500</span>);</span></div><div class="ln"><span class="no">411</span><span class="cd">        },</span></div></div>
+  <div class="vsc-status"><span>&#x2387; main</span><span>&#x2297; 0&nbsp; &#x26A0; 0</span><span class="sp"></span><span>Ln 400–411</span><span>Spaces: 2</span><span>UTF-8</span><span>LF</span><span>JavaScript</span></div>
+</div>
+<figcaption><b>Code 10:</b> Browser geolocation on the complaint form <span class="src">(src/public/js/report.js, lines 400–411)</span></figcaption>
+</figure></div>
+</section>
+<section class="page" id="page-15">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 15 of 20</div>
+  <div class="content">
+<h1 class="sec" id="s4" data-toc="4. Output Screenshots">4. Output Screenshots</h1>
+<p>This section presents the output of the running application. Figures 4.1 to 4.12 cover the public pages, the citizen workflow (registration, reporting and tracking), the administrator panel and the AI chatbot. Each figure has a Bengali and English caption and a short description of what it demonstrates.</p>
+<p class="bn">চিত্র ৪.১–৪.৩ পাবলিক ও অথেনটিকেশন পেজ, ৪.৪–৪.৬ নাগরিকের অভিযোগ জমা ও ট্র্যাকিং, ৪.৭ ও ৪.১১ স্বচ্ছতা (ম্যাপ ও ট্র্যাকিং), ৪.৮–৪.৯ অ্যাডমিন প্যানেল, ৪.১০ এআই চ্যাটবট এবং ৪.১২ ডার্ক মোড প্রদর্শন করে।</p>
+<div class="shots">
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Homepage — insert here]<small>images/screenshots/01-homepage.png</small></span>
+    <img src="images/screenshots/01-homepage.png" alt="Homepage" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.১: হোমপেজ</b> — <b>Figure 4.1:</b> Homepage</figcaption>
+  <p class="shot-desc">Hero section with the call-to-action buttons and the live statistics cards (total, pending, in-progress and resolved complaints) loaded from <code>/api/complaints/stats</code>.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Register Page — insert here]<small>images/screenshots/02-register.png</small></span>
+    <img src="images/screenshots/02-register.png" alt="Register Page" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.২: রেজিস্ট্রেশন পেজ</b> — <b>Figure 4.2:</b> Register Page</figcaption>
+  <p class="shot-desc">Citizen sign-up form with name, e-mail, phone and password fields, inline Zod validation messages and the password visibility toggle.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Login Page — insert here]<small>images/screenshots/03-login.png</small></span>
+    <img src="images/screenshots/03-login.png" alt="Login Page" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৩: লগইন পেজ</b> — <b>Figure 4.3:</b> Login Page</figcaption>
+  <p class="shot-desc">Secure login form protected by a CSRF token and rate limiting; after login, citizens go to the dashboard and administrators to the admin panel.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Report Complaint Form — insert here]<small>images/screenshots/04-report-form.png</small></span>
+    <img src="images/screenshots/04-report-form.png" alt="Report Complaint Form" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৪: অভিযোগ জমা দেওয়ার ফর্ম</b> — <b>Figure 4.4:</b> Report Complaint Form</figcaption>
+  <p class="shot-desc">Complaint form with category selection, the interactive Leaflet map (click, drag or GPS to pick a location) and the photo upload area with preview.</p>
+</figure></div></div>
+</section>
+<section class="page" id="page-16">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 16 of 20</div>
+  <div class="content"><div class="shots">
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: My Complaints — insert here]<small>images/screenshots/05-my-complaints.png</small></span>
+    <img src="images/screenshots/05-my-complaints.png" alt="My Complaints" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৫: আমার অভিযোগসমূহ</b> — <b>Figure 4.5:</b> My Complaints</figcaption>
+  <p class="shot-desc">List of complaints submitted by the logged-in citizen, with status badges, filters and pagination.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Complaint Detail & Status Timeline — insert here]<small>images/screenshots/06-complaint-detail.png</small></span>
+    <img src="images/screenshots/06-complaint-detail.png" alt="Complaint Detail & Status Timeline" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৬: অভিযোগের বিস্তারিত ও টাইমলাইন</b> — <b>Figure 4.6:</b> Complaint Detail & Status Timeline</figcaption>
+  <p class="shot-desc">Single complaint view showing the photo, map location, address, priority and the chronological status timeline built from <code>status_logs</code>.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Public Map View — insert here]<small>images/screenshots/07-public-map.png</small></span>
+    <img src="images/screenshots/07-public-map.png" alt="Public Map View" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৭: পাবলিক মানচিত্র</b> — <b>Figure 4.7:</b> Public Map View</figcaption>
+  <p class="shot-desc">City-wide map in which every complaint appears as a colour-coded marker by status, with status and category filters.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Admin Dashboard — insert here]<small>images/screenshots/08-admin-dashboard.png</small></span>
+    <img src="images/screenshots/08-admin-dashboard.png" alt="Admin Dashboard" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৮: অ্যাডমিন ড্যাশবোর্ড</b> — <b>Figure 4.8:</b> Admin Dashboard</figcaption>
+  <p class="shot-desc">Administrative overview with KPI cards and Chart.js charts: complaints by category, by status and the monthly trend.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Admin Complaint Management — insert here]<small>images/screenshots/09-admin-manage.png</small></span>
+    <img src="images/screenshots/09-admin-manage.png" alt="Admin Complaint Management" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.৯: অভিযোগ ব্যবস্থাপনা টেবিল</b> — <b>Figure 4.9:</b> Admin Complaint Management</figcaption>
+  <p class="shot-desc">Searchable, filterable complaint table with bulk status updates, priority changes, admin notes and CSV export.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: AI Chatbot Conversation — insert here]<small>images/screenshots/10-ai-chatbot.png</small></span>
+    <img src="images/screenshots/10-ai-chatbot.png" alt="AI Chatbot Conversation" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.১০: এআই চ্যাটবট কথোপকথন</b> — <b>Figure 4.10:</b> AI Chatbot Conversation</figcaption>
+  <p class="shot-desc">“নগর সহায়ক” chat widget collecting complaint details conversationally, ending in a summary card with Confirm &amp; Submit and Edit buttons.</p>
+</figure></div></div>
+</section>
+<section class="page" id="page-17">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 17 of 20</div>
+  <div class="content">
+<div class="shots">
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Track Complaint by ID (Guest) — insert here]<small>images/screenshots/11-track.png</small></span>
+    <img src="images/screenshots/11-track.png" alt="Track Complaint by ID (Guest)" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.১১: আইডি দিয়ে অভিযোগ ট্র্যাক</b> — <b>Figure 4.11:</b> Track Complaint by ID (Guest)</figcaption>
+  <p class="shot-desc">Public tracking page where anyone can enter a complaint ID and view its current status and timeline without logging in.</p>
+</figure>
+<figure class="shot">
+  <div class="shot-box">
+    <span class="shot-ph">[Screenshot: Dark Mode Example — insert here]<small>images/screenshots/12-dark-mode.png</small></span>
+    <img src="images/screenshots/12-dark-mode.png" alt="Dark Mode Example" onerror="this.remove()">
+  </div>
+  <figcaption><b>চিত্র ৪.১২: ডার্ক মোড</b> — <b>Figure 4.12:</b> Dark Mode Example</figcaption>
+  <p class="shot-desc">The same interface in dark mode, which follows the operating system preference and can be toggled manually from the navigation bar.</p>
+</figure></div>
+<h3>Screenshot File Names</h3>
+<p class="note-sm">Saved with these names in an <code>images/screenshots/</code> folder beside this HTML file, screenshots appear in the figures automatically.</p>
+<table class="grid small files">
+  <thead><tr><th style="width:12%">Figure</th><th style="width:44%">File name</th><th>Page to open</th></tr></thead>
+  <tbody>
+    <tr><td>4.1</td><td><code>01-homepage.png</code></td><td>/</td></tr><tr><td>4.2</td><td><code>02-register.png</code></td><td>/register</td></tr><tr><td>4.3</td><td><code>03-login.png</code></td><td>/login</td></tr><tr><td>4.4</td><td><code>04-report-form.png</code></td><td>/complaints/new</td></tr><tr><td>4.5</td><td><code>05-my-complaints.png</code></td><td>/complaints/my</td></tr><tr><td>4.6</td><td><code>06-complaint-detail.png</code></td><td>/complaints/:id</td></tr><tr><td>4.7</td><td><code>07-public-map.png</code></td><td>/map</td></tr><tr><td>4.8</td><td><code>08-admin-dashboard.png</code></td><td>/admin</td></tr><tr><td>4.9</td><td><code>09-admin-manage.png</code></td><td>/admin/complaints</td></tr><tr><td>4.10</td><td><code>10-ai-chatbot.png</code></td><td>Chat button (any page)</td></tr><tr><td>4.11</td><td><code>11-track.png</code></td><td>/track</td></tr><tr><td>4.12</td><td><code>12-dark-mode.png</code></td><td>Any page, dark theme</td></tr>
+  </tbody>
+</table>
+<h3>Sample Data Used in the Screenshots</h3>
+<p class="note-sm">Demo complaints created by <code>npm run seed</code> (10 in total) keep the lists, map and charts realistic, for example:</p>
+<table class="grid small">
+  <thead><tr><th style="width:48%">Title</th><th style="width:20%">Category</th><th style="width:17%">Area</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Large pothole at Mirpur 10 roundabout</td><td>POTHOLE</td><td>Mirpur</td><td>Resolved</td></tr>
+    <tr><td>Severe waterlogging after rain at Shantinagar</td><td>WATERLOGGING</td><td>Shantinagar</td><td>In Progress</td></tr>
+    <tr><td>Overflowing sewage line in Old Dhaka</td><td>SEWAGE</td><td>Old Dhaka</td><td>In Progress</td></tr>
+    <tr><td>Broken footpath slabs near Farmgate</td><td>OTHER</td><td>Farmgate</td><td>Rejected</td></tr>
+  </tbody>
+</table></div>
+</section>
+<section class="page" id="page-18">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 18 of 20</div>
+  <div class="content">
+<h2 data-toc="4.13 How to Add the Screenshots">4.13 How to Add the Screenshots</h2>
+<div class="callout how">
+  <b>Screenshots will be captured from the running application. Steps:</b>
+  <ol>
+    <li>Run <code>npm run dev</code> on the server (after <code>npm install</code> and filling in the <code>.env</code> file).</li>
+    <li>Open <code>http://localhost:3000</code> in the browser.</li>
+    <li>Use full-screen or specific areas as needed.</li>
+    <li>On Windows: <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> to capture.</li>
+    <li>On Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>.</li>
+    <li>Save as PNG and replace each placeholder with the actual image.</li>
+  </ol>
+</div>
+<h3>Guidelines for Good Screenshots</h3>
+<ul class="tight">
+  <li><b>Window size:</b> keep the browser at 100% zoom and a width of about 1366–1440 pixels so that every figure has the same proportions.</li>
+  <li><b>Clean view:</b> hide the bookmarks bar and personal tabs; use the seeded demo data (<code>npm run seed</code>) so that lists, charts and the map are populated.</li>
+  <li><b>Correct role:</b> log in as a citizen for Figures 4.4–4.6 and as an administrator for Figures 4.8–4.9; use a private window (guest) for Figure 4.11.</li>
+  <li><b>Chatbot:</b> the chat button appears only when an AI key (<code>OPENAI_API_KEY</code> or <code>GEMINI_API_KEY</code>) is configured; describe a problem, share a location and capture the summary card.</li>
+  <li><b>Dark mode:</b> press the theme toggle in the navigation bar before capturing Figure 4.12.</li>
+  <li><b>Mobile view (optional):</b> open the browser DevTools (<kbd>F12</kbd>) and use the device toolbar to show the responsive layout.</li>
+</ul>
+<h3>Two Ways to Insert an Image</h3>
+<table class="grid small">
+  <thead><tr><th style="width:26%">Method</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Automatic (recommended)</td><td>Create the folder <code>images/screenshots/</code> beside this HTML file and save each PNG with the name listed on the previous page. Reload the page; the placeholders are replaced automatically.</td></tr>
+    <tr><td>Manual</td><td>Open the HTML file in a text editor, search for the figure (for example <code>01-homepage</code>) and change the <code>src</code> attribute of the <code>&lt;img&gt;</code> tag to your own file path.</td></tr>
+  </tbody>
+</table>
+<p class="bn">স্ক্রিনশটগুলো নির্দিষ্ট নামে <code>images/screenshots/</code> ফোল্ডারে রাখলে এই ডকুমেন্টে নিজে থেকেই বসে যাবে; এরপর Ctrl+P চেপে PDF হিসেবে সেভ করুন।</p></div>
+</section>
+<section class="page" id="page-19">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 19 of 20</div>
+  <div class="content">
+<h1 class="sec" id="s5" data-toc="5. Conclusion">5. Conclusion</h1>
+<h2 data-toc="5.1 Summary of the Work">5.1 Summary of the Work</h2>
+<p>In this project, we designed, implemented and deployed <b>City Problem Reporter</b>, a production-ready civic complaint management system. Citizens can report problems with a photo and an exact location, follow each complaint through a transparent timeline and interact with an AI assistant in their own language. Administrators manage the complete workflow from a secure dashboard with charts, filters, bulk actions, audit logs and CSV export, while the public map and tracking page keep the process open to everyone.</p>
+<h2 data-toc="5.2 Key Achievements">5.2 Key Achievements</h2>
+<ul class="tight">
+  <li>A complete, layered TypeScript code base (routes, controllers, services) with strict type checking and Zod validation.</li>
+  <li>Defence-in-depth security: bcrypt hashing, rotating JWT refresh tokens, CSRF tokens, helmet headers and rate limiting.</li>
+  <li>An AI chatbot that uses tool calling and streaming to create structured complaints from a natural conversation.</li>
+  <li>A responsive, bilingual (Bengali/English) interface with dark mode, accessible touch targets and live maps.</li>
+  <li>Continuous deployment on Vercel with a managed Supabase database and storage.</li>
+</ul>
+<h2 data-toc="5.3 Challenges and Solutions">5.3 Challenges Faced and How They Were Solved</h2>
+<table class="grid small">
+  <thead><tr><th style="width:36%">Challenge</th><th>Solution</th></tr></thead>
+  <tbody>
+    <tr><td>Large photos from mobile phones slowed down pages</td><td>Server-side compression to WebP with sharp, size limits in multer</td></tr>
+    <tr><td>Inaccurate or missing locations</td><td>Map picker with draggable marker, GPS button and reverse geocoding fallback</td></tr>
+    <tr><td>Keeping secret keys away from the browser</td><td>All Supabase and AI calls proxied through the Express server</td></tr>
+    <tr><td>AI model might invent data or submit by mistake</td><td>Tool calling with validation and a mandatory Confirm step</td></tr>
+    <tr><td>Map tiles blocked in production</td><td>Correct referrer policy and the official OpenStreetMap tile URL</td></tr>
+    <tr><td>Serverless deployment of an Express app</td><td>Single Vercel function entry with static assets served separately</td></tr>
+  </tbody>
+</table></div>
+</section>
+<section class="page" id="page-20">
+  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="ftr">Page 20 of 20</div>
+  <div class="content">
+<h2 data-toc="5.4 Learning Outcomes">5.4 Learning Outcomes</h2>
+<ul class="tight">
+  <li><b><span class="ph">[Member 1 Name]</span></b> (backend &amp; API): designing a REST API with Express and TypeScript, middleware pipelines and JWT-based authentication.</li>
+  <li><b><span class="ph">[Member 2 Name]</span></b> (database &amp; storage): relational modelling in PostgreSQL, constraints and enums, and cloud object storage with Supabase.</li>
+  <li><b><span class="ph">[Member 3 Name]</span></b> (frontend &amp; maps): responsive UI with EJS and Tailwind CSS, Leaflet maps, Chart.js and accessibility.</li>
+  <li><b><span class="ph">[Member 4 Name]</span></b> (AI, testing &amp; documentation): prompt design, tool calling, streaming with SSE, testing and technical writing.</li>
+</ul>
+<h2 data-toc="5.5 Future Enhancements">5.5 Future Enhancements</h2>
+<ul class="tight">
+  <li><b>Mobile app version:</b> native Android and iOS apps (for example with React Native) using the existing REST API.</li>
+  <li><b>Multi-language support:</b> more languages beyond Bengali and English through the existing i18n module.</li>
+  <li><b>Integration with municipal APIs:</b> automatic forwarding of complaints to the responsible city corporation department.</li>
+  <li><b>Real-time notifications:</b> SMS and e-mail alerts to citizens whenever the status of their complaint changes.</li>
+  <li><b>Advanced analytics:</b> heat-maps, resolution-time reports and predictive insights for administrators.</li>
+</ul>
+<h2 data-toc="5.6 Closing Statement">5.6 Closing Statement</h2>
+<p>City Problem Reporter shows how modern web technologies and artificial intelligence can make civic participation simple, transparent and accountable. By turning scattered complaints into structured, location-aware data, the system helps authorities act faster and helps citizens see that their voice makes a difference.</p>
+<p class="bn">পরিশেষে বলা যায়, এই প্রকল্পের মাধ্যমে আমরা একটি বাস্তবসম্মত, নিরাপদ ও ব্যবহারবান্ধব নাগরিক সেবা তৈরি করেছি, যা শহরের সমস্যা সমাধানে নাগরিক ও কর্তৃপক্ষের মধ্যে কার্যকর সেতুবন্ধন তৈরি করতে পারে।</p>
+<h3>References</h3>
+<ol class="refs">
+  <li>Express.js Documentation — https://expressjs.com</li>
+  <li>Supabase Documentation (Database &amp; Storage) — https://supabase.com/docs</li>
+  <li>OpenAI API Reference, Chat Completions &amp; Function Calling — https://platform.openai.com/docs</li>
+  <li>Leaflet Documentation and OpenStreetMap Tile Usage Policy — https://leafletjs.com · https://operations.osmfoundation.org</li>
+</ol></div>
+</section>
+</body>
+</html>
