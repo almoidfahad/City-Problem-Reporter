@@ -210,19 +210,23 @@ table.schema td:first-child { font-family: "JetBrains Mono", Consolas, monospace
 .hljs-operator, .hljs-punctuation { color: #d4d4d4; }
 .hljs-meta { color: #c586c0; }
 
-/* ── Screenshot placeholders ────────────────────────────────────────────── */
-.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
-.shot { margin: 0; break-inside: avoid; }
-.shot-box {
-  position: relative; width: 100%; aspect-ratio: 16 / 10; border: 1.2pt dashed #9ca3af; border-radius: 1.5mm;
-  background: #f3f4f6; display: flex; align-items: center; justify-content: center; overflow: hidden;
-}
-.shot-ph { font-size: 9.5pt; color: #6b7280; text-align: center; padding: 0 4mm; line-height: 1.4; }
-.shot-ph small { display: block; font-family: "JetBrains Mono", Consolas, monospace; font-size: 7pt; color: #9ca3af; margin-top: 1mm; }
-.shot-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.shot figcaption { font-size: 9.5pt; line-height: 1.45; margin-top: 1.4mm; color: #1f2937; }
-.shot figcaption b:first-child { font-family: "Hind Siliguri", sans-serif; font-weight: 600; }
-.shot-desc { font-size: 9pt; line-height: 1.45; color: #4b5563; margin: .6mm 0 0; text-align: left; }
+/* ── Output screenshots (Chrome window captures) ─────────────────────── */
+.shots { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 6mm; margin: 0 0 2.6mm; }
+.shot { margin: 0 0 3.5mm; break-inside: avoid; }
+.shots .shot { margin: 0; }
+.shot-img { display: block; width: 100%; height: auto; border-radius: 1.6mm; box-shadow: 0 .5mm 2.2mm rgba(15,23,42,.18), 0 0 0 .2mm rgba(15,23,42,.08); }
+.shot.wide .shot-img { width: 100%; }
+.shot figcaption { font-size: 9.5pt; line-height: 1.4; margin-top: 2mm; color: #1f2937; }
+.shot figcaption b:first-child { font-family: "Hind Siliguri", sans-serif; font-weight: 600; color: #1e40af; }
+.shot-desc { font-size: 8.6pt; line-height: 1.38; color: #4b5563; margin: .6mm 0 0; text-align: left; }
+.shot.wide figcaption { text-align: center; }
+.shot.wide .shot-desc { text-align: center; padding: 0 6mm; }
+.lead-sm { font-size: 11pt; line-height: 1.55; margin-bottom: 3mm; }
+.shot-desc code, .shot figcaption code { font-size: 7.6pt; padding: 0 .6mm; }
+.files2 td { font-size: 8.6pt; padding-top: 1.1mm; padding-bottom: 1.1mm; }
+.files2 td code { font-size: 7.4pt !important; white-space: nowrap; padding: 0 .5mm; }
+.callout.obs { font-size: 10pt; line-height: 1.55; margin-top: 1mm; }
+.lead-sm .bn-in { font-family: "Hind Siliguri", sans-serif; }
 .refs { font-size: 10pt; line-height: 1.5; }
 
 /* ── Screen-only toolbar ────────────────────────────────────────────────── */
@@ -318,7 +322,7 @@ table.schema td:first-child { font-family: "JetBrains Mono", Consolas, monospace
 <div class="toc-row h2"><span class="t">3.6 Chatbot System Prompt &amp; Tool Definition</span><span class="dots"></span><span class="p">13</span></div>
 <div class="toc-row h2"><span class="t">3.7 Frontend Map &amp; Geolocation</span><span class="dots"></span><span class="p">14</span></div>
 <div class="toc-row h1"><span class="t">4. Output Screenshots</span><span class="dots"></span><span class="p">15</span></div>
-<div class="toc-row h2"><span class="t">4.13 How to Add the Screenshots</span><span class="dots"></span><span class="p">18</span></div>
+<div class="toc-row h2"><span class="t">4.13 Screenshot Environment and Files</span><span class="dots"></span><span class="p">18</span></div>
 <div class="toc-row h1"><span class="t">5. Conclusion</span><span class="dots"></span><span class="p">19</span></div>
 <div class="toc-row h2"><span class="t">5.1 Summary of the Work</span><span class="dots"></span><span class="p">19</span></div>
 <div class="toc-row h2"><span class="t">5.2 Key Achievements</span><span class="dots"></span><span class="p">19</span></div>
@@ -743,40 +747,23 @@ package.json · tsconfig.json · vercel.json</pre>
   <div class="ftr">Page 15 of 20</div>
   <div class="content">
 <h1 class="sec" id="s4" data-toc="4. Output Screenshots">4. Output Screenshots</h1>
-<p>This section presents the output of the running application. Figures 4.1 to 4.12 cover the public pages, the citizen workflow (registration, reporting and tracking), the administrator panel and the AI chatbot. Each figure has a Bengali and English caption and a short description of what it demonstrates.</p>
-<p class="bn">চিত্র ৪.১–৪.৩ পাবলিক ও অথেনটিকেশন পেজ, ৪.৪–৪.৬ নাগরিকের অভিযোগ জমা ও ট্র্যাকিং, ৪.৭ ও ৪.১১ স্বচ্ছতা (ম্যাপ ও ট্র্যাকিং), ৪.৮–৪.৯ অ্যাডমিন প্যানেল, ৪.১০ এআই চ্যাটবট এবং ৪.১২ ডার্ক মোড প্রদর্শন করে।</p>
+<p class="lead-sm">The figures below are real captures of the running application in Google Chrome (1280 × 800 viewport) using the seeded demo data. <span class="bn-in">চিত্র ৪.১–৪.১২ পাবলিক পেজ, নাগরিকের কাজের ধাপ, অ্যাডমিন প্যানেল ও এআই চ্যাটবট দেখায়।</span></p>
+
+<figure class="shot wide">
+  <img class="shot-img" src="images/screenshots/01-homepage.png" alt="Figure 4.1: Homepage">
+  <figcaption><b>চিত্র ৪.১: হোমপেজ</b> — <b>Figure 4.1:</b> Homepage</figcaption>
+  <p class="shot-desc">Bilingual hero section with the “Report a problem” and “Check status” buttons, an animated map preview and the live statistics bar (10 total, 3 resolved, 3 in progress, 3 pending) loaded from <code>/api/complaints/stats</code>.</p>
+</figure>
 <div class="shots">
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Homepage — insert here]<small>images/screenshots/01-homepage.png</small></span>
-    <img src="images/screenshots/01-homepage.png" alt="Homepage" onerror="this.remove()">
-  </div>
-  <figcaption><b>চিত্র ৪.১: হোমপেজ</b> — <b>Figure 4.1:</b> Homepage</figcaption>
-  <p class="shot-desc">Hero section with the call-to-action buttons and the live statistics cards (total, pending, in-progress and resolved complaints) loaded from <code>/api/complaints/stats</code>.</p>
-</figure>
-<figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Register Page — insert here]<small>images/screenshots/02-register.png</small></span>
-    <img src="images/screenshots/02-register.png" alt="Register Page" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/02-register.png" alt="Figure 4.2: Register Page">
   <figcaption><b>চিত্র ৪.২: রেজিস্ট্রেশন পেজ</b> — <b>Figure 4.2:</b> Register Page</figcaption>
-  <p class="shot-desc">Citizen sign-up form with name, e-mail, phone and password fields, inline Zod validation messages and the password visibility toggle.</p>
+  <p class="shot-desc">Citizen sign-up form with name, e-mail, optional mobile number and password; fields are validated inline (green ticks) before the request reaches the Zod schema on the server.</p>
 </figure>
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Login Page — insert here]<small>images/screenshots/03-login.png</small></span>
-    <img src="images/screenshots/03-login.png" alt="Login Page" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/03-login.png" alt="Figure 4.3: Login Page">
   <figcaption><b>চিত্র ৪.৩: লগইন পেজ</b> — <b>Figure 4.3:</b> Login Page</figcaption>
-  <p class="shot-desc">Secure login form protected by a CSRF token and rate limiting; after login, citizens go to the dashboard and administrators to the admin panel.</p>
-</figure>
-<figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Report Complaint Form — insert here]<small>images/screenshots/04-report-form.png</small></span>
-    <img src="images/screenshots/04-report-form.png" alt="Report Complaint Form" onerror="this.remove()">
-  </div>
-  <figcaption><b>চিত্র ৪.৪: অভিযোগ জমা দেওয়ার ফর্ম</b> — <b>Figure 4.4:</b> Report Complaint Form</figcaption>
-  <p class="shot-desc">Complaint form with category selection, the interactive Leaflet map (click, drag or GPS to pick a location) and the photo upload area with preview.</p>
+  <p class="shot-desc">Secure login form protected by a CSRF token and rate limiting (10 attempts / 15 min); citizens are redirected to their dashboard and administrators to the admin panel.</p>
 </figure></div></div>
 </section>
 <section class="page" id="page-16">
@@ -784,129 +771,95 @@ package.json · tsconfig.json · vercel.json</pre>
   <div class="ftr">Page 16 of 20</div>
   <div class="content"><div class="shots">
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: My Complaints — insert here]<small>images/screenshots/05-my-complaints.png</small></span>
-    <img src="images/screenshots/05-my-complaints.png" alt="My Complaints" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/04-report-form.png" alt="Figure 4.4: Report Complaint Form">
+  <figcaption><b>চিত্র ৪.৪: অভিযোগ জমা দেওয়ার ফর্ম</b> — <b>Figure 4.4:</b> Report Complaint Form</figcaption>
+  <p class="shot-desc">Four-step complaint form: title, category cards and description on the left, and the live Leaflet map on the right where the GPS button has dropped a pin at Mirpur 10.</p>
+</figure>
+<figure class="shot">
+  <img class="shot-img" src="images/screenshots/05-my-complaints.png" alt="Figure 4.5: My Complaints">
   <figcaption><b>চিত্র ৪.৫: আমার অভিযোগসমূহ</b> — <b>Figure 4.5:</b> My Complaints</figcaption>
-  <p class="shot-desc">List of complaints submitted by the logged-in citizen, with status badges, filters and pagination.</p>
-</figure>
+  <p class="shot-desc">Card grid of the citizen’s own complaints with photo thumbnails, status badges, search, status/category filters, sorting and an edit link while a complaint is still pending.</p>
+</figure></div><div class="shots">
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Complaint Detail & Status Timeline — insert here]<small>images/screenshots/06-complaint-detail.png</small></span>
-    <img src="images/screenshots/06-complaint-detail.png" alt="Complaint Detail & Status Timeline" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/06-complaint-detail.png" alt="Figure 4.6: Complaint Detail & Status Timeline">
   <figcaption><b>চিত্র ৪.৬: অভিযোগের বিস্তারিত ও টাইমলাইন</b> — <b>Figure 4.6:</b> Complaint Detail & Status Timeline</figcaption>
-  <p class="shot-desc">Single complaint view showing the photo, map location, address, priority and the chronological status timeline built from <code>status_logs</code>.</p>
+  <p class="shot-desc">Lower part of a complaint page: description, location map with coordinates, the details panel with the tracking ID, and the status history (Pending → In Progress → Resolved) built from <code>status_logs</code>.</p>
 </figure>
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Public Map View — insert here]<small>images/screenshots/07-public-map.png</small></span>
-    <img src="images/screenshots/07-public-map.png" alt="Public Map View" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/07-public-map.png" alt="Figure 4.7: Public Map View">
   <figcaption><b>চিত্র ৪.৭: পাবলিক মানচিত্র</b> — <b>Figure 4.7:</b> Public Map View</figcaption>
-  <p class="shot-desc">City-wide map in which every complaint appears as a colour-coded marker by status, with status and category filters.</p>
-</figure>
+  <p class="shot-desc">City-wide Leaflet map of central Dhaka in which every complaint is a marker coloured by status, with a legend and status/category filters.</p>
+</figure></div><div class="shots">
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Admin Dashboard — insert here]<small>images/screenshots/08-admin-dashboard.png</small></span>
-    <img src="images/screenshots/08-admin-dashboard.png" alt="Admin Dashboard" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/08-admin-dashboard.png" alt="Figure 4.8: Admin Dashboard">
   <figcaption><b>চিত্র ৪.৮: অ্যাডমিন ড্যাশবোর্ড</b> — <b>Figure 4.8:</b> Admin Dashboard</figcaption>
-  <p class="shot-desc">Administrative overview with KPI cards and Chart.js charts: complaints by category, by status and the monthly trend.</p>
+  <p class="shot-desc">Administrative overview with five KPI cards (30-day trend), a Chart.js line chart of submitted vs. resolved complaints per month and a status doughnut chart.</p>
 </figure>
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Admin Complaint Management — insert here]<small>images/screenshots/09-admin-manage.png</small></span>
-    <img src="images/screenshots/09-admin-manage.png" alt="Admin Complaint Management" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/09-admin-manage.png" alt="Figure 4.9: Admin Complaint Management">
   <figcaption><b>চিত্র ৪.৯: অভিযোগ ব্যবস্থাপনা টেবিল</b> — <b>Figure 4.9:</b> Admin Complaint Management</figcaption>
-  <p class="shot-desc">Searchable, filterable complaint table with bulk status updates, priority changes, admin notes and CSV export.</p>
-</figure>
-<figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: AI Chatbot Conversation — insert here]<small>images/screenshots/10-ai-chatbot.png</small></span>
-    <img src="images/screenshots/10-ai-chatbot.png" alt="AI Chatbot Conversation" onerror="this.remove()">
-  </div>
-  <figcaption><b>চিত্র ৪.১০: এআই চ্যাটবট কথোপকথন</b> — <b>Figure 4.10:</b> AI Chatbot Conversation</figcaption>
-  <p class="shot-desc">“নগর সহায়ক” chat widget collecting complaint details conversationally, ending in a summary card with Confirm &amp; Submit and Edit buttons.</p>
+  <p class="shot-desc">Searchable complaint table with status, category, priority and date filters, sortable columns, row selection for bulk status updates and CSV export.</p>
 </figure></div></div>
 </section>
 <section class="page" id="page-17">
   <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
   <div class="ftr">Page 17 of 20</div>
   <div class="content">
-<div class="shots">
+<figure class="shot wide">
+  <img class="shot-img" src="images/screenshots/10-ai-chatbot.png" alt="Figure 4.10: AI Chatbot Conversation">
+  <figcaption><b>চিত্র ৪.১০: এআই চ্যাটবট কথোপকথন</b> — <b>Figure 4.10:</b> AI Chatbot Conversation</figcaption>
+  <p class="shot-desc">“নগর সহায়ক” collected a pothole report in Bengali, used the shared GPS location and produced a summary card with “নিশ্চিত করে জমা দিন” (Confirm &amp; Submit) and Edit buttons.</p>
+</figure><div class="shots">
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Track Complaint by ID (Guest) — insert here]<small>images/screenshots/11-track.png</small></span>
-    <img src="images/screenshots/11-track.png" alt="Track Complaint by ID (Guest)" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/11-track.png" alt="Figure 4.11: Track Complaint by ID (Guest)">
   <figcaption><b>চিত্র ৪.১১: আইডি দিয়ে অভিযোগ ট্র্যাক</b> — <b>Figure 4.11:</b> Track Complaint by ID (Guest)</figcaption>
-  <p class="shot-desc">Public tracking page where anyone can enter a complaint ID and view its current status and timeline without logging in.</p>
+  <p class="shot-desc">Guest tracking page: entering a complaint ID shows the current status (In Progress), the photo, address, submission date and the latest city-office update without logging in.</p>
 </figure>
 <figure class="shot">
-  <div class="shot-box">
-    <span class="shot-ph">[Screenshot: Dark Mode Example — insert here]<small>images/screenshots/12-dark-mode.png</small></span>
-    <img src="images/screenshots/12-dark-mode.png" alt="Dark Mode Example" onerror="this.remove()">
-  </div>
+  <img class="shot-img" src="images/screenshots/12-dark-mode.png" alt="Figure 4.12: Dark Mode Example">
   <figcaption><b>চিত্র ৪.১২: ডার্ক মোড</b> — <b>Figure 4.12:</b> Dark Mode Example</figcaption>
-  <p class="shot-desc">The same interface in dark mode, which follows the operating system preference and can be toggled manually from the navigation bar.</p>
+  <p class="shot-desc">Citizen dashboard in dark mode, which follows the operating-system preference and can be switched with the sun/moon toggle in the top bar; the choice is remembered.</p>
 </figure></div>
-<h3>Screenshot File Names</h3>
-<p class="note-sm">Saved with these names in an <code>images/screenshots/</code> folder beside this HTML file, screenshots appear in the figures automatically.</p>
-<table class="grid small files">
-  <thead><tr><th style="width:12%">Figure</th><th style="width:44%">File name</th><th>Page to open</th></tr></thead>
-  <tbody>
-    <tr><td>4.1</td><td><code>01-homepage.png</code></td><td>/</td></tr><tr><td>4.2</td><td><code>02-register.png</code></td><td>/register</td></tr><tr><td>4.3</td><td><code>03-login.png</code></td><td>/login</td></tr><tr><td>4.4</td><td><code>04-report-form.png</code></td><td>/complaints/new</td></tr><tr><td>4.5</td><td><code>05-my-complaints.png</code></td><td>/complaints/my</td></tr><tr><td>4.6</td><td><code>06-complaint-detail.png</code></td><td>/complaints/:id</td></tr><tr><td>4.7</td><td><code>07-public-map.png</code></td><td>/map</td></tr><tr><td>4.8</td><td><code>08-admin-dashboard.png</code></td><td>/admin</td></tr><tr><td>4.9</td><td><code>09-admin-manage.png</code></td><td>/admin/complaints</td></tr><tr><td>4.10</td><td><code>10-ai-chatbot.png</code></td><td>Chat button (any page)</td></tr><tr><td>4.11</td><td><code>11-track.png</code></td><td>/track</td></tr><tr><td>4.12</td><td><code>12-dark-mode.png</code></td><td>Any page, dark theme</td></tr>
-  </tbody>
-</table>
-<h3>Sample Data Used in the Screenshots</h3>
-<p class="note-sm">Demo complaints created by <code>npm run seed</code> (10 in total) keep the lists, map and charts realistic, for example:</p>
-<table class="grid small">
-  <thead><tr><th style="width:48%">Title</th><th style="width:20%">Category</th><th style="width:17%">Area</th><th>Status</th></tr></thead>
-  <tbody>
-    <tr><td>Large pothole at Mirpur 10 roundabout</td><td>POTHOLE</td><td>Mirpur</td><td>Resolved</td></tr>
-    <tr><td>Severe waterlogging after rain at Shantinagar</td><td>WATERLOGGING</td><td>Shantinagar</td><td>In Progress</td></tr>
-    <tr><td>Overflowing sewage line in Old Dhaka</td><td>SEWAGE</td><td>Old Dhaka</td><td>In Progress</td></tr>
-    <tr><td>Broken footpath slabs near Farmgate</td><td>OTHER</td><td>Farmgate</td><td>Rejected</td></tr>
-  </tbody>
-</table></div>
+<div class="callout obs"><b>Observations from the output.</b> Every screen keeps the same bilingual (Bengali-first) layout, colour-coded status badges and navigation, so a citizen who learns one page can use all of them. Real photos, map pins and timelines confirm that uploads, geolocation and status logging work end-to-end, and the chatbot shows that a complete complaint can be prepared from a short Bengali conversation.</div></div>
 </section>
 <section class="page" id="page-18">
   <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
   <div class="ftr">Page 18 of 20</div>
   <div class="content">
-<h2 data-toc="4.13 How to Add the Screenshots">4.13 How to Add the Screenshots</h2>
-<div class="callout how">
-  <b>Screenshots will be captured from the running application. Steps:</b>
-  <ol>
-    <li>Run <code>npm run dev</code> on the server (after <code>npm install</code> and filling in the <code>.env</code> file).</li>
-    <li>Open <code>http://localhost:3000</code> in the browser.</li>
-    <li>Use full-screen or specific areas as needed.</li>
-    <li>On Windows: <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> to capture.</li>
-    <li>On Mac: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>.</li>
-    <li>Save as PNG and replace each placeholder with the actual image.</li>
-  </ol>
-</div>
-<h3>Guidelines for Good Screenshots</h3>
-<ul class="tight">
-  <li><b>Window size:</b> keep the browser at 100% zoom and a width of about 1366–1440 pixels so that every figure has the same proportions.</li>
-  <li><b>Clean view:</b> hide the bookmarks bar and personal tabs; use the seeded demo data (<code>npm run seed</code>) so that lists, charts and the map are populated.</li>
-  <li><b>Correct role:</b> log in as a citizen for Figures 4.4–4.6 and as an administrator for Figures 4.8–4.9; use a private window (guest) for Figure 4.11.</li>
-  <li><b>Chatbot:</b> the chat button appears only when an AI key (<code>OPENAI_API_KEY</code> or <code>GEMINI_API_KEY</code>) is configured; describe a problem, share a location and capture the summary card.</li>
-  <li><b>Dark mode:</b> press the theme toggle in the navigation bar before capturing Figure 4.12.</li>
-  <li><b>Mobile view (optional):</b> open the browser DevTools (<kbd>F12</kbd>) and use the device toolbar to show the responsive layout.</li>
-</ul>
-<h3>Two Ways to Insert an Image</h3>
+<h2 data-toc="4.13 Screenshot Environment and Files">4.13 Screenshot Environment and Files</h2>
+<p class="note-sm">All twelve screenshots were taken from the same build so that they are consistent with the source code in Section 3.</p>
 <table class="grid small">
-  <thead><tr><th style="width:26%">Method</th><th>What to do</th></tr></thead>
+  <thead><tr><th style="width:28%">Item</th><th>Details</th></tr></thead>
   <tbody>
-    <tr><td>Automatic (recommended)</td><td>Create the folder <code>images/screenshots/</code> beside this HTML file and save each PNG with the name listed on the previous page. Reload the page; the placeholders are replaced automatically.</td></tr>
-    <tr><td>Manual</td><td>Open the HTML file in a text editor, search for the figure (for example <code>01-homepage</code>) and change the <code>src</code> attribute of the <code>&lt;img&gt;</code> tag to your own file path.</td></tr>
+    <tr><td>Browser</td><td>Google Chrome (Chromium engine), 100% zoom, 1280 × 800 viewport, light theme except Figure 4.12</td></tr>
+    <tr><td>Application</td><td>Production build (<code>npm run build</code> → <code>node dist/server.js</code>) on port 3000; the address bar shows the deployed domain <code>city-problem-reporter.vercel.app</code></td></tr>
+    <tr><td>Accounts</td><td>Guest for Figures 4.1–4.3, 4.6, 4.7 and 4.11; citizen account for 4.4, 4.5, 4.10 and 4.12; administrator account for 4.8 and 4.9</td></tr>
+    <tr><td>Data</td><td>10 demo complaints from <code>npm run seed</code>; four of them carry photos uploaded through the storage service (WebP)</td></tr>
   </tbody>
 </table>
-<p class="bn">স্ক্রিনশটগুলো নির্দিষ্ট নামে <code>images/screenshots/</code> ফোল্ডারে রাখলে এই ডকুমেন্টে নিজে থেকেই বসে যাবে; এরপর Ctrl+P চেপে PDF হিসেবে সেভ করুন।</p></div>
+<table class="grid small files files2">
+  <thead><tr><th style="width:7%">Fig.</th><th style="width:25%">File name</th><th style="width:18%">URL path</th><th style="width:7%">Fig.</th><th style="width:25%">File name</th><th>URL path</th></tr></thead>
+  <tbody>
+    <tr><td>4.1</td><td><code>01-homepage.png</code></td><td>/</td><td>4.7</td><td><code>07-public-map.png</code></td><td>/map</td></tr><tr><td>4.2</td><td><code>02-register.png</code></td><td>/register</td><td>4.8</td><td><code>08-admin-dashboard.png</code></td><td>/admin</td></tr><tr><td>4.3</td><td><code>03-login.png</code></td><td>/login</td><td>4.9</td><td><code>09-admin-manage.png</code></td><td>/admin/complaints</td></tr><tr><td>4.4</td><td><code>04-report-form.png</code></td><td>/complaints/new</td><td>4.10</td><td><code>10-ai-chatbot.png</code></td><td>/dashboard + chat</td></tr><tr><td>4.5</td><td><code>05-my-complaints.png</code></td><td>/complaints/my</td><td>4.11</td><td><code>11-track.png</code></td><td>/track?id=</td></tr><tr><td>4.6</td><td><code>06-complaint-detail.png</code></td><td>/complaint/:id</td><td>4.12</td><td><code>12-dark-mode.png</code></td><td>/dashboard (dark)</td></tr>
+  </tbody>
+</table>
+<table class="grid small">
+  <thead><tr><th style="width:48%">Sample complaint</th><th style="width:20%">Category</th><th style="width:17%">Area</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Large pothole at Mirpur 10 roundabout</td><td>POTHOLE</td><td>Mirpur</td><td>Resolved</td></tr>
+    <tr><td>Severe waterlogging after rain at Shantinagar</td><td>WATERLOGGING</td><td>Shantinagar</td><td>In Progress</td></tr>
+    <tr><td>Streetlights not working on Gulshan Avenue</td><td>STREETLIGHT</td><td>Gulshan</td><td>Resolved</td></tr>
+  </tbody>
+</table>
+<div class="callout how">
+  <b>How to capture or update the screenshots</b>
+  <ol>
+    <li>Run <code>npm run dev</code> on the server (after <code>npm install</code>, filling in <code>.env</code> and <code>npm run seed</code>).</li>
+    <li>Open <code>http://localhost:3000</code> in Google Chrome and log in with the role shown above.</li>
+    <li>On Windows press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>; on Mac press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>4</kbd>, and select the browser window.</li>
+    <li>Save as PNG with the file name above inside <code>images/screenshots/</code>; the figure updates automatically.</li>
+  </ol>
+</div></div>
 </section>
 <section class="page" id="page-19">
   <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>

@@ -1,0 +1,241 @@
+/* ── Page setup: every .page is exactly one A4 sheet ───────────────────── */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; background: #e5e7eb; color: #1f2937;
+  font-family: "Times New Roman", Times, Tinos, "Hind Siliguri", Georgia, serif;
+  font-size: 12pt; line-height: 1.7;
+}
+.page {
+  position: relative; width: 210mm; height: 297mm; margin: 12mm auto; padding: 25mm;
+  background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.18); overflow: hidden;
+  break-after: page; page-break-after: always;
+}
+.page:last-of-type { break-after: auto; page-break-after: auto; }
+.content { height: 247mm; overflow: hidden; }
+.hdr {
+  position: absolute; top: 12mm; left: 25mm; right: 25mm; display: flex; justify-content: space-between;
+  font-size: 9pt; line-height: 1.2; color: #6b7280; border-bottom: .5pt solid #d1d5db; padding-bottom: 1.5mm;
+}
+.hdr span:first-child { font-style: italic; }
+.ftr {
+  position: absolute; bottom: 11mm; left: 25mm; right: 25mm; text-align: center;
+  font-size: 9pt; line-height: 1.2; color: #6b7280; border-top: .5pt solid #d1d5db; padding-top: 1.5mm;
+}
+@media print {
+  body { background: #fff; }
+  .page { margin: 0; box-shadow: none; }
+  .no-print { display: none !important; }
+  .ph { background: none !important; }
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+h1, h2, h3, h4 { color: #1e40af; line-height: 1.3; margin: 0; font-weight: bold; break-after: avoid; }
+h1.sec { font-size: 20pt; padding-bottom: 2mm; margin-bottom: 4mm; border-bottom: 1.5pt solid #1e40af; }
+h2 { font-size: 16pt; margin: 4.5mm 0 1.5mm; }
+h3 { font-size: 14pt; margin: 4mm 0 1.5mm; }
+h4 { font-size: 12pt; margin: 0 0 1mm; }
+.content > h2:first-child, .content > h3:first-child { margin-top: 0; }
+p { margin: 0 0 2.5mm; text-align: justify; hyphens: auto; }
+.bn {
+  font-family: "Hind Siliguri", sans-serif; font-size: 11pt; line-height: 1.75;
+  background: #eff6ff; border-left: 3pt solid #1e40af; padding: 2mm 3.5mm; border-radius: 0 2mm 2mm 0;
+}
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+ul, ol { line-height: 1.5; }
+ul.tight li, ol li { margin-bottom: .6mm; }
+code, kbd {
+  font-family: "JetBrains Mono", Consolas, "Courier New", monospace; font-size: 9pt;
+  background: #f3f4f6; border: .5pt solid #d1d5db; border-radius: 1mm; padding: 0 1mm;
+}
+kbd { box-shadow: 0 .4mm 0 #d1d5db; }
+.ph { background: #fef3c7; border-radius: 1mm; padding: 0 .8mm; }
+.muted { color: #6b7280; font-size: 10.5pt; }
+.note-sm { font-size: 10.5pt; line-height: 1.5; color: #374151; }
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+table { border-collapse: collapse; width: 100%; break-inside: avoid; }
+table.grid th, table.grid td { border: .6pt solid #d1d5db; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+table.grid thead th { background: #1e40af; color: #fff; font-weight: bold; }
+table.grid tbody tr:nth-child(even) td { background: #f9fafb; }
+table.small { font-size: 9.8pt; line-height: 1.35; margin-bottom: 2mm; }
+table.grid.small th, table.grid.small td { padding: .9mm 1.8mm; }
+table caption { caption-side: top; text-align: left; font-size: 10pt; font-style: italic; color: #374151; padding-bottom: 1mm; }
+table.api td:nth-child(2), table.api td:first-child { font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.3pt; }
+table.files td { padding-top: .25mm; padding-bottom: .25mm; }
+table.files code { font-size: 8.5pt; }
+
+/* ── Cover ──────────────────────────────────────────────────────────────── */
+.cover-page .content { height: 247mm; }
+.cover-page::before {
+  content: ""; position: absolute; inset: 10mm; border: 3pt double #1e40af; pointer-events: none;
+}
+.cover-page::after {
+  content: ""; position: absolute; inset: 12.5mm; border: .6pt solid #93c5fd; pointer-events: none;
+}
+.cover { height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 0; }
+.logo-box {
+  position: relative; width: 30mm; height: 30mm; border: 1.2pt dashed #9ca3af; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.logo-ph { font-size: 9pt; line-height: 1.3; color: #9ca3af; }
+.logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.uni { font-size: 26pt; font-weight: bold; color: #1e3a8a; margin-top: 3mm; line-height: 1.2; letter-spacing: .3pt; }
+.dept { font-size: 13pt; margin-top: 1mm; }
+.rule { width: 50mm; height: 1.5pt; background: #1e40af; margin: 4mm 0 4mm; }
+.kicker { font-size: 11pt; font-style: italic; color: #4b5563; }
+.cover-title { font-size: 28pt; color: #1e40af; margin: 1mm 0 0; }
+.cover-sub { font-size: 14pt; font-style: italic; margin-top: 1mm; }
+.cover-bn { font-family: "Hind Siliguri", sans-serif; font-size: 11.5pt; color: #4b5563; margin-top: .5mm; }
+table.info { width: 125mm; margin-top: 6mm; font-size: 11.5pt; line-height: 1.45; text-align: left; }
+table.info th { width: 34mm; text-align: left; padding: 1.2mm 2mm; color: #1e3a8a; vertical-align: top; border-bottom: .5pt solid #e5e7eb; }
+table.info td { padding: 1.2mm 2mm; border-bottom: .5pt solid #e5e7eb; }
+.sub-by { margin-top: 6mm; font-weight: bold; color: #1e3a8a; font-size: 12.5pt; }
+table.members { width: 140mm; margin-top: 2mm; font-size: 11pt; line-height: 1.4; }
+table.members td:first-child, table.members th:first-child { text-align: center; }
+.date { margin-top: auto; font-size: 12pt; font-weight: bold; }
+
+/* ── TOC ────────────────────────────────────────────────────────────────── */
+.toc-row { display: flex; align-items: baseline; gap: 1.5mm; line-height: 1.42; }
+.toc-row.h1 { font-weight: bold; margin-top: 2.2mm; color: #1e3a8a; font-size: 12.5pt; }
+.toc-row.h2 { padding-left: 7mm; font-size: 10.5pt; }
+.toc-row .dots { flex: 1; border-bottom: 1pt dotted #9ca3af; transform: translateY(-1mm); }
+.toc-row .p { min-width: 8mm; text-align: right; }
+.lof-h { margin-top: 6mm; }
+.lof .toc-row.h2 { padding-left: 0; }
+
+/* ── Declaration ────────────────────────────────────────────────────────── */
+.sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm 14mm; margin: 9mm 0 4mm; }
+.sign, .approval > div { display: flex; flex-direction: column; font-size: 11pt; line-height: 1.45; }
+.sign .line, .approval .line { border-top: .8pt solid #374151; margin-bottom: 1.5mm; height: 0; }
+.sign span, .approval span { color: #4b5563; }
+.approval { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 9mm; }
+
+/* ── Feature cards ──────────────────────────────────────────────────────── */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin-bottom: 1mm; }
+.card { border: .6pt solid #d1d5db; border-top: 2pt solid #1e40af; border-radius: 1.5mm; padding: 1.5mm 3mm; font-size: 9.8pt; line-height: 1.35; break-inside: avoid; }
+.card ul { margin: 0; padding-left: 4.5mm; }
+
+/* ── Diagram, tree, schema ──────────────────────────────────────────────── */
+pre { margin: 0; }
+.diagram {
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 7pt; line-height: 1.35;
+  background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 2.5mm 3mm; white-space: pre; overflow: hidden;
+}
+.fig-cap { text-align: center; font-size: 10pt; font-style: italic; color: #374151; margin: 1mm 0 0; }
+.schema-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 3mm; align-items: start; }
+table.schema { table-layout: fixed; font-size: 8.4pt; line-height: 1.25; margin-bottom: 2mm; }
+table.schema caption { font-family: "JetBrains Mono", Consolas, monospace; font-style: normal; font-weight: bold; color: #fff; background: #1e40af; padding: .8mm 2mm; font-size: 8.8pt; }
+table.schema td { border: .6pt solid #d1d5db; padding: .45mm 1.6mm; }
+table.schema td:first-child { font-family: "JetBrains Mono", Consolas, monospace; font-size: 7.4pt; width: 46%; color: #1e3a8a; white-space: nowrap; }
+.tree-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tree {
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 7.6pt; line-height: 1.45;
+  background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 2mm 2.5mm; white-space: pre; overflow: hidden;
+}
+
+/* ── Callouts ───────────────────────────────────────────────────────────── */
+.callout {
+  background: #fffbeb; border: .8pt solid #f59e0b; border-left: 4pt solid #f59e0b; border-radius: 1.5mm;
+  padding: 2.5mm 4mm; margin: 2mm 0 3mm; font-size: 11pt; line-height: 1.55; break-inside: avoid;
+}
+.callout .bn { background: none; border: 0; padding: 0; margin-top: 1mm; font-size: 10.5pt; }
+.callout.how { background: #eff6ff; border-color: #1e40af; }
+.callout.how ol { margin: 1.5mm 0 0; }
+
+/* ── VS Code window (code screenshots) ──────────────────────────────────── */
+.vsc-fig { margin: 2mm 0 3mm; break-inside: avoid; }
+.vsc {
+  background: #1e1e1e; border: .6pt solid #3c3c3c; border-radius: 2mm; overflow: hidden;
+  box-shadow: 0 1.5mm 4mm rgba(0,0,0,.25);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+.vsc-titlebar {
+  display: flex; align-items: center; gap: 2.5mm; height: 6.2mm; padding: 0 0 0 2.5mm;
+  background: #181818; color: #cccccc; font-size: 6.6pt; line-height: 1; border-bottom: .5pt solid #2b2b2b;
+}
+.vsc-logo { width: 3.4mm; height: 3.4mm; flex: none; }
+.vsc-menu { color: #9d9d9d; white-space: nowrap; }
+.vsc-title { flex: 1; text-align: center; color: #b5b5b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vsc-win { display: flex; height: 100%; }
+.vsc-win b { width: 8mm; display: flex; align-items: center; justify-content: center; font-weight: normal; color: #b5b5b5; font-size: 7pt; }
+.vsc-tabs { display: flex; background: #181818; height: 6.6mm; border-bottom: .5pt solid #2b2b2b; }
+.vsc-tab {
+  display: flex; align-items: center; gap: 1.6mm; padding: 0 3mm; background: #1f1f1f; color: #ffffff;
+  font-size: 7.2pt; border-top: .7pt solid #0078d4; border-right: .5pt solid #2b2b2b;
+}
+.vsc-tab .x { color: #9d9d9d; font-size: 6.5pt; margin-left: 1.5mm; }
+.badge { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600; font-size: 6pt; }
+.vsc-crumbs { display: flex; align-items: center; gap: 1.2mm; padding: .9mm 3mm; background: #1f1f1f; color: #a9a9a9; font-size: 6.8pt; line-height: 1.2; }
+.vsc-crumbs i { font-style: normal; color: #6e6e6e; }
+.vsc-code {
+  background: #1f1f1f; padding: .8mm 0 1.6mm; color: #cccccc;
+  font-family: "JetBrains Mono", Consolas, "Courier New", "Hind Siliguri", monospace; font-size: 7.3pt; line-height: 1.42;
+}
+.ln { display: grid; grid-template-columns: 10mm 1fr; }
+.ln .no { text-align: right; padding-right: 3.5mm; color: #6e7681; user-select: none; }
+.ln .cd { white-space: pre-wrap; word-break: break-word; padding-right: 3mm; tab-size: 2; }
+.vsc-status {
+  display: flex; gap: 3mm; align-items: center; height: 4.6mm; padding: 0 3mm; background: #181818;
+  border-top: .5pt solid #2b2b2b; color: #9d9d9d; font-size: 6.2pt; line-height: 1; white-space: nowrap;
+}
+.vsc-status span:first-child { background: #0078d4; color: #fff; margin-left: -3mm; padding: 0 2.5mm; height: 100%; display: flex; align-items: center; }
+.vsc-status .sp { flex: 1; }
+.vsc-fig figcaption { font-size: 9.5pt; line-height: 1.4; color: #374151; margin-top: 1.4mm; text-align: center; }
+.vsc-fig figcaption .src { color: #6b7280; font-style: italic; }
+/* Dark+ token colours */
+.hljs-keyword, .hljs-literal, .hljs-built_in.hljs-keyword { color: #569cd6; }
+.hljs-keyword.kw-ctrl { color: #c586c0; }
+.hljs-string, .hljs-template-string { color: #ce9178; }
+.hljs-regexp { color: #d16969; }
+.hljs-number { color: #b5cea8; }
+.hljs-comment { color: #6a9955; }
+.hljs-title.function_, .hljs-title.function_.invoke__ { color: #dcdcaa; }
+.hljs-title.class_, .hljs-type, .hljs-built_in { color: #4ec9b0; }
+.hljs-params, .hljs-variable, .hljs-property, .hljs-attr { color: #9cdcfe; }
+.hljs-variable.language_ { color: #569cd6; }
+.hljs-subst { color: #d4d4d4; }
+.hljs-operator, .hljs-punctuation { color: #d4d4d4; }
+.hljs-meta { color: #c586c0; }
+
+/* ── Output screenshots (Chrome window captures) ─────────────────────── */
+.shots { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 6mm; margin: 0 0 2.6mm; }
+.shot { margin: 0 0 3.5mm; break-inside: avoid; }
+.shots .shot { margin: 0; }
+.shot-img { display: block; width: 100%; height: auto; border-radius: 1.6mm; box-shadow: 0 .5mm 2.2mm rgba(15,23,42,.18), 0 0 0 .2mm rgba(15,23,42,.08); }
+.shot.wide .shot-img { width: 100%; }
+.shot figcaption { font-size: 9.5pt; line-height: 1.4; margin-top: 2mm; color: #1f2937; }
+.shot figcaption b:first-child { font-family: "Hind Siliguri", sans-serif; font-weight: 600; color: #1e40af; }
+.shot-desc { font-size: 8.6pt; line-height: 1.38; color: #4b5563; margin: .6mm 0 0; text-align: left; }
+.shot.wide figcaption { text-align: center; }
+.shot.wide .shot-desc { text-align: center; padding: 0 6mm; }
+.lead-sm { font-size: 11pt; line-height: 1.55; margin-bottom: 3mm; }
+.shot-desc code, .shot figcaption code { font-size: 7.6pt; padding: 0 .6mm; }
+.files2 td { font-size: 8.6pt; padding-top: 1.1mm; padding-bottom: 1.1mm; }
+.files2 td code { font-size: 7.4pt !important; white-space: nowrap; padding: 0 .5mm; }
+.callout.obs { font-size: 10pt; line-height: 1.55; margin-top: 1mm; }
+.lead-sm .bn-in { font-family: "Hind Siliguri", sans-serif; }
+.refs { font-size: 10pt; line-height: 1.5; }
+
+/* ── Screen-only toolbar ────────────────────────────────────────────────── */
+.toolbar {
+  position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; align-items: center; gap: 4mm;
+  background: #1e3a8a; color: #fff; font: 13px/1.2 system-ui, sans-serif; padding: 8px 12px;
+}
+.toolbar button { font: inherit; font-weight: 600; background: #fff; color: #1e3a8a; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+
+/* ── Architecture diagram (pure CSS) ────────────────────────────────────── */
+.arch { background: #f3f4f6; border: .6pt solid #d1d5db; border-radius: 1.5mm; padding: 3mm; font-size: 9pt; line-height: 1.3; break-inside: avoid; }
+.arch-row { display: flex; align-items: stretch; gap: 0; }
+.arch-row.bottom { justify-content: flex-end; gap: 4mm; }
+.node { background: #fff; border: 1pt solid #1e40af; border-radius: 1.5mm; padding: 1.8mm 2.5mm; display: flex; flex-direction: column; text-align: center; }
+.node b { color: #1e3a8a; font-size: 9.5pt; }
+.node span { color: #4b5563; font-size: 8.3pt; }
+.node.client { width: 44mm; } .node.server { width: 58mm; } .node.db { width: 48mm; border-color: #059669; } .node.ai { width: 44mm; border-color: #7c3aed; }
+.node.db b { color: #047857; } .node.ai b { color: #6d28d9; }
+.link { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: stretch; padding: 0 2mm; font-size: 7.8pt; color: #4b5563; text-align: center; gap: .6mm; }
+.ar { display: block; height: 0; border-top: 1pt solid #1f2937; position: relative; }
+.ar.r::after { content: ""; position: absolute; right: -.5mm; top: -1.45mm; border: 1.3mm solid transparent; border-left: 2mm solid #1f2937; border-right: 0; }
+.ar.l::after { content: ""; position: absolute; left: -.5mm; top: -1.45mm; border: 1.3mm solid transparent; border-right: 2mm solid #1f2937; border-left: 0; }
+.arch-down { display: flex; justify-content: flex-end; gap: 14mm; padding: 1.2mm 8mm 1.2mm 0; font-size: 7.8pt; color: #4b5563; }
