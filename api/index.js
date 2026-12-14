@@ -63,7 +63,7 @@ function configErrorPage(issues) {
     : '';
   return `<!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Configuration required · City Problem Reporter</title>
+<meta name="robots" content="noindex"><title>Configuration required · Nagar Sheba</title>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif;background:#f8fafc;color:#0f172a;line-height:1.6}
   main{max-width:680px;margin:48px auto;padding:28px;background:#fff;border:1px solid #e2e8f0;border-radius:16px}

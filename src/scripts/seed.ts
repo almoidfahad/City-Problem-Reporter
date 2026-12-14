@@ -324,7 +324,7 @@ async function seedComplaints(ids: Record<SeedUser['key'], string>) {
 }
 
 async function main() {
-  console.log(`\n🌱 Seeding City Problem Reporter (${env.NODE_ENV})${RESET ? ' — RESET mode' : ''}\n`);
+  console.log(`\n🌱 Seeding Nagar Sheba (${env.NODE_ENV})${RESET ? ' — RESET mode' : ''}\n`);
 
   console.log('Storage buckets');
   await ensureBuckets();

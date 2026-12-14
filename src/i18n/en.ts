@@ -3,8 +3,8 @@
  * Keys must match src/i18n/bn.ts.
  */
 export const en: Record<string, string> = {
-  'app.name': 'City Problem Reporter',
-  'app.short': 'City Reporter',
+  'app.name': 'Nagar Sheba',
+  'app.short': 'Nagar Sheba',
   'app.tagline': 'Your city, your voice',
   'app.description': 'Report potholes, garbage, waterlogging or broken streetlights with a photo and location — and follow the fix.',
 

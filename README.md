@@ -1,4 +1,6 @@
-# 🏙️ City Problem Reporter · নাগরিক অভিযোগ
+# 🏙️ Nagar Sheba · নগর সেবা
+
+> City problem reporting & civic complaint management — *formerly “City Problem Reporter”*.
 
 A production-ready civic complaint platform. Citizens report potholes, garbage,
 waterlogging, broken streetlights and sewage problems with a **photo and an exact

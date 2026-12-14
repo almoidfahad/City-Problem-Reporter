@@ -1,7 +1,7 @@
 {
   "name": "city-problem-reporter",
   "version": "1.0.0",
-  "description": "City Problem Reporter — civic complaint management system (Express + TypeScript + Supabase + EJS)",
+  "description": "Nagar Sheba (নগর সেবা) — civic complaint management system (Express + TypeScript + Supabase + EJS)",
   "main": "dist/server.js",
   "scripts": {
     "dev": "nodemon",

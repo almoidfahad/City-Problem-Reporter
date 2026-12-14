@@ -1,5 +1,5 @@
 /**
- * City Problem Reporter — shared client runtime (loaded on every page).
+ * Nagar Sheba — shared client runtime (loaded on every page).
  *
  * Exposes a small global `CPR` namespace used by the page scripts:
  *   CPR.t(key, vars)              translate using the dictionary embedded in #i18n-data

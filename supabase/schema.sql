@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
---  City Problem Reporter — Supabase / PostgreSQL schema
+--  Nagar Sheba (City Problem Reporter) — Supabase / PostgreSQL schema
 --  Run this whole file in Supabase Dashboard → SQL Editor → "New query" → Run.
 --  The script is idempotent: running it again will not fail or drop data.
 -- ════════════════════════════════════════════════════════════════════════════

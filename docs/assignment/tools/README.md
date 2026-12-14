@@ -1,6 +1,6 @@
 # Assignment build tools
 
-Scripts used to produce `City-Problem-Reporter-Assignment.html`, the preview PDF,
+Scripts used to produce `Nagar-Sheba-Assignment.html`, the preview PDF,
 the VS Code-style code figures and the Chrome-framed output screenshots.
 They were run from a scratch folder (`/tmp/asg`) with these npm packages installed:
 `puppeteer-core @sparticuz/chromium highlight.js tailwindcss@3 leaflet@1.9.4 chart.js@4.4.7

@@ -33,7 +33,7 @@ const envSchema = z.object({
   CSP_FRAME_ANCESTORS: z.string().default("'self'"),
 
   NOMINATIM_URL: z.string().url().default('https://nominatim.openstreetmap.org'),
-  NOMINATIM_USER_AGENT: z.string().default('CityProblemReporter/1.0'),
+  NOMINATIM_USER_AGENT: z.string().default('NagarSheba/1.0'),
 
   // AI complaint assistant (optional — the chat widget is hidden when no key is set)
   OPENAI_API_KEY: z.string().optional().default(''),

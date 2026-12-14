@@ -3,8 +3,8 @@
  * Placeholders use {name} syntax.
  */
 export const bn: Record<string, string> = {
-  'app.name': 'নগর সমস্যা রিপোর্টার',
-  'app.short': 'নগর রিপোর্টার',
+  'app.name': 'নগর সেবা',
+  'app.short': 'নগর সেবা',
   'app.tagline': 'আপনার শহর, আপনার কণ্ঠস্বর',
   'app.description': 'গর্ত, আবর্জনা, জলাবদ্ধতা বা নষ্ট সড়কবাতি — ছবি ও লোকেশনসহ অভিযোগ করুন এবং সমাধানের অগ্রগতি দেখুন।',
 

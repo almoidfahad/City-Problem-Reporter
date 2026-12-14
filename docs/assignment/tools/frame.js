@@ -8,7 +8,7 @@ const path = require('path');
 const RAW = process.argv[2] || '/tmp/asg/raw';
 const OUT = process.argv[3] || '/home/user/City-Problem-Reporter/docs/assignment/images/screenshots';
 const HOST = 'city-problem-reporter.vercel.app';
-const APP = ' · নগর সমস্যা রিপোর্টার';
+const APP = ' · নগর সেবা';
 const SHOTS = [
   ['01-homepage', '/', 'হোম'],
   ['02-register', '/register', 'নিবন্ধন'],
@@ -75,7 +75,7 @@ function html(img, urlPath, title, dark) {
   </style></head><body><div class="win" id="win">
   <div class="strip">
     <div class="tab"><img src="${FAVICON}"><span class="t">${title}${APP}</span><span class="x">✕</span></div>
-    <div class="tab2" style="margin-left:10px"><span class="dot"></span><span>GitHub · City-Problem-Reporter</span></div>
+    <div class="tab2" style="margin-left:10px"><span class="dot"></span><span>GitHub · almoidfahad/City-Problem-Reporter</span></div>
     <div class="plus">+</div>
     <div class="ctrl">
       <span><svg width="11" height="11" viewBox="0 0 11 11"><path d="M0 5.5h11" stroke="currentColor"/></svg></span>

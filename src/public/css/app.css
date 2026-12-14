@@ -1,5 +1,5 @@
 /*
- * City Problem Reporter — design tokens + hand-written styles that complement
+ * Nagar Sheba — design tokens + hand-written styles that complement
  * Tailwind (CDN). Component classes (.btn, .card, .input …) live in
  * partials/head.ejs as Tailwind @apply rules; this file covers what Tailwind
  * cannot express easily: CSS-variable tokens, keyframes, reveal/ripple/drawer/

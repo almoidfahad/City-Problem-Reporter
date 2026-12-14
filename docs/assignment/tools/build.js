@@ -1,4 +1,4 @@
-/* Builds docs/assignment/City-Problem-Reporter-Assignment.html (20 fixed A4 pages). */
+/* Builds docs/assignment/Nagar-Sheba-Assignment.html (20 fixed A4 pages). */
 const fs = require('fs');
 const path = require('path');
 const hljs = require('highlight.js');
@@ -130,9 +130,9 @@ pages.push({ cover: true, html: `
   <div class="dept">${P('[Department Name]')}</div>
   <div class="rule"></div>
   <div class="kicker">A Project Assignment on</div>
-  <h1 class="cover-title">City Problem Reporter</h1>
+  <h1 class="cover-title">Nagar Sheba</h1>
   <div class="cover-sub">A Civic Complaint Management Web Application</div>
-  <div class="cover-bn">নাগরিক অভিযোগ ব্যবস্থাপনা ওয়েব অ্যাপ্লিকেশন</div>
+  <div class="cover-bn">নগর সেবা — নাগরিক অভিযোগ ব্যবস্থাপনা ওয়েব অ্যাপ্লিকেশন</div>
   <table class="info">
     <tr><th>Course Title</th><td>${P('[Course Title]')}</td></tr>
     <tr><th>Course Code</th><td>${P('[Course Code]')}</td></tr>
@@ -157,8 +157,8 @@ pages.push({ toc: true, html: '' });
 // Page 3 — Declaration & Acknowledgement
 pages.push({ html: `
 <h1 class="sec" data-toc="Declaration">Declaration</h1>
-<p>We hereby declare that this project, entitled <b>“City Problem Reporter: A Civic Complaint Management Web Application”</b>, is our original work and has been carried out by the members of our group as part of the course ${P('[Course Title]')} (${P('[Course Code]')}) at the ${P('[Department Name]')}, Uttara University. The analysis, design, implementation and documentation presented in this report were completed by us under the guidance of our course instructor. To the best of our knowledge, this work has not been submitted, in whole or in part, for any other course, degree or diploma at this or any other institution. All external libraries, frameworks, services and reference materials used in the project have been duly acknowledged in this document.</p>
-<p class="bn">আমরা এই মর্মে ঘোষণা করছি যে, “City Problem Reporter” প্রকল্পটি আমাদের দলের নিজস্ব ও মৌলিক কাজ। এই প্রতিবেদনে উপস্থাপিত বিশ্লেষণ, নকশা, কোড এবং ডকুমেন্টেশন আমরা কোর্স শিক্ষকের তত্ত্বাবধানে সম্পন্ন করেছি এবং এটি অন্য কোনো কোর্স বা প্রতিষ্ঠানে জমা দেওয়া হয়নি।</p>
+<p>We hereby declare that this project, entitled <b>“Nagar Sheba: A Civic Complaint Management Web Application”</b>, is our original work and has been carried out by the members of our group as part of the course ${P('[Course Title]')} (${P('[Course Code]')}) at the ${P('[Department Name]')}, Uttara University. The analysis, design, implementation and documentation presented in this report were completed by us under the guidance of our course instructor. To the best of our knowledge, this work has not been submitted, in whole or in part, for any other course, degree or diploma at this or any other institution. All external libraries, frameworks, services and reference materials used in the project have been duly acknowledged in this document.</p>
+<p class="bn">আমরা এই মর্মে ঘোষণা করছি যে, “নগর সেবা (Nagar Sheba)” প্রকল্পটি আমাদের দলের নিজস্ব ও মৌলিক কাজ। এই প্রতিবেদনে উপস্থাপিত বিশ্লেষণ, নকশা, কোড এবং ডকুমেন্টেশন আমরা কোর্স শিক্ষকের তত্ত্বাবধানে সম্পন্ন করেছি এবং এটি অন্য কোনো কোর্স বা প্রতিষ্ঠানে জমা দেওয়া হয়নি।</p>
 <div class="sign-grid">
   <div class="sign"><div class="line"></div><b>${P('[Member 1 Name]')}</b><span>ID: ${P('[ID]')}</span></div>
   <div class="sign"><div class="line"></div><b>${P('[Member 2 Name]')}</b><span>ID: ${P('[ID]')}</span></div>
@@ -176,9 +176,9 @@ pages.push({ html: `
 pages.push({ html: `
 <h1 class="sec" id="s1" data-toc="1. Summary of the Project">1. Summary of the Project</h1>
 <h2 data-toc="1.1 Project Overview">1.1 Project Overview</h2>
-<p><b>City Problem Reporter</b> is a full-stack web application that connects citizens with the authorities responsible for city maintenance. Citizens can report everyday civic problems, such as potholes, uncollected garbage, waterlogging, broken streetlights and sewage overflow, by submitting a short description, a photograph and the exact GPS location of the problem. Every complaint gets a unique tracking ID and follows a transparent workflow (<i>Pending → In Progress → Resolved / Rejected</i>) that the citizen and the public can follow in real time.</p>
+<p><b>Nagar Sheba</b> (নগর সেবা) is a full-stack web application that connects citizens with the authorities responsible for city maintenance. Citizens can report everyday civic problems, such as potholes, uncollected garbage, waterlogging, broken streetlights and sewage overflow, by submitting a short description, a photograph and the exact GPS location of the problem. Every complaint gets a unique tracking ID and follows a transparent workflow (<i>Pending → In Progress → Resolved / Rejected</i>) that the citizen and the public can follow in real time.</p>
 <p>The system is built with Node.js, Express and TypeScript on the server, Supabase (PostgreSQL and Storage) as the data layer, and server-rendered EJS templates styled with Tailwind CSS on the client. It also provides an AI-powered assistant named <b>“নগর সহায়ক” (Nagar Sahayak)</b>, which collects complaint details through a natural Bengali or English conversation and prepares a complaint for the citizen to confirm.</p>
-<p class="bn">সহজ ভাষায়, City Problem Reporter হলো এমন একটি প্ল্যাটফর্ম যেখানে নাগরিকরা ছবি ও লোকেশনসহ শহরের সমস্যা রিপোর্ট করতে পারেন এবং কর্তৃপক্ষ সেই অভিযোগগুলো এক জায়গা থেকে পরিচালনা, অগ্রাধিকার নির্ধারণ ও সমাধান করতে পারে।</p>
+<p class="bn">সহজ ভাষায়, নগর সেবা হলো এমন একটি প্ল্যাটফর্ম যেখানে নাগরিকরা ছবি ও লোকেশনসহ শহরের সমস্যা রিপোর্ট করতে পারেন এবং কর্তৃপক্ষ সেই অভিযোগগুলো এক জায়গা থেকে পরিচালনা, অগ্রাধিকার নির্ধারণ ও সমাধান করতে পারে।</p>
 <h2 data-toc="1.2 Problem Statement">1.2 Problem Statement</h2>
 <p>In rapidly growing cities such as Dhaka, civic problems are usually reported through phone calls, personal visits or social media posts. These channels are slow and opaque: complaints get lost, locations are vague, there is no photographic evidence and citizens rarely learn whether action was taken. Authorities, on the other hand, lack a consolidated view of where problems are concentrated, which makes planning and prioritisation difficult.</p>
 <h2 data-toc="1.3 Solution Approach">1.3 Solution Approach</h2>
@@ -338,7 +338,7 @@ pages.push({ html: `
 <h1 class="sec" id="s3" data-toc="3. Source Code">3. Source Code</h1>
 <p>The complete application contains roughly 13,600 lines of TypeScript, JavaScript, EJS and CSS. Full source code is submitted separately; below are the most important excerpts. Each excerpt is captured from <b>Visual Studio Code</b> (Dark+ theme) and shows the original file name, folder path and real line numbers, so that the reader can locate it in the submitted project.</p>
 <div class="callout">
-  <b>Note:</b> The full source code is submitted as a separate <b>.zip file</b> (<code>City-Problem-Reporter.zip</code>). It is also available in the GitHub repository <code>almoidfahad/City-Problem-Reporter</code>, and the running application is deployed at <code>https://city-problem-reporter.vercel.app</code>.
+  <b>Note:</b> The full source code is submitted as a separate <b>.zip file</b> (<code>Nagar-Sheba.zip</code>). It is also available in the GitHub repository <code>almoidfahad/City-Problem-Reporter</code>, and the running application is deployed at <code>https://city-problem-reporter.vercel.app</code>.
   <div class="bn">সম্পূর্ণ সোর্স কোড আলাদা .zip ফাইল হিসেবে জমা দেওয়া হয়েছে; এখানে শুধু গুরুত্বপূর্ণ অংশগুলো দেখানো হলো।</div>
 </div>
 <h2 data-toc="3.1 Supabase Client Setup">3.1 Supabase Client Setup</h2>
@@ -440,7 +440,7 @@ pages.push({ html: `
 pages.push({ html: `
 <h1 class="sec" id="s5" data-toc="5. Conclusion">5. Conclusion</h1>
 <h2 data-toc="5.1 Summary of the Work">5.1 Summary of the Work</h2>
-<p>In this project, we designed, implemented and deployed <b>City Problem Reporter</b>, a production-ready civic complaint management system. Citizens can report problems with a photo and an exact location, follow each complaint through a transparent timeline and interact with an AI assistant in their own language. Administrators manage the complete workflow from a secure dashboard with charts, filters, bulk actions, audit logs and CSV export, while the public map and tracking page keep the process open to everyone.</p>
+<p>In this project, we designed, implemented and deployed <b>Nagar Sheba</b>, a production-ready civic complaint management system. Citizens can report problems with a photo and an exact location, follow each complaint through a transparent timeline and interact with an AI assistant in their own language. Administrators manage the complete workflow from a secure dashboard with charts, filters, bulk actions, audit logs and CSV export, while the public map and tracking page keep the process open to everyone.</p>
 <h2 data-toc="5.2 Key Achievements">5.2 Key Achievements</h2>
 <ul class="tight">
   <li>A complete, layered TypeScript code base (routes, controllers, services) with strict type checking and Zod validation.</li>
@@ -480,7 +480,7 @@ pages.push({ html: `
   <li><b>Advanced analytics:</b> heat-maps, resolution-time reports and predictive insights for administrators.</li>
 </ul>
 <h2 data-toc="5.6 Closing Statement">5.6 Closing Statement</h2>
-<p>City Problem Reporter shows how modern web technologies and artificial intelligence can make civic participation simple, transparent and accountable. By turning scattered complaints into structured, location-aware data, the system helps authorities act faster and helps citizens see that their voice makes a difference.</p>
+<p>Nagar Sheba shows how modern web technologies and artificial intelligence can make civic participation simple, transparent and accountable. By turning scattered complaints into structured, location-aware data, the system helps authorities act faster and helps citizens see that their voice makes a difference.</p>
 <p class="bn">পরিশেষে বলা যায়, এই প্রকল্পের মাধ্যমে আমরা একটি বাস্তবসম্মত, নিরাপদ ও ব্যবহারবান্ধব নাগরিক সেবা তৈরি করেছি, যা শহরের সমস্যা সমাধানে নাগরিক ও কর্তৃপক্ষের মধ্যে কার্যকর সেতুবন্ধন তৈরি করতে পারে।</p>
 <h3>References</h3>
 <ol class="refs">
@@ -516,7 +516,7 @@ const CSS = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8');
 const body = pages.map((pg, i) => {
   const n = i + 1;
   const chrome = pg.cover ? '' : `
-  <div class="hdr"><span>Uttara University</span><span>City Problem Reporter — Assignment</span></div>
+  <div class="hdr"><span>Uttara University</span><span>Nagar Sheba — Assignment</span></div>
   <div class="ftr">Page ${n} of ${TOTAL}</div>`;
   return `<section class="page${pg.cover ? ' cover-page' : ''}" id="page-${n}">${chrome}
   <div class="content">${pg.html}</div>
@@ -528,7 +528,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>City Problem Reporter — Assignment (Uttara University)</title>
+<title>Nagar Sheba — Assignment (Uttara University)</title>
 <!-- Fonts: Hind Siliguri (Bengali), Tinos (Times-compatible fallback), JetBrains Mono (code) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -539,7 +539,7 @@ ${CSS}
 </head>
 <body>
 <div class="toolbar no-print">
-  <span>City Problem Reporter — Assignment · ${TOTAL} pages · A4</span>
+  <span>Nagar Sheba — Assignment · ${TOTAL} pages · A4</span>
   <button type="button" onclick="window.print()">Print / Save as PDF</button>
 </div>
 ${body}
@@ -547,5 +547,5 @@ ${body}
 </html>
 `;
 fs.mkdirSync(OUT_DIR, { recursive: true });
-fs.writeFileSync(path.join(OUT_DIR, 'City-Problem-Reporter-Assignment.html'), html);
+fs.writeFileSync(path.join(OUT_DIR, 'Nagar-Sheba-Assignment.html'), html);
 console.log('pages', TOTAL, 'code figs', figCounter, 'bytes', html.length);

@@ -7,7 +7,7 @@ import { ensureBuckets } from './services/storage.service';
 import { logger } from './utils/logger';
 
 const server = app.listen(env.PORT, '0.0.0.0', () => {
-  logger.info(`🚀 City Problem Reporter running on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  logger.info(`🚀 Nagar Sheba running on http://localhost:${env.PORT} (${env.NODE_ENV})`);
   // Non-blocking: create the public storage buckets if they don't exist yet.
   void ensureBuckets();
 });

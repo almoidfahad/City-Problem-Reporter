@@ -1,5 +1,5 @@
 /**
- * Database types for the City Problem Reporter schema (supabase/schema.sql).
+ * Database types for the Nagar Sheba schema (supabase/schema.sql).
  *
  * Hand-written in the same shape that `supabase gen types typescript` produces,
  * so the typed client (`createClient<Database>`) gets full inference for

@@ -7,7 +7,7 @@ import type { ChatCompletionFunctionTool } from 'openai/resources/chat/completio
 import type { Lang } from '../i18n';
 import { COMPLAINT_CATEGORIES } from '../types/supabase.types';
 
-export const SYSTEM_PROMPT = `You are "নগর সহায়ক" (Nagar Sahayak) — a friendly civic complaint assistant for the City Problem Reporter app. You help citizens report city problems by having a natural conversation.
+export const SYSTEM_PROMPT = `You are "নগর সহায়ক" (Nagar Sahayak) — a friendly civic complaint assistant for the "নগর সেবা" (Nagar Sheba) app. You help citizens report city problems by having a natural conversation.
 
 Rules:
 - Speak in the user's language (Bengali or English). Default to Bengali.
